@@ -89,11 +89,11 @@ describe("conversazione e risposte nell'app", () => {
   test("chiave solo su questo telefono, fuori dai dati e dai backup", () => {
     const mem = new Map();
     const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
-    mem.set("apex_assistente_v1", JSON.stringify({ code: "vecchio" }));
+    mem.set("apex2_assistente_v1", JSON.stringify({ code: "vecchio" }));
     assert.equal(readAiAccess(storage), null);
     writeAiAccess({ apiKey: "sk-ant-api03-abcdefghijklmnopqrstuv", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } }, storage);
     assert.deepEqual(readAiAccess(storage), { apiKey: "sk-ant-api03-abcdefghijklmnopqrstuv", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } });
-    assert.ok(mem.has(AI_KEY) && !mem.has("finanze_pwa_master_v3") && !mem.has("apex_assistente_v1"));
+    assert.ok(mem.has(AI_KEY) && !mem.has("apex2_master_v1") && !mem.has("apex2_assistente_v1"));
     addSpend("2026-12-08", 1500, storage);
     addSpend("2026-12-08", 500, storage);
     addSpend("2026-12-08", 0, storage);
@@ -212,7 +212,7 @@ describe("più chat sul telefono", () => {
     const list = readChats(st);
     assert.deepEqual(list.map((c) => c.id), ["b", "a"]);
     assert.equal(list[0].items.length, 2);
-    assert.ok(st.mem.has(CHATS_KEY) && !st.mem.has("finanze_pwa_master_v3"));
+    assert.ok(st.mem.has(CHATS_KEY) && !st.mem.has("apex2_master_v1"));
   });
 
   test("al massimo MAX_CHATS; se lo spazio finisce toglie le più vecchie", () => {

@@ -17,8 +17,9 @@ import { findKvId, findWorkerUrl, patchWranglerToml, patchConfig } from "./attiv
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const KV_NAME = "SUBS";
-const SUBJECT = "https://emilio51-sv.github.io/Finanze/";
+/* nome diverso da "SUBS", l'archivio delle iscrizioni dell'app pubblicata (finanze-promemoria-SUBS) */
+const KV_NAME = "APEX_SUBS";
+const SUBJECT = "https://emilio51-sv.github.io/APEX/";
 
 /** Esegue wrangler dalla cartella worker/. Con capture l'output viene anche mostrato. */
 function wrangler(args, { capture = false, input, cwd = here } = {}) {
@@ -96,7 +97,7 @@ wrangler(["secret", "put", "VAPID_PRIVATE_JWK"], { input: JSON.stringify(keys.pr
 
 if (!url) url = process.argv.find((a) => a.startsWith("https://"));
 if (!url) {
-  console.error("\n✗ Non ho trovato l'indirizzo workers.dev nell'output. Rilancia aggiungendolo: npm run promemoria -- https://finanze-promemoria.<nome>.workers.dev");
+  console.error("\n✗ Non ho trovato l'indirizzo workers.dev nell'output. Rilancia aggiungendolo: npm run promemoria -- https://apex-promemoria.<nome>.workers.dev");
   process.exit(1);
 }
 

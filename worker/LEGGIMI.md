@@ -10,7 +10,7 @@ Questo è un Cloudflare Worker minimo (piano gratuito) che:
 
 1. Cloudflare (account gratuito): Profilo → API Tokens → Create Token → modello **Edit Cloudflare Workers** → Continue → Create. Copia il token.
 2. Sempre su Cloudflare copia l'**Account ID** (Workers & Pages, colonna a destra; oppure dal menu dell'account).
-3. GitHub, repository Finanze → Settings → Secrets and variables → Actions → New repository secret:
+3. GitHub, repository APEX → Settings → Secrets and variables → Actions → New repository secret:
    `CLOUDFLARE_API_TOKEN` (il token) e `CLOUDFLARE_ACCOUNT_ID` (l'id).
 4. Actions → **Attiva promemoria** → Run workflow. In un paio di minuti pubblica il server e salva su main la configurazione.
 
@@ -34,7 +34,7 @@ La chiave privata resta in `worker/.chiavi.json`, che git ignora: non condivider
    ```sh
    node genera-chiavi.mjs
    npx wrangler login
-   npx wrangler kv namespace create SUBS
+   npx wrangler kv namespace create APEX_SUBS
    ```
 3. In `wrangler.toml` incolla: l'`id` del namespace, la `VAPID_PUBLIC_KEY` e un contatto in `VAPID_SUBJECT` (per esempio `mailto:` seguito da un tuo indirizzo).
 4. Salva la chiave privata come secret (non va mai nel repository):
@@ -42,7 +42,7 @@ La chiave privata resta in `worker/.chiavi.json`, che git ignora: non condivider
    npx wrangler secret put VAPID_PRIVATE_JWK
    ```
    e incolla il JSON stampato da `genera-chiavi.mjs`.
-5. Pubblica: `npx wrangler deploy`. Annota l'indirizzo che stampa (es. `https://finanze-promemoria.<tuo-nome>.workers.dev`).
+5. Pubblica: `npx wrangler deploy`. Annota l'indirizzo che stampa (es. `https://apex-promemoria.<tuo-nome>.workers.dev`).
 6. In `js/config.js` dell'app inserisci quell'indirizzo in `PUSH_SERVER_URL` e la chiave pubblica in `VAPID_PUBLIC_KEY`, esegui `npm run sw` e pubblica l'app.
 7. Sull'iPhone (iOS 16.4 o successivo, app aggiunta alla schermata Home): Menu → Promemoria serale → attiva e consenti le notifiche.
 

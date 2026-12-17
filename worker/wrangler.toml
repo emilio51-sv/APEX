@@ -1,5 +1,5 @@
-# Server del promemoria serale di Finanze. Istruzioni in worker/LEGGIMI.md.
-name = "finanze-promemoria"
+# Server del promemoria serale di APEX, separato da quello dell'app pubblicata (finanze-promemoria). Istruzioni in worker/LEGGIMI.md.
+name = "apex-promemoria"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
@@ -10,11 +10,11 @@ crons = ["*/15 * * * *"]
 [vars]
 ALLOWED_ORIGIN = "https://emilio51-sv.github.io"
 # Incolla qui la chiave pubblica stampata da genera-chiavi.mjs
-VAPID_PUBLIC_KEY = "BNSn0aSNquS9lLyQwxB4deBdiMYmFSeM_Yl0bmgMf9PdgURXuS5Q8THPFgIIv2aVIi1AjG6BXLq9ZZI9sre2ZI8"
+VAPID_PUBLIC_KEY = ""
 # Contatto richiesto dal protocollo push, per esempio "mailto:tuo-indirizzo"
-VAPID_SUBJECT = "https://emilio51-sv.github.io/Finanze/"
+VAPID_SUBJECT = "https://emilio51-sv.github.io/APEX/"
 
-# Crea il namespace con: npx wrangler kv namespace create SUBS  e incolla qui l'id
+# Crea il namespace con: npx wrangler kv namespace create APEX_SUBS  e incolla qui l'id
 [[kv_namespaces]]
 binding = "SUBS"
-id = "fd55a80d95714a089c02a5f81634d900"
+id = ""

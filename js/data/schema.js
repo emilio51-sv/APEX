@@ -1,8 +1,9 @@
 /**
  * Schema dei dati salvati sul dispositivo.
  *
- * La chiave di localStorage resta `finanze_pwa_master_v3` per compatibilità: la versione
- * dello schema è il campo `version` dentro il documento. Ogni modifica alla forma dei dati
+ * Le chiavi iniziano con `apex2_`: APEX vive sullo stesso dominio dell'app pubblicata (Finanze,
+ * chiavi `finanze_pwa_*`, database IndexedDB `apex`), che non va mai letta né toccata da qui.
+ * La versione dello schema è il campo `version` dentro il documento. Ogni modifica alla forma dei dati
  * richiede di alzare SCHEMA_VERSION e aggiungere un passo in migrate.js.
  *
  * Versioni
@@ -26,10 +27,10 @@
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
 export const SCHEMA_VERSION = 19;
-export const STORAGE_KEY = "finanze_pwa_master_v3";
-export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
+export const STORAGE_KEY = "apex2_master_v1";
+export const LEGACY_KEYS = ["apex2_data_v2", "apex2_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
-export const PREMIGRATION_PREFIX = "finanze_pwa_premigration_v";
+export const PREMIGRATION_PREFIX = "apex2_premigration_v";
 
 export const FREQUENCIES = ["monthly", "quarterly", "annual"];
 export const THEMES = ["auto", "light", "dark"];

@@ -52,5 +52,5 @@
     return { title, body };
   }
 
-  root.APEX_NOTIFICA = { snapshot, message, FALLBACK, CACHE: "riepilogo-notifica", KEY: "./riepilogo-notifica.json" };
+  root.APEX_NOTIFICA = { snapshot, message, FALLBACK, CACHE: "apex2-riepilogo-notifica", KEY: "./riepilogo-notifica.json" };
 })(typeof self !== "undefined" ? self : globalThis);

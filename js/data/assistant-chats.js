@@ -5,7 +5,7 @@
  * Una chat: { id, title, updatedAt, items }. Un item è la domanda { role: "user", text }
  * o la risposta { role: "assistant", reply, saved? } come arriva dal server.
  */
-export const CHATS_KEY = "apex_assistente_chat_v1";
+export const CHATS_KEY = "apex2_assistente_chat_v1";
 export const MAX_CHATS = 30;
 export const MAX_ITEMS = 60;
 

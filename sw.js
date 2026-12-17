@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-4188c9b5800d";
+const CACHE = "apex2-d189629d8f56";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
@@ -93,7 +93,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE && k !== self.APEX_NOTIFICA.CACHE).map((k) => caches.delete(k)))
+      /* solo le cache di APEX: sullo stesso dominio ci sono quelle dell'app pubblicata (Finanze), da non toccare */
+      Promise.all(keys.filter((k) => k.startsWith("apex2-") && k !== CACHE && k !== self.APEX_NOTIFICA.CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
