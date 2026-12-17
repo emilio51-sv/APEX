@@ -9,6 +9,7 @@ import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
 import { renderReminder } from "./reminder.js";
+import { renderBankSettings } from "./banca.js";
 import { previewClosedChange, describeClosedChange } from "../core/closed.js";
 
 /** Stipendio e ciclo: il riquadro sta nel Piano, la logica di salvataggio resta qui. */
@@ -39,6 +40,7 @@ export function renderImpostazioniView() {
   renderBackupSettings();
   applyTheme();
   renderReminder();
+  renderBankSettings();
 }
 
 export function renderProfilePhoto() {

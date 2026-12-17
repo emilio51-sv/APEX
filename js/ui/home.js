@@ -8,6 +8,7 @@ import { ICONS, STATE_ICONS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { renderBackupCard } from "./backup.js";
+import { renderBankCard } from "./banca.js";
 import { renderSalaryPrompt } from "./salary.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
@@ -203,6 +204,7 @@ export function renderHome() {
 
   renderHelpHint();
   renderBackupCard();
+  renderBankCard();
   renderSalaryPrompt();
 
   renderUpcoming(now);

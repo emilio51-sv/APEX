@@ -1454,3 +1454,33 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .hg-t .hg-mark{display:none}
 /* segnaposto leggibili (WCAG: almeno 4,5:1 sul campo) ma sempre più tenui del valore scritto */
 input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }
+
+/* Trade Republic: "Da verificare" in Oggi, una riga per uscita non registrata */
+#banca-card { display: grid; gap: 8px; padding: 14px 14px 12px; }
+#banca-card.hidden { display: none; }
+#banca-card .backup-nav { display: flex; justify-content: flex-end; margin: 0; }
+#banca-card .backup-nav.hidden { display: none; }
+.banca-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.banca-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--line, rgba(127,127,127,.18)); }
+.banca-row:first-child { border-top: 0; }
+.banca-when { font-size: calc(15px * var(--ts)); color: var(--ink2); }
+.banca-row .amt { font-size: calc(17px * var(--ts)); font-weight: var(--num, 600); color: var(--ink); }
+.banca-btns { display: flex; gap: 6px; }
+.banca-btns .btn { min-height: 44px; padding: 0 12px; font-size: calc(15px * var(--ts)); }
+.banca-skip { background: transparent; color: var(--ink2); }
+.banca-more { padding-top: 6px; font-size: calc(13px * var(--ts)); color: var(--ink3); text-align: right; }
+html.big-text .banca-row { grid-template-columns: 1fr auto; }
+html.big-text .banca-btns { grid-column: 1 / -1; justify-content: flex-end; padding-bottom: 8px; }
+
+/* Menu › Trade Republic */
+#banca-opts .banca-actions { margin: 6px 0; flex-wrap: wrap; }
+#banca-opts .btn { min-height: 44px; font-size: calc(15px * var(--ts)); white-space: nowrap; }
+#banca-opts .banca-actions .btn, #banca-opts .banca-link .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+#banca-refresh, #banca-copy { background: var(--field); color: var(--ink); }
+#banca-opts .banca-link .hint { text-align: left; }
+html.big-text #banca-opts .btn-row { flex-direction: column; }
+#banca-opts .banca-link { display: grid; gap: 6px; margin: 4px 0 8px; }
+#banca-opts .banca-link.hidden { display: none; }
+#banca-opts .banca-link .btn { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+#banca-opts > .hint { text-align: left; }
+#banca-disconnect { width: 100%; min-height: 44px; margin-top: 4px; }

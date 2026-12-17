@@ -3,3 +3,5 @@ test-results/
 playwright-report/
 worker/.chiavi.json
 worker/.wrangler/
+worker-banca/.wrangler/
+*.pem

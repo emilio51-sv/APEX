@@ -24,9 +24,12 @@
  *  17    `settings.liquidity` { cents, date }: soldi sul conto scritti una volta, poi stimati; preso dall'ultimo `netWorth` se c'era
  *  18    `settings.emergencyMonths`: obiettivo del fondo di emergenza in mesi di spese (3–6, di base 3)
  *  19    Cassa risparmi: `savingsMoves` [{ id, kind: "destina"|"spesa", date, ... }] (vedi core/cassa.js)
+ *  20    `settings.bank`: controllo delle spese da Trade Republic (vedi core/banca.js), spento di base
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
-export const SCHEMA_VERSION = 19;
+import { DEFAULT_BANK } from "../core/banca.js";
+
+export const SCHEMA_VERSION = 20;
 export const STORAGE_KEY = "apex2_master_v1";
 export const LEGACY_KEYS = ["apex2_data_v2", "apex2_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -57,7 +60,8 @@ export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
   reminder: { enabled: false, hour: 21, endpoint: null, always: false }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
-  backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, emergencyMonths: 3
+  backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, emergencyMonths: 3,
+  bank: { ...DEFAULT_BANK, txs: [], dismissed: [] }
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];

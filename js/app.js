@@ -34,6 +34,7 @@ import { initTextSize } from "./ui/textsize.js";
 import { initForecast } from "./ui/forecast.js";
 import { initSalaryPrompt } from "./ui/salary.js";
 import { initAssistant, askAssistant } from "./ui/assistant.js";
+import { initBanca } from "./ui/banca.js";
 
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
 /* copia di riserva più vecchia dell'archivio principale, che non si è aperto: si guarda ma non si salva */
@@ -116,6 +117,7 @@ initForecast();
 initMovimenti();
 initFisse();
 initMenu();
+initBanca();
 initForms();
 initTour();
 initBackup();

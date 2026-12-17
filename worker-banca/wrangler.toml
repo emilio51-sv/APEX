@@ -1,0 +1,19 @@
+# Server banca di APEX: legge le uscite di Trade Republic tramite Enable Banking. Istruzioni in worker-banca/LEGGIMI.md.
+name = "apex-banca"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://emilio51-sv.github.io"
+# Application ID di Enable Banking (pubblico: senza la chiave privata non serve a nulla)
+EB_APP_ID = "e99ce40b-1ee0-43e8-b3e9-79ae17ee7113"
+# Indirizzo di ritorno registrato nell'applicazione Enable Banking
+REDIRECT_URL = "https://emilio51-sv.github.io/APEX/"
+BANK_NAME = "Trade Republic"
+BANK_COUNTRY = "IT"
+
+# Lo crea attiva.mjs (archivio APEX_BANCA) e ne scrive qui l'id
+[[kv_namespaces]]
+binding = "BANCA"
+id = ""

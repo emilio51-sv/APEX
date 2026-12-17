@@ -123,6 +123,9 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Parametri Ciclo:** data e importo di ogni accredito.
 - **Dati & Salvataggio:** backup JSON, **ripristino da backup** (con validazione e conferma), **"Azzera tutti i dati"** che scarica prima un backup e chiede di scrivere AZZERA.
 
+### D3. Controllo spese da Trade Republic (`core/banca.js`, `ui/banca.js`, `worker-banca/`, schema v20)
+Facoltativo e **spento di base**: Menu › Trade Republic. Un Cloudflare Worker separato (`apex-banca`) tiene come secret la chiave di Enable Banking e il codice di accesso scelto dall'utente, e passa all'app solo data, importo e segno delle uscite (Trade Republic oggi non manda altro). All'apertura dell'app, al massimo ogni 6 ore, APEX confronta le uscite dalla data di attivazione con le spese registrate (stesso importo entro 4 giorni, una spesa copre una sola uscita; esclusi gli importi delle spese fisse e delle quote degli obiettivi) e in Oggi mostra "Da verificare": **Registra** apre il foglio già compilato, **Ignora** la toglie. Collegamento di 90 giorni con avviso 7 giorni prima. Attivazione in `worker-banca/LEGGIMI.md` (workflow "Attiva banca").
+
 ### D2. Assistente AI (con la propria chiave)
 - Facoltativo, per chi vuole: Menu → "Assistente AI" → **Attiva assistente AI**. Una mini guida in 4 passi spiega come creare una chiave API su platform.claude.com (account, credito in Billing e limite di spesa in Limits, API Keys → Create Key). La chiave viene controllata gratis (`GET /v1/models`) prima di salvarla. Ognuno paga il proprio uso; nessun server di APEX in mezzo.
 - La chiave e le note "Cosa deve sapere di te" restano in `localStorage` alla chiave `apex_assistente_v2` (`data/assistant-access.js`), fuori dal documento dei dati e dai backup; nessuna modifica allo schema. "Disattiva e cancella chiave e chat" toglie tutto dal telefono. La vecchia chiave `apex_assistente_v1` (codice personale) viene rimossa.

@@ -1,0 +1,75 @@
+/**
+ * Pubblica il server banca e configura l'app (vedi LEGGIMI.md). Pensato per GitHub Actions
+ * ("Attiva banca"), funziona anche dal computer con wrangler già collegato a Cloudflare.
+ *
+ * Variabili d'ambiente:
+ *   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   accesso a Cloudflare
+ *   EB_PRIVATE_KEY                                il contenuto del file .pem di Enable Banking
+ *   BANCA_CODICE                                  il codice di accesso che scriverai una volta nell'app
+ * Si può rilanciare: riusa l'archivio e aggiorna codice, chiave e server.
+ */
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { findKvId, findWorkerUrl } from "../worker/attiva-lib.mjs";
+import { patchBancaToml, patchBancaConfig, checkCodice } from "./attiva-lib.mjs";
+import { pemToPkcs8 } from "./logic.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const KV_NAME = "APEX_BANCA";
+
+function wrangler(args, { input, cwd = here } = {}) {
+  const r = spawnSync("npx", ["--yes", "wrangler@4", ...args], { cwd, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] });
+  process.stdout.write(r.stdout || ""); process.stderr.write(r.stderr || "");
+  if (r.status !== 0) { console.error(`\n✗ wrangler ${args[0]} ${args[1] || ""} non è riuscito.`); process.exit(1); }
+  return (r.stdout || "") + (r.stderr || "");
+}
+const step = (t) => console.log(`\n▸ ${t}`);
+
+const { EB_PRIVATE_KEY: pem, BANCA_CODICE: codice } = process.env;
+step("Controllo dei secret");
+try { pemToPkcs8(pem); } catch (e) { console.error("✗ EB_PRIVATE_KEY non è una chiave .pem valida: incolla tutto il file, righe BEGIN ed END comprese."); process.exit(1); }
+const why = checkCodice(codice);
+if (why) { console.error(`✗ BANCA_CODICE: ${why}`); process.exit(1); }
+console.log("chiave e codice presenti");
+
+const TOKEN = process.env.CLOUDFLARE_API_TOKEN, ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (TOKEN && ACCOUNT) {
+  step("Sottodominio workers.dev");
+  /* un account nuovo non ce l'ha ancora: lo creo, come fa il promemoria */
+  const api = (method, body) => fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/subdomain`, {
+    method, headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body)
+  }).then((r) => r.json());
+  const cur = await api("GET");
+  if (cur.success && cur.result?.subdomain) console.log(`${cur.result.subdomain}.workers.dev`);
+  else {
+    const made = await api("PUT", { subdomain: `apex-${Math.random().toString(36).slice(2, 8)}` });
+    if (!made.success) { console.error("✗ Non riesco a creare il sottodominio workers.dev:", JSON.stringify(made.errors)); process.exit(1); }
+    console.log(`creato: ${made.result.subdomain}.workers.dev`);
+  }
+}
+
+step("Archivio KV");
+const kv = (args) => wrangler(["kv", "namespace", ...args], { cwd: tmpdir() });
+let kvId = findKvId(kv(["list"]), KV_NAME);
+if (!kvId) { kv(["create", KV_NAME]); kvId = findKvId(kv(["list"]), KV_NAME); }
+if (!kvId) { console.error("✗ Non trovo l'id dell'archivio KV."); process.exit(1); }
+const tomlPath = join(here, "wrangler.toml");
+writeFileSync(tomlPath, patchBancaToml(readFileSync(tomlPath, "utf8"), kvId));
+
+step("Pubblicazione del server");
+const url = findWorkerUrl(wrangler(["deploy"]));
+if (!url) { console.error("✗ Non trovo l'indirizzo workers.dev nell'output di wrangler."); process.exit(1); }
+
+step("Chiave e codice come secret");
+wrangler(["secret", "put", "EB_PRIVATE_KEY"], { input: pem });
+wrangler(["secret", "put", "BANCA_CODICE"], { input: codice });
+
+step("Configurazione dell'app");
+const cfgPath = join(root, "js", "config.js");
+writeFileSync(cfgPath, patchBancaConfig(readFileSync(cfgPath, "utf8"), url));
+spawnSync("node", ["scripts/build-sw.mjs"], { cwd: root, stdio: "inherit" });
+console.log(`\n✓ Fatto. Server banca: ${url}`);
