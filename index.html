@@ -164,6 +164,12 @@
             <div id="recent-transactions-list"></div>
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
           </article>
+          <article class="glass card banca-card w2 hidden" id="banca-card" aria-labelledby="banca-card-title">
+            <div class="backup-h"><span class="ic" style="--c:#1F9D74" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span>
+              <div class="setting-copy"><b id="banca-card-title">Da verificare</b><small id="banca-card-sub"></small></div></div>
+            <ul class="banca-list" id="banca-list"></ul>
+            <div class="backup-nav hidden" id="banca-renew-row"><button type="button" class="btn btn-soft" id="banca-renew">Rinnova collegamento</button></div>
+          </article>
           <article class="glass card backup-card w2 hidden" id="backup-card" aria-labelledby="backup-card-title">
             <div class="backup-h"><span class="ic" style="--c:#236EEF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
               <div class="setting-copy"><b id="backup-card-title">È ora di un backup</b><small id="backup-card-age">Ultimo backup: mai</small></div></div>
@@ -359,6 +365,28 @@
               <div class="setting-copy"><label for="cfg-reminder-always">Ogni sera</label><small>Anche nei giorni in cui hai già registrato</small></div>
               <span class="switch"><input type="checkbox" id="cfg-reminder-always" role="switch"><span></span></span>
             </div>
+            </div>
+          </article>
+
+          <article class="glass card" id="menu-banca" aria-labelledby="banca-menu-title">
+            <div class="row-title" id="banca-menu-title">Trade Republic</div>
+            <div class="setting">
+              <div class="setting-copy"><label for="cfg-banca">Controlla le spese mancanti</label><small>Confronta le uscite del conto con quello che registri e ti segnala cosa manca</small></div>
+              <span class="switch"><input type="checkbox" id="cfg-banca" role="switch"><span></span></span>
+            </div>
+            <div id="banca-opts" hidden>
+              <p class="hint" id="banca-status" aria-live="polite"></p>
+              <div class="field hidden" id="banca-code-field"><label class="label" for="banca-code">Codice di accesso</label><input type="password" id="banca-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Il codice salvato come BANCA_CODICE"></div>
+              <div class="btn-row banca-actions">
+                <button type="button" class="btn btn-soft" id="banca-connect">Collega Trade Republic</button>
+                <button type="button" class="btn hidden" id="banca-refresh">Controlla ora</button>
+              </div>
+              <div class="banca-link hidden" id="banca-link">
+                <p class="hint">Autorizza l'accesso dall'app Trade Republic. Se sul telefono compare "sessione scaduta", copia il link e aprilo dal computer: il collegamento vale lo stesso.</p>
+                <div class="btn-row"><button type="button" class="btn" id="banca-copy">Copia link</button><a class="btn btn-primary" id="banca-open" href="#" target="_blank" rel="noopener">Apri e autorizza</a></div>
+              </div>
+              <p class="hint">Trade Republic manda solo data e importo: niente nomi dei negozi. Le uscite uguali alle tue spese fisse e al PAC non vengono segnalate. Il collegamento va rinnovato ogni 90 giorni.</p>
+              <button type="button" class="btn btn-soft-danger hidden" id="banca-disconnect">Scollega</button>
             </div>
           </article>
 

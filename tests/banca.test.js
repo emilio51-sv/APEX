@@ -1,0 +1,151 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
+import { keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
+import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
+import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
+import { migrate } from "../js/data/migrate.js";
+import { SCHEMA_VERSION } from "../js/data/schema.js";
+
+const exp = (id, amountCents, date) => ({ id, type: "expense", amountCents, date, categoryId: "varie" });
+const data = (transactions = [], o = {}) => ({ transactions, recurring: [], goals: [], ...o });
+const bank = (txs, o = {}) => ({ ...DEFAULT_BANK, enabled: true, connected: true, since: "2026-12-01", txs, dismissed: [], ...o });
+
+describe("controllo spese da Trade Republic", () => {
+  test("le uscite uguali dello stesso giorno hanno chiavi diverse e stabili", () => {
+    const k = keyed([{ d: "2026-12-10", c: 550, o: true }, { d: "2026-12-10", c: 550, o: true }, { d: "2026-12-10", c: 550, o: false }]);
+    assert.deepEqual(k.map((t) => t.key), ["2026-12-10|-550|1", "2026-12-10|-550|2", "2026-12-10|+550|1"]);
+  });
+
+  test("i movimenti in attesa o non validi non contano", () => {
+    assert.equal(keyed([{ d: "2026-12-10", c: 550, o: true, p: true }, { d: "x", c: 1, o: true }, { d: "2026-12-10", c: 0, o: true }]).length, 0);
+  });
+
+  test("trova solo le uscite senza una spesa uguale entro 4 giorni", () => {
+    const d = data([exp("a", 1000, "2026-12-08"), exp("b", 550, "2026-12-01")]);
+    const b = bank([
+      { d: "2026-12-10", c: 1000, o: true },  /* contabilizzata 2 giorni dopo: registrata */
+      { d: "2026-12-10", c: 550, o: true },   /* 9 giorni dopo: troppo lontana, manca */
+      { d: "2026-12-11", c: 2300, o: true },  /* manca */
+      { d: "2026-12-11", c: 56500, o: false } /* entrata: non si guarda */
+    ]);
+    assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-11|-2300|1", "2026-12-10|-550|1"]);
+  });
+
+  test("una spesa registrata copre una sola uscita", () => {
+    const d = data([exp("a", 500, "2026-12-05")]);
+    const b = bank([{ d: "2026-12-05", c: 500, o: true }, { d: "2026-12-06", c: 500, o: true }]);
+    assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-06|-500|1"]);
+  });
+
+  test("niente prima dell'attivazione, niente ignorate, niente spese fisse e PAC", () => {
+    const d = data([], { recurring: [{ amountCents: 25000, active: true }], goals: [{ monthlyCents: 20000 }] });
+    const b = bank([
+      { d: "2026-11-30", c: 700, o: true },
+      { d: "2026-12-02", c: 25000, o: true },
+      { d: "2026-12-02", c: 20000, o: true },
+      { d: "2026-12-03", c: 900, o: true }
+    ], { dismissed: ["2026-12-03|-900|1"] });
+    assert.deepEqual(findMissing(d, b), []);
+    assert.deepEqual([...plannedAmounts(d)].sort(), [20000, 25000]);
+  });
+
+  test("le entrate registrate non coprono le uscite", () => {
+    const d = data([{ id: "i", type: "income", amountCents: 1000, date: "2026-12-10" }]);
+    assert.equal(findMissing(d, bank([{ d: "2026-12-10", c: 1000, o: true }])).length, 1);
+  });
+
+  test("scadenza del collegamento e avviso a 7 giorni", () => {
+    const now = new Date("2026-12-17T12:00:00Z");
+    assert.equal(daysLeft("2027-03-17T14:09:00Z", now), 90);
+    assert.equal(renewDue(bank([], { validUntil: "2026-12-30T00:00:00Z" }), now), false);
+    assert.equal(renewDue(bank([], { validUntil: "2026-12-22T00:00:00Z" }), now), true);
+    assert.equal(renewDue(bank([], { validUntil: "2026-12-22T00:00:00Z", enabled: false }), now), false);
+    assert.match(statusText(bank([], { validUntil: "2027-03-17T14:09:00Z" }), now, { configured: true, hasCode: true }), /Collegato fino al 17 marzo/);
+    assert.match(statusText(bank([]), now, { configured: false, hasCode: false }), /Da configurare/);
+  });
+
+  test("al massimo una lettura ogni 6 ore", () => {
+    const now = new Date(2026, 11, 17, 12);
+    assert.equal(fetchDue({ lastFetch: null }, now), true);
+    assert.equal(fetchDue({ lastFetch: now.getTime() - 5 * 3600e3 }, now), false);
+    assert.equal(fetchDue({ lastFetch: now.getTime() - 6 * 3600e3 }, now), true);
+  });
+
+  test("le ignorate più vecchie di 60 giorni si tolgono", () => {
+    assert.deepEqual(pruneDismissed(["2026-09-01|-100|1", "2026-12-01|-100|1"], new Date(2026, 11, 17)), ["2026-12-01|-100|1"]);
+  });
+
+  test("migrazione: spento di base e ripulito", () => {
+    const { data: d } = migrate({ version: 19, settings: {}, transactions: [] }, new Date(2026, 11, 17));
+    assert.equal(SCHEMA_VERSION, 20);
+    assert.equal(d.settings.bank.enabled, false);
+    assert.deepEqual(cleanBank({ enabled: "sì", txs: [{ d: "2026-12-01", c: 5, o: true, extra: 1 }, { d: 3 }], dismissed: [7, "k"] }),
+      { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, txs: [{ d: "2026-12-01", c: 5, o: true }], dismissed: ["k"] });
+  });
+});
+
+describe("server banca", () => {
+  test("importi della banca in centesimi positivi", () => {
+    assert.equal(toCents("-63.27"), 6327);
+    assert.equal(toCents("2158.96"), 215896);
+    assert.equal(toCents("-53.060000"), 5306);
+    assert.equal(toCents("-1.005"), 101);
+    assert.equal(toCents("abc"), null);
+  });
+
+  test("al client arriva solo data, importo e segno", () => {
+    assert.deepEqual(slimTx({ booking_date: "2026-12-17", transaction_amount: { amount: "-1.00", currency: "EUR" }, credit_debit_indicator: "DBIT", status: "BOOK", note: "x" }), { d: "2026-12-17", c: 100, o: true });
+    assert.deepEqual(slimTx({ value_date: "2026-12-09", transaction_amount: { amount: "565.00" }, credit_debit_indicator: "CRDT", status: "PDNG" }), { d: "2026-12-09", c: 56500, o: false, p: true });
+    assert.equal(slimTx({ transaction_amount: { amount: "1" } }), null);
+  });
+
+  test("codice di accesso: confronto esatto e blocco dopo 10 errori", () => {
+    assert.equal(sameCode("abcdefghijkl", "abcdefghijkl"), true);
+    assert.equal(sameCode("abcdefghijkm", "abcdefghijkl"), false);
+    assert.equal(sameCode("", ""), false);
+    const now = new Date();
+    assert.equal(locked({ n: 10, at: now.getTime() - 60e3 }, now), true);
+    assert.equal(locked({ n: 10, at: now.getTime() - 2 * 3600e3 }, now), false);
+    assert.equal(locked({ n: 3, at: now.getTime() }, now), false);
+    assert.equal(cacheFresh({ at: now.getTime() - 3600e3 }, now), true);
+    assert.equal(cacheFresh({ at: now.getTime() - 7 * 3600e3 }, now), false);
+  });
+
+  for (const type of ["pkcs8", "pkcs1"]) {
+    test(`firma RS256 con una chiave ${type.toUpperCase()} come quelle di Enable Banking`, async () => {
+      const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+      const pem = privateKey.export({ type, format: "pem" });
+      const key = await webcrypto.subtle.importKey("pkcs8", pemToPkcs8(pem), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+      const { header, payload } = jwtParts("app-id", 1_800_000_000);
+      const unsigned = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(payload))}`;
+      const sig = Buffer.from(await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+      assert.equal(createVerify("RSA-SHA256").update(unsigned).verify(publicKey, sig), true);
+      assert.equal(header.kid, "app-id");
+      assert.equal(payload.exp - payload.iat, 3600);
+    });
+  }
+
+  test("una chiave PEM con \\n letterali (incollata in un secret) funziona lo stesso", () => {
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+    const pem = privateKey.export({ type: "pkcs8", format: "pem" }).replace(/\n/g, "\\n");
+    assert.ok(pemToPkcs8(pem).length > 100);
+    assert.throws(() => pemToPkcs8("ciao"));
+  });
+
+  test("attivazione: configurazione e codice", () => {
+    assert.match(patchBancaConfig('export const BANCA_SERVER_URL = "";\n', "https://apex-banca.x.workers.dev"), /BANCA_SERVER_URL = "https:\/\/apex-banca\.x\.workers\.dev";/);
+    assert.match(patchBancaToml('id = ""', "abc"), /id = "abc"/);
+    assert.equal(checkCodice("corto"), "deve avere almeno 12 caratteri");
+    assert.equal(checkCodice("un codice con spazi"), "niente spazi");
+    assert.equal(checkCodice("Abcdefgh1234"), null);
+  });
+
+  test("il server banca è di APEX e non ha segreti nel repository", async () => {
+    const { readFileSync } = await import("node:fs");
+    const toml = readFileSync(new URL("../worker-banca/wrangler.toml", import.meta.url), "utf8");
+    assert.match(toml, /^name = "apex-banca"$/m);
+    assert.match(toml, /^REDIRECT_URL = "https:\/\/emilio51-sv\.github\.io\/APEX\/"$/m);
+    assert.ok(!/PRIVATE KEY|BANCA_CODICE =/.test(toml));
+  });
+});

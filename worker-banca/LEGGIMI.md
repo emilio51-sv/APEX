@@ -1,0 +1,41 @@
+# Controllo delle spese da Trade Republic: server banca
+
+APEX non ha un server, ma per leggere il conto Trade Republic serve un ponte con **Enable Banking**
+(open banking PSD2, gratuito per uso personale sui propri conti). Questo Cloudflare Worker (piano gratuito):
+
+- conserva la **chiave privata di Enable Banking come secret**: non sta mai nell'app né nel repository;
+- risponde solo all'app con il **codice di accesso** che scegli tu (dopo 10 codici sbagliati si blocca per un'ora);
+- passa all'app solo **data, importo e segno** delle uscite degli ultimi 35 giorni, al massimo una lettura ogni 6 ore
+  (Trade Republic ne concede circa 4 al giorno);
+- conserva solo l'identificativo della sessione e l'ultima lettura.
+
+In APEX la funzione è **spenta di base**: si accende da Menu › Trade Republic.
+
+## Cosa arriva da Trade Republic
+
+Oggi Trade Republic (in beta su Enable Banking) manda solo data, importo e segno: niente nome del negozio,
+niente tipo di movimento. Per questo APEX non importa le spese da sola: **confronta** le uscite del conto con
+quelle che hai registrato (stesso importo entro 4 giorni) e in Oggi mostra "Da verificare" con quelle che mancano.
+Le uscite uguali a una spesa fissa o alla quota di un obiettivo (PAC) non vengono segnalate.
+Il collegamento dura 90 giorni: una settimana prima della scadenza APEX ti chiede di rinnovarlo.
+
+## Attivarlo (una volta sola, anche da iPhone)
+
+Ti servono: l'applicazione registrata su Enable Banking (Application ID già scritto in `wrangler.toml`),
+il suo file `.pem` e un account Cloudflare gratuito.
+
+1. **Cloudflare**: Profilo › API Tokens › Create Token › modello **Edit Cloudflare Workers** › Create. Copia il token
+   e l'**Account ID** (Workers & Pages, colonna a destra). Se li hai già messi per il promemoria, salta questo passo.
+2. **GitHub**, repository APEX › Settings › Secrets and variables › Actions › New repository secret:
+   - `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` (passo 1);
+   - `EB_PRIVATE_KEY`: apri il file `.pem` con un editor di testo e incolla **tutto**, righe `BEGIN` ed `END` comprese;
+   - `BANCA_CODICE`: un codice inventato da te, almeno 12 caratteri senza spazi. Lo scriverai una volta nell'app.
+3. Actions › **Attiva banca** › Run workflow. In un paio di minuti pubblica il server e salva su main il suo indirizzo
+   in `js/config.js`.
+4. Apri APEX › Menu › **Trade Republic** › accendi "Controlla le spese mancanti", scrivi il codice e tocca
+   **Collega Trade Republic**. Autorizza dall'app Trade Republic.
+   Se sul telefono compare "Authentication session has expired", tocca **Copia link** e apri il link dal computer:
+   finisci sulla pagina di APEX, il collegamento è fatto e sul telefono basta tornare in APEX.
+
+Per cambiare codice o chiave: aggiorna il secret e rilancia "Attiva banca".
+Per spegnere tutto: Menu › Trade Republic › Scollega, poi spegni l'interruttore.

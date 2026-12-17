@@ -13,6 +13,7 @@ import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
 import { EMERGENCY_TARGETS } from "../core/kpi.js";
 import { cleanMove } from "../core/cassa.js";
+import { cleanBank } from "../core/banca.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -93,7 +94,9 @@ const STEPS = [
   /* v18: obiettivo del fondo di emergenza, 3 mesi di spese */
   { to: 18, run: (p) => ({ ...p, settings: { ...p.settings, emergencyMonths: 3 } }) },
   /* v19: Cassa risparmi, nessun movimento */
-  { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) }
+  { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) },
+  /* v20: controllo delle spese da Trade Republic, spento finché non lo attivi dal Menu */
+  { to: 20, run: (p) => ({ ...p, settings: { ...p.settings, bank: cleanBank(null) } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -180,6 +183,7 @@ export function normalize(p) {
   const lq = settings.liquidity;
   settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}), ...(isValidCents(lq.fundCents, { allowZero: true }) && lq.fundCents <= lq.cents ? { fundCents: lq.fundCents } : {}) } : null;
   if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
+  settings.bank = cleanBank(settings.bank);
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const movesIn = Array.isArray(p.savingsMoves) ? p.savingsMoves : [];
   const moves = movesIn.map((m) => cleanMove(m, isDateString, isValidCents));

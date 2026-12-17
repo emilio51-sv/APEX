@@ -1,0 +1,38 @@
+# Attiva il controllo delle spese da Trade Republic senza computer (vedi worker-banca/LEGGIMI.md).
+# Secret del repository: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, EB_PRIVATE_KEY, BANCA_CODICE.
+# Si avvia da Actions → "Attiva banca" → Run workflow.
+name: Attiva banca
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: attiva-banca
+jobs:
+  attiva:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pubblica il server banca e configura l'app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EB_PRIVATE_KEY: ${{ secrets.EB_PRIVATE_KEY }}
+          BANCA_CODICE: ${{ secrets.BANCA_CODICE }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Mancano i secret CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+          node worker-banca/attiva.mjs
+      - name: Test
+        run: npm test
+      - name: Salva la configurazione su main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/config.js sw.js worker-banca/wrangler.toml
+          git diff --cached --quiet && exit 0
+          git commit -m "Banca: server pubblicato e app configurata"
+          git push origin HEAD:main
