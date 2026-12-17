@@ -17,7 +17,7 @@
   <script>
     (function () {
       try {
-        var raw = localStorage.getItem("finanze_pwa_master_v3");
+        var raw = localStorage.getItem("apex2_master_v1");
         var d = raw ? JSON.parse(raw) : {};
         var t = (d.settings && d.settings.theme) || "auto";
         var dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);

@@ -28,7 +28,7 @@ export function computeAssets(root) {
   const rel = files.map((f) => relative(root, f).split("\\").join("/"));
   const hash = createHash("sha256");
   for (const r of rel) hash.update(r + "\0").update(readFileSync(join(root, r))).update("\0");
-  return { assets: ["./", ...rel.map((r) => "./" + r)], cache: "apex-" + hash.digest("hex").slice(0, 12) };
+  return { assets: ["./", ...rel.map((r) => "./" + r)], cache: "apex2-" + hash.digest("hex").slice(0, 12) };
 }
 
 /** Il contenuto di sw.js con ASSETS e CACHE aggiornati. */

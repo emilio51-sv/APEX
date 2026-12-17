@@ -3,10 +3,10 @@
  * Tutto solo su questo telefono, in chiavi a parte di localStorage: fuori dal documento dei dati,
  * quindi non finisce nei backup e non passa ad altri telefoni con un ripristino.
  */
-export const AI_KEY = "apex_assistente_v2";
-export const SPEND_KEY = "apex_assistente_spesa_v1";
-export const COST_KEY = "apex_assistente_costi_v1";
-const OLD_KEY = "apex_assistente_v1"; /* codice personale della prima versione: non serve più */
+export const AI_KEY = "apex2_assistente_v2";
+export const SPEND_KEY = "apex2_assistente_spesa_v1";
+export const COST_KEY = "apex2_assistente_costi_v1";
+const OLD_KEY = "apex2_assistente_v1"; /* codice personale della prima versione: non serve più */
 
 export function readAiAccess(storage = globalThis.localStorage) {
   try {

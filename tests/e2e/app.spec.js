@@ -6,12 +6,12 @@ import { test, expect } from "@playwright/test";
 import { richData, NOW } from "../fixtures.js";
 import { migrate } from "../../js/data/migrate.js";
 
-const KEY = "finanze_pwa_master_v3";
+const KEY = "apex2_master_v1";
 
 /** Legge una chiave dall'IndexedDB dell'app. */
 function readIdb(page, key) {
   return page.evaluate((k) => new Promise((resolve, reject) => {
-    const r = indexedDB.open("apex", 1);
+    const r = indexedDB.open("apex2", 1);
     r.onerror = () => reject(r.error);
     r.onsuccess = () => {
       const g = r.result.transaction("kv").objectStore("kv").get(k);
@@ -64,7 +64,7 @@ test("dati esistenti in localStorage: passano a IndexedDB senza perdite", async 
   await expect(page.locator("#view-movimenti")).toContainText("Caffè");
 
   await expectIdb(page, (d) => d.transactions.length === 9 && d.transactions.some((t) => t.note === "Gomme"));
-  expect(await readIdb(page, "finanze_pwa_premigration_vidb"), "copia fissa dei dati com'erano").toBe(old);
+  expect(await readIdb(page, "apex2_premigration_vidb"), "copia fissa dei dati com'erano").toBe(old);
   const backup = await page.evaluate((k) => localStorage.getItem(k), KEY);
   expect(JSON.parse(backup).transactions.length, "localStorage resta come copia di riserva").toBe(9);
 
@@ -158,7 +158,7 @@ test("promemoria attivo: la notifica serale scrive il ritmo del ciclo", async ({
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   /* l'app lascia il riepilogo sul telefono... */
   await expect.poll(() => page.evaluate(async () => {
-    const r = await (await caches.open("riepilogo-notifica")).match("./riepilogo-notifica.json");
+    const r = await (await caches.open("apex2-riepilogo-notifica")).match("./riepilogo-notifica.json");
     return r ? (await r.json()).date : null;
   })).toBe("2026-11-28");
   /* ...e il service worker ne ricava il testo */

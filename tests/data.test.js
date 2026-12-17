@@ -218,7 +218,7 @@ describe("Store", () => {
   });
 
   test("legge le vecchie chiavi v1/v2", () => {
-    const storage = memoryStorage({ finanze_pwa_data_v2: JSON.stringify({ settings: { monthlyIncomeCents: 1000 }, transactions: [tx("l", "2026-11-20", 5)], recurring: [], goals: [] }) });
+    const storage = memoryStorage({ apex2_data_v2: JSON.stringify({ settings: { monthlyIncomeCents: 1000 }, transactions: [tx("l", "2026-11-20", 5)], recurring: [], goals: [] }) });
     const s = new Store({ storage, now: () => NOW });
     assert.equal(s.data.transactions[0].id, "l");
     assert.ok(storage.getItem(STORAGE_KEY));
@@ -274,7 +274,7 @@ describe("Store", () => {
   });
 
   test("export e azzeramento", () => {
-    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()), finanze_pwa_data_v1: "{}" });
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()), apex2_data_v1: "{}" });
     const s = new Store({ storage, now: () => NOW });
     const exported = JSON.parse(s.exportJson());
     assert.equal(exported.transactions.length, 9);

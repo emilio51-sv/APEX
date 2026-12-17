@@ -23,7 +23,7 @@ function fakeIdb(initial = {}, { failWrite = false, corrupt = false } = {}) {
 describe("archivio: quale copia vince all'avvio", () => {
   test("primo avvio dopo l'aggiornamento: i dati di localStorage passano a IndexedDB", () => {
     assert.equal(chooseSource(M({ [STORAGE_KEY]: "a" }), M({})), "local");
-    assert.equal(chooseSource(M({ finanze_pwa_data_v1: "a" }), M({})), "local");
+    assert.equal(chooseSource(M({ apex2_data_v1: "a" }), M({})), "local");
   });
   test("app nuova senza dati: IndexedDB", () => assert.equal(chooseSource(M({}), M({})), "idb"));
   test("copie uguali: IndexedDB", () => assert.equal(chooseSource(M({ [STORAGE_KEY]: "a", [REV_KEY]: "3" }), M({ [STORAGE_KEY]: "a", [REV_KEY]: "3" })), "idb"));

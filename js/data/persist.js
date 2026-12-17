@@ -22,9 +22,9 @@
  */
 import { STORAGE_KEY, LEGACY_KEYS, PREMIGRATION_PREFIX } from "./schema.js";
 
-export const REV_KEY = "finanze_pwa_rev";
-export const REV_MAX_KEY = "finanze_pwa_rev_max";
-export const DB_NAME = "apex";
+export const REV_KEY = "apex2_rev";
+export const REV_MAX_KEY = "apex2_rev_max";
+export const DB_NAME = "apex2";
 const OBJECT_STORE = "kv";
 const OPEN_TIMEOUT_MS = 4000;
 
