@@ -123,6 +123,26 @@ describe("cicli di stipendio", () => {
     assert.equal(getCycleRange(new Date(2026, 0, 28), 28).startStr, "2026-01-28");
   });
 
+  test("fine ciclo fissata: il 27 di base, stipendio atteso il giorno dopo", () => {
+    const s = (dates, cycleEndDay = 27) => ({ cycleEndDay, payrollPayments: dates.map((date) => ({ date, amountCents: 100000 })) });
+    const c = getPayrollCycle(s(["2026-11-26"]), new Date(2026, 11, 17));
+    assert.equal(c.endStr, "2026-12-27");
+    assert.equal(c.expectedNextStr, "2026-12-28");
+    assert.equal(getPayrollCycle(s(["2026-11-28"]), new Date(2026, 11, 17)).endStr, "2026-12-27");
+    assert.equal(getPayrollCycle(s(["2026-11-26"], 31), new Date(2026, 11, 17)).endStr, "2026-12-31");
+    assert.equal(getPayrollCycle(s(["2026-01-26"], 30), new Date(2026, 1, 10)).endStr, "2026-02-28");
+    /* con lo stipendio successivo registrato il ciclo finisce comunque alla sua vigilia */
+    assert.equal(getPayrollCycle(s(["2026-10-27", "2026-11-26"]), new Date(2026, 10, 3)).endStr, "2026-11-25");
+    /* in ritardo: si allunga un giorno alla volta dal 28 */
+    const late = getPayrollCycle(s(["2026-11-26"]), new Date(2026, 11, 29));
+    assert.equal(late.endStr, "2026-12-29");
+    assert.equal(late.salaryOverdueDays, 2);
+    /* senza accrediti */
+    const none = getPayrollCycle({ cycleEndDay: 27 }, new Date(2026, 11, 17));
+    assert.equal(none.startStr, "2026-11-28");
+    assert.equal(none.endStr, "2026-12-27");
+  });
+
   test("getPayrollPayments: ordina, scarta i non validi, legge il vecchio formato", () => {
     assert.deepEqual(getPayrollPayments({ payrollPayments: [{ date: "2026-02-01", amountCents: 1 }, { date: "x", amountCents: 2 }, { date: "2026-01-01", amountCents: 3 }] }),
       [{ date: "2026-01-01", amountCents: 3 }, { date: "2026-02-01", amountCents: 1 }]);

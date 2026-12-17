@@ -96,7 +96,9 @@ const STEPS = [
   /* v19: Cassa risparmi, nessun movimento */
   { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) },
   /* v20: controllo delle spese da Trade Republic, spento finché non lo attivi dal Menu */
-  { to: 20, run: (p) => ({ ...p, settings: { ...p.settings, bank: cleanBank(null) } }) }
+  { to: 20, run: (p) => ({ ...p, settings: { ...p.settings, bank: cleanBank(null) } }) },
+  /* v21: il ciclo finisce il 27 del mese, finché non scegli un altro giorno nel Piano */
+  { to: 21, run: (p) => ({ ...p, settings: { ...p.settings, cycleEndDay: 27 } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -173,6 +175,7 @@ export function normalize(p) {
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
   if (!TINTS.includes(settings.tint)) settings.tint = "rosso";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
+  if (!Number.isInteger(settings.cycleEndDay) || settings.cycleEndDay < 1 || settings.cycleEndDay > 31) settings.cycleEndDay = 27;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   settings.reminder = cleanReminder(settings.reminder);
   settings.appBadge = settings.appBadge === true;
