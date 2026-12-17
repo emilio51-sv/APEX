@@ -82,6 +82,30 @@ export function paidDate(booked) {
   return toLocalDateString(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
 }
 
+/** Giorni all'indietro che il server conserva: la data d'inizio del controllo non può essere prima. */
+export const HISTORY_DAYS = 35;
+
+/** Data d'inizio del controllo accettata: tra 35 giorni fa e oggi. */
+export function clampSince(ymd, now) {
+  const min = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS));
+  const max = toLocalDateString(now);
+  if (typeof ymd !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return max;
+  return ymd < min ? min : ymd > max ? max : ymd;
+}
+
+/**
+ * Unisce una nuova lettura a quelle già salvate. Per i giorni che la nuova lettura copre vale lei;
+ * i giorni più vecchi (usciti dalla finestra di 35 giorni o dal limite di 100 movimenti di Trade Republic)
+ * restano salvati, così un'uscita da verificare resta visibile finché non la registri o la ignori.
+ */
+export function mergeTxs(saved, fresh) {
+  const now = (Array.isArray(fresh) ? fresh : []).filter((t) => t && isDate(t.d));
+  if (!now.length) return Array.isArray(saved) ? saved : [];
+  const from = now.reduce((m, t) => (t.d < m ? t.d : m), now[0].d);
+  const older = (Array.isArray(saved) ? saved : []).filter((t) => t && isDate(t.d) && t.d < from);
+  return [...now, ...older].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 500);
+}
+
 /** Giorni che restano al collegamento (null se non si sa). */
 export function daysLeft(validUntil, now) {
   if (!validUntil) return null;

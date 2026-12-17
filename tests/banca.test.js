@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
-import { paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
+import { mergeTxs, clampSince, paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
 import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
 import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
 import { migrate } from "../js/data/migrate.js";
@@ -56,6 +56,24 @@ describe("controllo spese da Trade Republic", () => {
     assert.equal(paidDate("2027-03-01"), "2027-02-28");
     const b = bank([{ d: "2026-12-17", c: 692, o: true }]);
     assert.deepEqual(findMissing(data([exp("x", 692, paidDate("2026-12-17"))]), b), []);
+  });
+
+  test("inizio del controllo: tra 35 giorni fa e oggi", () => {
+    const now = new Date(2026, 11, 17);
+    assert.equal(clampSince("2026-12-01", now), "2026-12-01");
+    assert.equal(clampSince("2026-10-01", now), "2026-11-12");
+    assert.equal(clampSince("2027-01-05", now), "2026-12-17");
+    assert.equal(clampSince("", now), "2026-12-17");
+  });
+
+  test("le uscite da verificare restano anche quando escono dalla lettura della banca", () => {
+    const saved = [{ d: "2026-11-20", c: 700, o: true }, { d: "2026-12-02", c: 300, o: true }, { d: "2026-12-05", c: 999, o: true }];
+    const fresh = [{ d: "2026-12-02", c: 300, o: true }, { d: "2026-12-10", c: 450, o: true }];
+    const merged = mergeTxs(saved, fresh);
+    /* il 20 novembre è più vecchio della nuova lettura: resta; dal 2 dicembre vale la nuova lettura */
+    assert.deepEqual(merged.map((t) => `${t.d}|${t.c}`), ["2026-12-10|450", "2026-12-02|300", "2026-11-20|700"]);
+    assert.deepEqual(findMissing(data([]), bank(merged, { since: "2026-11-15" })).map((t) => t.d), ["2026-12-10", "2026-12-02", "2026-11-20"]);
+    assert.deepEqual(mergeTxs(saved, []), saved);
   });
 
   test("le entrate registrate non coprono le uscite", () => {

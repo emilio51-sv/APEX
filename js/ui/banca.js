@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -52,7 +52,7 @@ export async function refreshBank({ manual = false } = {}) {
       saveBank({ connected: false, lastFetch: Date.now(), ...(r.validUntil ? { validUntil: r.validUntil } : {}) });
       if (manual || r.expired) ctx.actions.showToast(r.expired ? "Collegamento a Trade Republic scaduto: rinnovalo dal Menu" : "Trade Republic non è collegato");
     } else {
-      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), txs: Array.isArray(r.txs) ? r.txs : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
+      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), txs: Array.isArray(r.txs) ? mergeTxs(b.txs, r.txs) : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
       if (manual) {
         const n = findMissing(ctx.store.data, bank()).length;
         ctx.actions.showToast(n ? `${n} ${n === 1 ? "uscita da verificare" : "uscite da verificare"} in Oggi` : "Tutto registrato");
@@ -117,6 +117,11 @@ export function renderBankSettings() {
   $("#cfg-banca").checked = b.enabled;
   $("#banca-opts").hidden = !b.enabled;
   if (!b.enabled) return;
+  const since = $("#banca-since");
+  const now = new Date();
+  since.min = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS));
+  since.max = toLocalDateString(now);
+  if (document.activeElement !== since) since.value = b.since || since.max;
   $("#banca-status").textContent = statusText(b, new Date(), { configured: configured(), hasCode });
   $("#banca-code-field").classList.toggle("hidden", !configured() || hasCode);
   $("#banca-connect").classList.toggle("hidden", !configured());
@@ -189,6 +194,13 @@ export function initBanca() {
     saveBank(on ? { enabled: true, since: bank().since || toLocalDateString(new Date()) } : { enabled: false });
     ctx.actions.renderAll();
     if (on) refreshBank({ manual: false });
+  });
+  $("#banca-since").addEventListener("change", (e) => {
+    const v = clampSince(e.target.value, new Date());
+    saveBank({ since: v });
+    ctx.actions.renderAll();
+    const d = new Date(v + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+    ctx.actions.showToast(`Controllo dal ${d}`);
   });
   $("#banca-connect").addEventListener("click", connect);
   $("#banca-refresh").addEventListener("click", () => refreshBank({ manual: true }));
