@@ -5,7 +5,7 @@ import { applyTheme } from "./theme.js";
 import { centsToInput, formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
 import { saveBackup, saveBackupFlow, renderBackupSettings } from "./backup.js";
-import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
+import { getPayrollPayments, getPayrollCycle, getCycleEndDay } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
 import { renderReminder } from "./reminder.js";
@@ -22,6 +22,8 @@ export function renderSalary() {
   if (document.activeElement !== dateInput) dateInput.value = latestPayment?.date || todayStr;
   const salaryInput = $("#cfg-cycle-salary");
   if (document.activeElement !== salaryInput) salaryInput.value = latestPayment?.amountCents === undefined ? "" : centsToInput(latestPayment.amountCents);
+  const endSel = $("#cfg-cycle-end-day");
+  if (document.activeElement !== endSel) endSel.value = String(getCycleEndDay(store.data.settings) || 27);
   const cycle = getPayrollCycle(store.data.settings, now);
   /* stesso formato del resto dell'app: "27 nov – 26 dic" */
   const lbl = `Ciclo attuale: ${shortDate(cycle.start)} – ${shortDate(cycle.end)}`;
@@ -165,6 +167,15 @@ export function initMenu() {
     renderSalaryNote();
   });
   $("#cfg-cycle-salary").addEventListener("input", renderSalaryNote);
+  const endSel = $("#cfg-cycle-end-day");
+  endSel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">il ${i + 1} di ogni mese${i + 1 === 27 ? " (predefinito)" : ""}${i + 1 > 28 ? " (o l’ultimo giorno)" : ""}</option>`).join("");
+  endSel.addEventListener("change", (e) => {
+    const day = Number(e.target.value);
+    store.setSetting("cycleEndDay", day);
+    actions.renderAll();
+    const c = getPayrollCycle(store.data.settings, new Date());
+    actions.showToast(`Il ciclo ora finisce il ${shortDate(c.end)}`);
+  });
 
   $("#cfg-quick-mode").addEventListener("change", (e) => {
     store.setSetting("quickMode", e.target.checked);

@@ -25,11 +25,12 @@
  *  18    `settings.emergencyMonths`: obiettivo del fondo di emergenza in mesi di spese (3–6, di base 3)
  *  19    Cassa risparmi: `savingsMoves` [{ id, kind: "destina"|"spesa", date, ... }] (vedi core/cassa.js)
  *  20    `settings.bank`: controllo delle spese da Trade Republic (vedi core/banca.js), spento di base
+ *  21    `settings.cycleEndDay`: giorno del mese in cui finisce il ciclo (1–31, di base 27); lo stipendio è atteso il giorno dopo
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
 import { DEFAULT_BANK } from "../core/banca.js";
 
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 21;
 export const STORAGE_KEY = "apex2_master_v1";
 export const LEGACY_KEYS = ["apex2_data_v2", "apex2_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -57,7 +58,7 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 export const DEFAULT_SETTINGS = {
-  salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
+  salaryDay: 28, cycleEndDay: 27, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
   reminder: { enabled: false, hour: 21, endpoint: null, always: false }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
   backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, emergencyMonths: 3,

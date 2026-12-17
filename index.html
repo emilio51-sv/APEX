@@ -251,9 +251,10 @@
             <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
             <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
           </div>
+          <div class="field" style="margin-top:10px"><label class="label" for="cfg-cycle-end-day">Fine del ciclo</label><select id="cfg-cycle-end-day" aria-describedby="cfg-salary-cycle-label"></select></div>
           <p id="cfg-salary-cycle-label" class="muted" style="font-size:13px;margin-top:10px;font-weight:600"></p>
           <p class="closed-note hidden" id="salary-closed-note" aria-live="polite"></p>
-          <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
+          <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Finché non arriva il prossimo, il ciclo finisce nel giorno che scegli qui sopra. Si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
           <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva stipendio</button>
         </details>
 

@@ -99,7 +99,8 @@ test("in grande il saldo del ciclo; una spesa grossa non manda in rosso la quota
   await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
   await expect(page.locator("#hero-num")).toContainText("1.382");
   await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
-  await expect(page.locator("#today-v")).toContainText("26");
+  /* ciclo 27 nov – 27 dic: dalla v21 finisce il 27 del mese */
+  await expect(page.locator("#today-v")).toContainText("24,92");
 
   await page.locator("#btn-open-modal").click();
   const sheet = page.locator("#modal-add");
@@ -110,8 +111,8 @@ test("in grande il saldo del ciclo; una spesa grossa non manda in rosso la quota
 
   await expect(page.locator("#hero-num")).toContainText("1.222");
   await expect(page.locator("#today-k")).toHaveText("Da domani, al giorno");
-  await expect(page.locator("#today-v")).toContainText("43");
-  await expect(page.locator("#today-s")).toContainText("Quota di oggi superata di 133,46");
+  await expect(page.locator("#today-v")).toContainText("42,15");
+  await expect(page.locator("#today-s")).toContainText("Quota di oggi superata di 135,08");
   await expect(page.locator("#hero")).toHaveAttribute("data-s", "warn");
 });
 

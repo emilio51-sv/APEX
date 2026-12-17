@@ -36,8 +36,15 @@ describe("migrazioni", () => {
     assert.deepEqual(data.recurring.map(({ autoPost, startDate, postedThrough, ...r }) => r), before.recurring);
     assert.deepEqual(data.goals.map(({ deadline, fromSaving, ...g }) => g), before.goals);
     assert.deepEqual(data.settings.payrollPayments, before.settings.payrollPayments);
-    const a = computeFinancials(before, NOW), b = computeFinancials(data, NOW);
+    /* stessi calcoli a parità di fine ciclo (dalla v21 il ciclo aperto finisce il 27) */
+    const a = computeFinancials({ ...before, settings: { ...before.settings, cycleEndDay: 27 } }, NOW), b = computeFinancials(data, NOW);
     for (const k of ["availableCents", "dailyBudgetCents", "risparmiCents", "debitoCents", "differenzaRitmoCents"]) assert.equal(b[k], a[k], k);
+  });
+
+  test("v20 → v21: il ciclo finisce il 27, un giorno non valido torna al 27", () => {
+    assert.equal(migrate({ version: 20, settings: {}, transactions: [] }, NOW).data.settings.cycleEndDay, 27);
+    assert.equal(migrate({ version: 21, settings: { cycleEndDay: 10 }, transactions: [] }, NOW).data.settings.cycleEndDay, 10);
+    assert.equal(migrate({ version: 21, settings: { cycleEndDay: 40 }, transactions: [] }, NOW).data.settings.cycleEndDay, 27);
   });
 
   test("è idempotente", () => {

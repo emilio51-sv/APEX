@@ -24,6 +24,43 @@ export function getCycleRange(refDate, salaryDay = 28) {
   return { start: startDate, end: endDate, startStr: toLocalDateString(startDate), endStr: toLocalDateString(endDate) };
 }
 
+/** Giorno di fine ciclo scelto nelle impostazioni (1–31), o null se non impostato. */
+export function getCycleEndDay(settings) {
+  const d = settings?.cycleEndDay;
+  return Number.isInteger(d) && d >= 1 && d <= 31 ? d : null;
+}
+
+/** Il giorno `day` del mese indicato, portato all'ultimo giorno nei mesi più corti (31 → 30 nov, 28 feb). */
+function dayInMonth(year, month, day) {
+  return new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
+}
+
+/**
+ * Fine stimata del ciclo che parte da `start` quando il giorno di fine è fissato: il giorno `day`
+ * più vicino alla vigilia dello stesso giorno del mese dopo (26 nov, fine il 27 → 27 dic).
+ */
+export function cycleEndOnDay(start, day) {
+  const natural = addMonthsClamped(start, 1);
+  natural.setDate(natural.getDate() - 1);
+  let best = null;
+  for (let k = -1; k <= 1; k++) {
+    const c = dayInMonth(natural.getFullYear(), natural.getMonth() + k, day);
+    if (c <= start) continue;
+    if (!best || Math.abs(c - natural) <= Math.abs(best - natural)) best = c;
+  }
+  return best;
+}
+
+/** Ciclo senza accrediti con il giorno di fine fissato: dal giorno dopo la fine precedente al prossimo `day`. */
+function getCycleRangeByEnd(refDate, day) {
+  const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+  let end = dayInMonth(today.getFullYear(), today.getMonth(), day);
+  if (end < today) end = dayInMonth(today.getFullYear(), today.getMonth() + 1, day);
+  const prevEnd = dayInMonth(end.getFullYear(), end.getMonth() - 1, day);
+  const start = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() + 1);
+  return { start, end, startStr: toLocalDateString(start), endStr: toLocalDateString(end) };
+}
+
 /** Accrediti validi, ordinati per data (accetta anche il vecchio formato `monthlySalaries`). */
 export function getPayrollPayments(settings) {
   const payments = Array.isArray(settings.payrollPayments)
@@ -45,14 +82,23 @@ export function getPayrollCycle(settings, refDate) {
   const todayStr = toLocalDateString(refDate);
   const payments = getPayrollPayments(settings);
   const currentPayment = payments.filter((payment) => payment.date <= todayStr).pop();
-  if (!currentPayment) return getCycleRange(refDate, settings.salaryDay || 28);
+  const endDay = getCycleEndDay(settings);
+  if (!currentPayment) return endDay ? getCycleRangeByEnd(refDate, endDay) : getCycleRange(refDate, settings.salaryDay || 28);
   const start = parseLocalDateString(currentPayment.date);
   const knownNextPayment = payments.find((payment) => payment.date > currentPayment.date);
   let nextDate = knownNextPayment ? parseLocalDateString(knownNextPayment.date) : null;
   let expectedNextStr = null;
   let salaryOverdueDays = 0;
   if (!nextDate) {
-    const expected = addMonthsClamped(start, 1);
+    /* con il giorno di fine fissato, lo stipendio è atteso il giorno dopo quella fine */
+    const dayAfter = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1);
+    /* un mese più in là: con il giorno di fine fissato, il giorno dopo la fine del mese successivo */
+    const nextMonth = (d) => {
+      if (!endDay) return addMonthsClamped(d, 1);
+      const prevEnd = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+      return dayAfter(dayInMonth(prevEnd.getFullYear(), prevEnd.getMonth() + 1, endDay));
+    };
+    const expected = endDay ? dayAfter(cycleEndOnDay(start, endDay)) : addMonthsClamped(start, 1);
     expectedNextStr = toLocalDateString(expected);
     const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
     const late = Math.round((today.getTime() - expected.getTime()) / 86400000);
@@ -66,7 +112,7 @@ export function getPayrollCycle(settings, refDate) {
     } else {
       /* Ritardo molto lungo: probabilmente gli stipendi non vengono più registrati. */
       nextDate = expected;
-      while (toLocalDateString(nextDate) <= todayStr) nextDate = addMonthsClamped(nextDate, 1);
+      while (toLocalDateString(nextDate) <= todayStr) nextDate = nextMonth(nextDate);
     }
   }
   const end = new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate() - 1);
