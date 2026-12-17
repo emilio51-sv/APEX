@@ -1413,11 +1413,10 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .title-pill.live span { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--ink2); }
 .title-pill.live span::before { content: ""; display: inline-block; width: 1px; height: .9em; margin-right: 10px; vertical-align: -.1em; background: var(--line); }
 .title-pill.live[data-s="over"] b { color: var(--over); }
-=======
 /* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
 #mov-cycle-chart { margin-top: 12px; }
 #mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
-/* ==================================================/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
+/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
 .filters .glass.field-inline, .filters .glass.export-btn { --ga: .74; }
 :root[data-theme="dark"] .filters .glass.field-inline, :root[data-theme="dark"] .filters .glass.export-btn { --ga: .8; }
 .filters .field-inline input::placeholder { color: var(--ink2); }
