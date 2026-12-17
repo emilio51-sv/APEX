@@ -1463,7 +1463,8 @@ input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }
 .banca-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .banca-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--line, rgba(127,127,127,.18)); }
 .banca-row:first-child { border-top: 0; }
-.banca-when { font-size: calc(15px * var(--ts)); color: var(--ink2); }
+.banca-when { font-size: calc(15px * var(--ts)); color: var(--ink2); display: grid; line-height: 1.2; }
+.banca-when small { font-size: calc(12px * var(--ts)); color: var(--ink3); }
 .banca-row .amt { font-size: calc(17px * var(--ts)); font-weight: var(--num, 600); color: var(--ink); }
 .banca-btns { display: flex; gap: 6px; }
 .banca-btns .btn { min-height: 44px; padding: 0 12px; font-size: calc(15px * var(--ts)); }

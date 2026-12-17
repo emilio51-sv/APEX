@@ -29,12 +29,20 @@ function wrangler(args, { input, cwd = here } = {}) {
 }
 const step = (t) => console.log(`\n▸ ${t}`);
 
-const { EB_PRIVATE_KEY: pem, BANCA_CODICE: codice } = process.env;
+/* Gli errori vanno su stdout come annotazioni di GitHub: si vedono anche nel riepilogo dell'esecuzione.
+   Mai stampare i valori dei secret: solo lunghezze e controlli. */
+const fail = (msg) => { console.log(`::error::${msg}`); process.exitCode = 1; throw new Error(msg); };
+const pem = process.env.EB_PRIVATE_KEY || "";
+/* spazi e a capo incollati per sbaglio all'inizio o alla fine del codice non contano */
+const codice = (process.env.BANCA_CODICE || "").trim();
 step("Controllo dei secret");
-try { pemToPkcs8(pem); } catch (e) { console.error("✗ EB_PRIVATE_KEY non è una chiave .pem valida: incolla tutto il file, righe BEGIN ed END comprese."); process.exit(1); }
+console.log(`EB_PRIVATE_KEY: ${pem.length} caratteri, ${pem.split(/\r?\n/).length} righe · BANCA_CODICE: ${codice.length} caratteri`);
+/* solo le etichette delle righe BEGIN/END, che non sono segrete */
+console.log(`etichette nella chiave: ${(pem.match(/-----(BEGIN|END) [A-Z ]+-----/g) || ["nessuna"]).join(", ")}`);
+try { pemToPkcs8(pem); } catch (e) { fail("EB_PRIVATE_KEY non è una chiave .pem valida: incolla tutto il file, righe BEGIN ed END comprese."); }
 const why = checkCodice(codice);
-if (why) { console.error(`✗ BANCA_CODICE: ${why}`); process.exit(1); }
-console.log("chiave e codice presenti");
+if (why) fail(`BANCA_CODICE ${why}`);
+console.log("chiave e codice validi");
 
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN, ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
 if (TOKEN && ACCOUNT) {
