@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { findMissing, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -99,7 +99,7 @@ export function renderBankCard() {
     : (b.connected && left !== null && left >= 0 ? `Il collegamento scade tra ${left} ${left === 1 ? "giorno" : "giorni"}` : "Collegamento scaduto: le uscite non arrivano più");
   $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t) => `
     <li class="banca-row">
-      <span class="banca-when">${escapeHtml(dayLabel(t.d))}</span>
+      <span class="banca-when"><small>Contabilizzata</small> ${escapeHtml(dayLabel(t.d).toLowerCase())}</span>
       <b class="money amt">${formatValuta(t.c)}</b>
       <span class="banca-btns">
         <button type="button" class="btn banca-skip" data-key="${escapeHtml(t.key)}" aria-label="Ignora ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}: non è una spesa o l'hai già contata">Ignora</button>
@@ -210,7 +210,7 @@ export function initBanca() {
       ctx.actions.showToast("Ignorata");
     } else {
       /* il foglio si apre già compilato: scegli la categoria e salva. Salvata, la riga sparisce da sola. */
-      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.d, note: "", categoryId: null }, { asNew: true });
+      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: paidDate(t.d), note: "", categoryId: null }, { asNew: true });
     }
   });
 

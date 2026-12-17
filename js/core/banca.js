@@ -72,6 +72,16 @@ export function findMissing(data, bank) {
   return missing.sort((a, b) => b.d.localeCompare(a.d));
 }
 
+/**
+ * Data proposta quando registri un'uscita: il giorno prima della contabilizzazione.
+ * Trade Republic manda solo la data in cui contabilizza, e un pagamento con carta di solito
+ * si contabilizza il giorno dopo. Se hai pagato lo stesso giorno, la data si cambia nel foglio.
+ */
+export function paidDate(booked) {
+  const d = parseLocalDateString(booked);
+  return toLocalDateString(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+}
+
 /** Giorni che restano al collegamento (null se non si sa). */
 export function daysLeft(validUntil, now) {
   if (!validUntil) return null;
