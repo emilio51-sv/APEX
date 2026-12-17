@@ -36,7 +36,9 @@ const pem = process.env.EB_PRIVATE_KEY || "";
 /* spazi e a capo incollati per sbaglio all'inizio o alla fine del codice non contano */
 const codice = (process.env.BANCA_CODICE || "").trim();
 step("Controllo dei secret");
-console.log(`EB_PRIVATE_KEY: ${pem.length} caratteri · BANCA_CODICE: ${codice.length} caratteri`);
+console.log(`EB_PRIVATE_KEY: ${pem.length} caratteri, ${pem.split(/\r?\n/).length} righe · BANCA_CODICE: ${codice.length} caratteri`);
+/* solo le etichette delle righe BEGIN/END, che non sono segrete */
+console.log(`etichette nella chiave: ${(pem.match(/-----(BEGIN|END) [A-Z ]+-----/g) || ["nessuna"]).join(", ")}`);
 try { pemToPkcs8(pem); } catch (e) { fail("EB_PRIVATE_KEY non è una chiave .pem valida: incolla tutto il file, righe BEGIN ed END comprese."); }
 const why = checkCodice(codice);
 if (why) fail(`BANCA_CODICE ${why}`);
