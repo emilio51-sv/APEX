@@ -128,6 +128,9 @@ async function importBackup(file) {
   if (!prepared.ok) { actions.showToast(prepared.error); return; }
   const skipped = prepared.rejected ? ` ${prepared.rejected} voci non valide saranno conservate a parte e non conteggiate.` : "";
   if (!confirm(`Sostituire i dati attuali con il backup (${prepared.count} movimenti)?${skipped} L’operazione non è annullabile.`)) return;
+  /* un backup senza Trade Republic acceso (per esempio dall'app vecchia) non spegne il controllo già attivo */
+  const bank = store.data.settings.bank;
+  if (bank?.enabled && !prepared.data.settings?.bank?.enabled) prepared.data.settings.bank = bank;
   if (!store.replaceAll(prepared.data)) return;
   await store.flush();
   location.reload();

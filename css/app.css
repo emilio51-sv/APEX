@@ -1485,3 +1485,4 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 #banca-opts .banca-link .btn { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 #banca-opts > .hint { text-align: left; }
 #banca-disconnect { width: 100%; min-height: 44px; margin-top: 4px; }
+#banca-since-field { margin-top: 10px; }

@@ -82,6 +82,17 @@ export function paidDate(booked) {
   return toLocalDateString(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
 }
 
+/** Giorni all'indietro che il server conserva: la data d'inizio del controllo non può essere prima. */
+export const HISTORY_DAYS = 35;
+
+/** Data d'inizio del controllo accettata: tra 35 giorni fa e oggi. */
+export function clampSince(ymd, now) {
+  const min = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS));
+  const max = toLocalDateString(now);
+  if (typeof ymd !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return max;
+  return ymd < min ? min : ymd > max ? max : ymd;
+}
+
 /** Giorni che restano al collegamento (null se non si sa). */
 export function daysLeft(validUntil, now) {
   if (!validUntil) return null;

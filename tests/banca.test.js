@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
-import { paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
+import { clampSince, paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
 import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
 import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
 import { migrate } from "../js/data/migrate.js";
@@ -56,6 +56,14 @@ describe("controllo spese da Trade Republic", () => {
     assert.equal(paidDate("2027-03-01"), "2027-02-28");
     const b = bank([{ d: "2026-12-17", c: 692, o: true }]);
     assert.deepEqual(findMissing(data([exp("x", 692, paidDate("2026-12-17"))]), b), []);
+  });
+
+  test("inizio del controllo: tra 35 giorni fa e oggi", () => {
+    const now = new Date(2026, 11, 17);
+    assert.equal(clampSince("2026-12-01", now), "2026-12-01");
+    assert.equal(clampSince("2026-10-01", now), "2026-11-12");
+    assert.equal(clampSince("2027-01-05", now), "2026-12-17");
+    assert.equal(clampSince("", now), "2026-12-17");
   });
 
   test("le entrate registrate non coprono le uscite", () => {
