@@ -16,4 +16,4 @@ BANK_COUNTRY = "IT"
 # Lo crea attiva.mjs (archivio APEX_BANCA) e ne scrive qui l'id
 [[kv_namespaces]]
 binding = "BANCA"
-id = ""
+id = "9ad1ac999a4b4819b3bcd4746a076495"

@@ -6,4 +6,4 @@ export const PUSH_SERVER_URL = "";
 export const VAPID_PUBLIC_KEY = "";
 
 /** Server banca per il controllo delle spese da Trade Republic (vedi worker-banca/LEGGIMI.md). Vuoto = da configurare. */
-export const BANCA_SERVER_URL = "";
+export const BANCA_SERVER_URL = "https://apex-banca.apex-ya07of.workers.dev";
