@@ -93,6 +93,19 @@ export function clampSince(ymd, now) {
   return ymd < min ? min : ymd > max ? max : ymd;
 }
 
+/**
+ * Unisce una nuova lettura a quelle già salvate. Per i giorni che la nuova lettura copre vale lei;
+ * i giorni più vecchi (usciti dalla finestra di 35 giorni o dal limite di 100 movimenti di Trade Republic)
+ * restano salvati, così un'uscita da verificare resta visibile finché non la registri o la ignori.
+ */
+export function mergeTxs(saved, fresh) {
+  const now = (Array.isArray(fresh) ? fresh : []).filter((t) => t && isDate(t.d));
+  if (!now.length) return Array.isArray(saved) ? saved : [];
+  const from = now.reduce((m, t) => (t.d < m ? t.d : m), now[0].d);
+  const older = (Array.isArray(saved) ? saved : []).filter((t) => t && isDate(t.d) && t.d < from);
+  return [...now, ...older].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 500);
+}
+
 /** Giorni che restano al collegamento (null se non si sa). */
 export function daysLeft(validUntil, now) {
   if (!validUntil) return null;

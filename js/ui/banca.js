@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -52,7 +52,7 @@ export async function refreshBank({ manual = false } = {}) {
       saveBank({ connected: false, lastFetch: Date.now(), ...(r.validUntil ? { validUntil: r.validUntil } : {}) });
       if (manual || r.expired) ctx.actions.showToast(r.expired ? "Collegamento a Trade Republic scaduto: rinnovalo dal Menu" : "Trade Republic non è collegato");
     } else {
-      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), txs: Array.isArray(r.txs) ? r.txs : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
+      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), txs: Array.isArray(r.txs) ? mergeTxs(b.txs, r.txs) : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
       if (manual) {
         const n = findMissing(ctx.store.data, bank()).length;
         ctx.actions.showToast(n ? `${n} ${n === 1 ? "uscita da verificare" : "uscite da verificare"} in Oggi` : "Tutto registrato");
