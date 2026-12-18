@@ -17,7 +17,8 @@
  */
 import { b64url, pemToPkcs8, jwtParts, slimTx, sameCode, daysAgo, cacheFresh, locked } from "./logic.js";
 /* nome nuovo quando cambia il formato dei movimenti: la cache vecchia non si usa più */
-const CACHE_KEY = "cache-v2";
+const CACHE_KEY = "cache-v3";
+const OLD_CACHE_KEY = "cache-v2";
 
 const API = "https://api.enablebanking.com";
 const MAX_BODY = 2048;
@@ -119,7 +120,10 @@ async function movimenti(env, body, now) {
     /* consenso scaduto o revocato da Trade Republic */
     if (e.status === 401 || e.status === 403 || e.status === 422) return { connected: false, expired: true, validUntil: session.validUntil };
     /* limite di letture: si torna l'ultima copia, se c'è */
-    if (e.status === 429 && cache) return { connected: true, validUntil: session.validUntil, fetchedAt: cache.at, txs: cache.txs, cached: true };
+    if (e.status === 429) {
+      const last = cache || (await env.BANCA.get(OLD_CACHE_KEY, "json"));
+      if (last) return { connected: true, validUntil: session.validUntil, fetchedAt: last.at, txs: last.txs, cached: true };
+    }
     throw e;
   }
   await env.BANCA.put(CACHE_KEY, JSON.stringify({ at: now.getTime(), txs }));
