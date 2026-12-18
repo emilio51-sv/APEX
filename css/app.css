@@ -1489,7 +1489,9 @@ input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }
   .banca-btns { grid-column: 1 / -1; }
   .banca-btns .btn { flex: 1; }
 }
-.banca-more { padding-top: 6px; font-size: calc(13px * var(--ts)); color: var(--ink3); text-align: right; }
+.banca-more { padding-top: 4px; display: flex; justify-content: center; }
+.banca-toggle { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--acc-t); font: inherit; font-size: calc(15px * var(--ts)); font-weight: 600; cursor: pointer; }
+.banca-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 html.big-text .banca-row { grid-template-columns: 1fr auto; }
 html.big-text .banca-btns { grid-column: 1 / -1; justify-content: flex-end; padding-bottom: 8px; }
 
