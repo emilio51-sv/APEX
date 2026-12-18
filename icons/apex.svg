@@ -6,16 +6,16 @@
   <filter id="bXS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.8"/></filter>
   <filter id="bXL" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="80"/></filter>
   <filter id="lens"><feColorMatrix type="saturate" values="1.4"/><feComponentTransfer><feFuncR type="linear" slope="1.45" intercept="0.12"/><feFuncG type="linear" slope="1.45" intercept="0.12"/><feFuncB type="linear" slope="1.45" intercept="0.12"/></feComponentTransfer></filter>
-  <filter id="lensA"><feColorMatrix type="matrix" values="0.27399999999999997 0.27399999999999997 0.27399999999999997 0 0.5479999999999999  0.06667647058823528 0.06667647058823528 0.06667647058823528 0 0.13335294117647056  0.08903529411764706 0.08903529411764706 0.08903529411764706 0 0.17807058823529412  0 0 0 1 0"/></filter>
+  <filter id="lensA"><feColorMatrix type="matrix" values="0.29158823529411765 0.29158823529411765 0.29158823529411765 0 0.5831764705882353  0.2923529411764706 0.2923529411764706 0.2923529411764706 0 0.5847058823529412  0.2938823529411765 0.2938823529411765 0.2938823529411765 0 0.587764705882353  0 0 0 1 0"/></filter>
   <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .045 0"/></filter>
-  <radialGradient id="bg" cx="50%" cy="22%" r="90%"><stop offset="0" stop-color="#3b2e36"/><stop offset="0.5" stop-color="#0a0b0c"/><stop offset="1" stop-color="#050506"/></radialGradient>
+  <radialGradient id="bg" cx="50%" cy="22%" r="90%"><stop offset="0" stop-color="#3b3d43"/><stop offset="0.5" stop-color="#0a0b0c"/><stop offset="1" stop-color="#050506"/></radialGradient>
   <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.35"/></linearGradient>
-  <linearGradient id="edgeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#420e14" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFD0C8" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="edgeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#494a4a" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFD0C8" stop-opacity=".8"/></linearGradient>
   <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset=".28" stop-color="#fff" stop-opacity="0.14"/><stop offset=".72" stop-color="#fff" stop-opacity="0.14"/><stop offset="1" stop-color="#fff" stop-opacity="0.76"/></linearGradient>
-  <linearGradient id="accFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec5061" stop-opacity=".8"/><stop offset="1" stop-color="#a62332" stop-opacity=".9"/></linearGradient>
+  <linearGradient id="accFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f9fa" stop-opacity=".8"/><stop offset="1" stop-color="#b7b8b9" stop-opacity=".9"/></linearGradient>
   <g id="scene">
     <rect width="1024" height="1024" fill="url(#bg)"/>
-    <ellipse cx="512" cy="360" rx="150" ry="140" fill="#ff4d5c" opacity="0.7" filter="url(#bXL)"/><ellipse cx="300" cy="780" rx="260" ry="150" fill="#8956be" opacity="0.28" filter="url(#bXL)"/><ellipse cx="760" cy="740" rx="240" ry="160" fill="#af43be" opacity="0.2" filter="url(#bXL)"/>
+    <ellipse cx="512" cy="360" rx="150" ry="140" fill="#ffffff" opacity="0.45" filter="url(#bXL)"/><ellipse cx="300" cy="780" rx="260" ry="150" fill="#899dff" opacity="0.28" filter="url(#bXL)"/><ellipse cx="760" cy="740" rx="240" ry="160" fill="#af8bff" opacity="0.2" filter="url(#bXL)"/>
   </g>
 </defs>
 <use href="#scene"/>
@@ -69,7 +69,7 @@
   <path d="M 381.49120000000005 505.9584 A 41.9328 41.9328 0 0 1 412.672 474.7776 L 446.46400000000006 474.7776" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.7" filter="url(#bXS)"/>
   
   <clipPath id="c3"><rect x="430.08" y="317.44" width="163.84" height="107.52" rx="53.76"/></clipPath>
-  <rect x="440.08" y="371.2" width="143.84" height="86.016" rx="53.76" fill="#ff4d5c" opacity="0.8" filter="url(#bL)"/>
+  <rect x="440.08" y="371.2" width="143.84" height="86.016" rx="53.76" fill="#ffffff" opacity="0.8" filter="url(#bL)"/>
   <g clip-path="url(#c3)">
     <!-- lente: la scena dietro, ingrandita e capovolta in verticale come in un vetro spesso -->
     <use href="#scene" transform="translate(512 371.2) scale(1.35 -1.35) translate(-512 -371.2)" filter="url(#lensA)"/>
@@ -77,7 +77,7 @@
     <!-- spessore: bordo interno scuro in alto, luminoso in basso -->
     <rect x="430.08" y="317.44" width="163.84" height="107.52" rx="53.76" fill="none" stroke="url(#edgeA)" stroke-width="34.4064" filter="url(#bM)"/>
     <!-- caustica in basso -->
-    <ellipse cx="512" cy="409.9072" rx="58.9824" ry="17.2032" fill="#ffb8be" opacity="0.85" filter="url(#bS)"/>
+    <ellipse cx="512" cy="409.9072" rx="58.9824" ry="17.2032" fill="#ffffff" opacity="0.85" filter="url(#bS)"/>
   </g>
   <!-- filo di luce sul bordo -->
   <rect x="431.33" y="318.69" width="161.34" height="105.02" rx="52.51" fill="none" stroke="url(#rim)" stroke-width="2.5"/>

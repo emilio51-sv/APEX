@@ -445,7 +445,6 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .tint-pick[open] .tint-groups { animation: tintIn .3s var(--ease); }
 @keyframes tintIn { from { opacity: 0; transform: translateY(-6px); } }
 .tints { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; border: 0; padding: 0; min-width: 0; }
-.tint-note { margin: 0; font-size: calc(13px * var(--ts)); line-height: 1.4; color: var(--ink3); }
 .tints legend { padding: 0; margin-bottom: 8px; font-size: calc(13px * var(--ts)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink3); }
 .tints label { position: relative; display: grid; justify-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-size: calc(12.5px * var(--ts)); color: var(--ink2); }
 .tints input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

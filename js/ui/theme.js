@@ -59,9 +59,6 @@ export function applyTheme() {
   if (tint === "rosso") root.removeAttribute("data-tint"); else root.dataset.tint = tint;
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.content = TINT_COLORS[tint][theme];
-  /* L'icona della Home segue la tinta: iOS la fissa nel momento in cui l'app viene aggiunta alla Home. */
-  const touch = $('link[rel="apple-touch-icon"]');
-  if (touch) touch.setAttribute("href", tint === "rosso" ? "icons/apple-touch-icon.png" : `icons/tinte/${tint}.png`);
   $$('input[name="cfg-theme"]').forEach((r) => { r.checked = r.value === pref; });
   $$('input[name="cfg-tint"]').forEach((r) => { r.checked = r.value === tint; });
   const now = $("#tint-current");
