@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
-import { mergeTxs, clampSince, paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
+import { readSummary, mergeTxs, clampSince, paidDate, keyed, findMissing, plannedAmounts, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
 import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
 import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
 import { migrate } from "../js/data/migrate.js";
@@ -17,8 +17,22 @@ describe("controllo spese da Trade Republic", () => {
     assert.deepEqual(k.map((t) => t.key), ["2026-12-10|-550|1", "2026-12-10|-550|2", "2026-12-10|+550|1"]);
   });
 
-  test("i movimenti in attesa o non validi non contano", () => {
-    assert.equal(keyed([{ d: "2026-12-10", c: 550, o: true, p: true }, { d: "x", c: 1, o: true }, { d: "2026-12-10", c: 0, o: true }]).length, 0);
+  test("i movimenti non validi non contano; quelli in attesa sì, con una chiave a parte", () => {
+    assert.equal(keyed([{ d: "x", c: 1, o: true }, { d: "2026-12-10", c: 0, o: true }]).length, 0);
+    assert.deepEqual(keyed([{ d: "2026-12-10", c: 550, o: true, p: true }]).map((t) => t.key), ["2026-12-10|-550|p|1"]);
+  });
+
+  test("un'uscita in attesa si segnala, e una volta registrata non torna quando viene contabilizzata", () => {
+    const pend = bank([{ d: "2026-12-18", c: 1250, o: true, p: true }]);
+    assert.deepEqual(findMissing(data([]), pend), [{ key: "2026-12-18|-1250|p|1", d: "2026-12-18", c: 1250, p: true }]);
+    const booked = bank([{ d: "2026-12-19", c: 1250, o: true }]);
+    assert.deepEqual(findMissing(data([exp("x", 1250, "2026-12-18")]), booked), []);
+  });
+
+  test("riassunto dell'ultima lettura", () => {
+    const now = new Date(2026, 11, 18, 18, 0);
+    const b = bank([{ d: "2026-12-18", c: 100, o: true, p: true }, { d: "2026-12-17", c: 200, o: true }], { lastFetch: new Date(2026, 11, 18, 17, 40).getTime() });
+    assert.equal(readSummary(b, now), "Ultima lettura oggi alle 17:40 · 2 movimenti, l'ultimo del 18 dic · 1 in attesa");
   });
 
   test("trova solo le uscite senza una spesa uguale entro 4 giorni", () => {
@@ -91,11 +105,11 @@ describe("controllo spese da Trade Republic", () => {
     assert.match(statusText(bank([]), now, { configured: false, hasCode: false }), /Da configurare/);
   });
 
-  test("al massimo una lettura ogni 6 ore", () => {
+  test("l'app chiede al server al massimo una volta l'ora", () => {
     const now = new Date(2026, 11, 17, 12);
     assert.equal(fetchDue({ lastFetch: null }, now), true);
-    assert.equal(fetchDue({ lastFetch: now.getTime() - 5 * 3600e3 }, now), false);
-    assert.equal(fetchDue({ lastFetch: now.getTime() - 6 * 3600e3 }, now), true);
+    assert.equal(fetchDue({ lastFetch: now.getTime() - 50 * 60e3 }, now), false);
+    assert.equal(fetchDue({ lastFetch: now.getTime() - 3600e3 }, now), true);
   });
 
   test("le ignorate più vecchie di 60 giorni si tolgono", () => {
@@ -107,7 +121,7 @@ describe("controllo spese da Trade Republic", () => {
     assert.equal(SCHEMA_VERSION, 21);
     assert.equal(d.settings.bank.enabled, false);
     assert.deepEqual(cleanBank({ enabled: "sì", txs: [{ d: "2026-12-01", c: 5, o: true, extra: 1 }, { d: 3 }], dismissed: [7, "k"] }),
-      { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, txs: [{ d: "2026-12-01", c: 5, o: true }], dismissed: ["k"] });
+      { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, readAt: null, txs: [{ d: "2026-12-01", c: 5, o: true }], dismissed: ["k"] });
   });
 });
 

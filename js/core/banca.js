@@ -13,12 +13,15 @@ import { toLocalDateString, parseLocalDateString } from "./dates.js";
 
 /** Tolleranza in giorni tra data del pagamento registrato e data di contabilizzazione. */
 export const MATCH_DAYS = 4;
-/** Una lettura dal server al massimo ogni 6 ore (Trade Republic ne concede circa 4 al giorno). */
-export const FETCH_EVERY_MS = 6 * 3600 * 1000;
+/**
+ * L'app chiede al server al massimo una volta l'ora. È il server a leggere da Trade Republic
+ * al massimo ogni 6 ore (circa 4 letture al giorno): così i dati non sono mai più vecchi di 6 ore.
+ */
+export const FETCH_EVERY_MS = 3600 * 1000;
 /** Avviso di rinnovo del collegamento quando mancano 7 giorni o meno. */
 export const RENEW_WARN_DAYS = 7;
 
-export const DEFAULT_BANK = { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, txs: [], dismissed: [] };
+export const DEFAULT_BANK = { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, readAt: null, txs: [], dismissed: [] };
 
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const dayDiff = (a, b) => Math.round((parseLocalDateString(a) - parseLocalDateString(b)) / 86400000);
@@ -28,11 +31,13 @@ export function keyed(txs) {
   const seen = new Map();
   const out = [];
   for (const t of Array.isArray(txs) ? txs : []) {
-    if (!t || !isDate(t.d) || !Number.isSafeInteger(t.c) || t.c <= 0 || t.p) continue;
-    const base = `${t.d}|${t.o ? "-" : "+"}${t.c}`;
+    if (!t || !isDate(t.d) || !Number.isSafeInteger(t.c) || t.c <= 0) continue;
+    /* le uscite in attesa hanno chiavi a parte: quando vengono contabilizzate cambiano chiave,
+       ma il confronto con le spese (importo e data) non se ne accorge, quindi niente doppioni */
+    const base = `${t.d}|${t.o ? "-" : "+"}${t.c}${t.p ? "|p" : ""}`;
     const n = (seen.get(base) || 0) + 1;
     seen.set(base, n);
-    out.push({ key: `${base}|${n}`, d: t.d, c: t.c, o: Boolean(t.o) });
+    out.push({ key: `${base}|${n}`, d: t.d, c: t.c, o: Boolean(t.o), ...(t.p ? { p: true } : {}) });
   }
   return out;
 }
@@ -67,7 +72,7 @@ export function findMissing(data, bank) {
       if (Math.abs(gap) < bestGap) { best = e; bestGap = Math.abs(gap); }
     }
     if (best) used.add(best.id);
-    else missing.push({ key: t.key, d: t.d, c: t.c });
+    else missing.push({ key: t.key, d: t.d, c: t.c, ...(t.p ? { p: true } : {}) });
   }
   return missing.sort((a, b) => b.d.localeCompare(a.d));
 }
@@ -104,6 +109,21 @@ export function mergeTxs(saved, fresh) {
   const from = now.reduce((m, t) => (t.d < m ? t.d : m), now[0].d);
   const older = (Array.isArray(saved) ? saved : []).filter((t) => t && isDate(t.d) && t.d < from);
   return [...now, ...older].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 500);
+}
+
+/** Riassunto dell'ultima lettura per il Menu: quanti movimenti, il più recente, quanti in attesa. */
+export function readSummary(bank, now) {
+  const txs = keyed(bank?.txs);
+  const read = bank?.readAt || bank?.lastFetch;
+  if (!read) return "";
+  const at = new Date(read);
+  const sameDay = toLocalDateString(at) === toLocalDateString(now);
+  const when = sameDay ? `oggi alle ${at.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}` : at.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  if (!txs.length) return `Ultima lettura ${when} · nessun movimento`;
+  const newest = txs.reduce((m, t) => (t.d > m ? t.d : m), txs[0].d);
+  const pending = txs.filter((t) => t.p).length;
+  const nd = parseLocalDateString(newest).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  return `Ultima lettura ${when} · ${txs.length} movimenti, l'ultimo del ${nd}${pending ? ` · ${pending} in attesa` : ""}`;
 }
 
 /** Giorni che restano al collegamento (null se non si sa). */
@@ -150,7 +170,8 @@ export function cleanBank(b) {
     connected: x.connected === true,
     validUntil: typeof x.validUntil === "string" && !Number.isNaN(new Date(x.validUntil).getTime()) ? x.validUntil : null,
     lastFetch: Number.isFinite(x.lastFetch) ? x.lastFetch : null,
-    txs: keyed(x.txs).map(({ d, c, o }) => ({ d, c, o })).slice(0, 500),
+    readAt: Number.isFinite(x.readAt) ? x.readAt : null,
+    txs: keyed(x.txs).map(({ d, c, o, p }) => ({ d, c, o, ...(p ? { p: true } : {}) })).slice(0, 500),
     dismissed: (Array.isArray(x.dismissed) ? x.dismissed : []).filter((k) => typeof k === "string" && k.length < 40).slice(-500)
   };
 }
