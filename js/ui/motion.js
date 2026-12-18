@@ -84,8 +84,8 @@ export function enterMosaic(mosaic) {
     });
     setTimeout(() => t.classList.remove("in"), delay + 900);
   });
-  /* il logo d'apertura inizia a dissolversi a 0,95 s: la salita parte con lui, sotto lo sfondo che svanisce */
+  /* il logo d'apertura inizia a dissolversi a 1,1 s: la salita parte con lui, sotto lo sfondo che svanisce */
   const splash = document.getElementById("splash");
   const splashOn = splash && !document.documentElement.classList.contains("no-splash") && getComputedStyle(splash).display !== "none";
-  if (splashOn) setTimeout(start, 900); else requestAnimationFrame(start);
+  if (splashOn) setTimeout(start, 1050); else requestAnimationFrame(start);
 }
