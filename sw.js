@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex2-91585f1b225e";
+const CACHE = "apex2-b1b41dcdd32f";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
@@ -73,30 +73,6 @@ const ASSETS = [
   "./js/ui/tour.js",
   "./icons/apex.svg",
   "./icons/apple-touch-icon.png",
-  "./icons/avvio/360x780@3-chiaro.png",
-  "./icons/avvio/360x780@3-scuro.png",
-  "./icons/avvio/375x667@2-chiaro.png",
-  "./icons/avvio/375x667@2-scuro.png",
-  "./icons/avvio/375x812@3-chiaro.png",
-  "./icons/avvio/375x812@3-scuro.png",
-  "./icons/avvio/390x844@3-chiaro.png",
-  "./icons/avvio/390x844@3-scuro.png",
-  "./icons/avvio/393x852@3-chiaro.png",
-  "./icons/avvio/393x852@3-scuro.png",
-  "./icons/avvio/402x874@3-chiaro.png",
-  "./icons/avvio/402x874@3-scuro.png",
-  "./icons/avvio/414x896@2-chiaro.png",
-  "./icons/avvio/414x896@2-scuro.png",
-  "./icons/avvio/414x896@3-chiaro.png",
-  "./icons/avvio/414x896@3-scuro.png",
-  "./icons/avvio/420x912@3-chiaro.png",
-  "./icons/avvio/420x912@3-scuro.png",
-  "./icons/avvio/428x926@3-chiaro.png",
-  "./icons/avvio/428x926@3-scuro.png",
-  "./icons/avvio/430x932@3-chiaro.png",
-  "./icons/avvio/430x932@3-scuro.png",
-  "./icons/avvio/440x956@3-chiaro.png",
-  "./icons/avvio/440x956@3-scuro.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
