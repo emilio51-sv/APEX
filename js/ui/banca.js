@@ -97,9 +97,11 @@ export function renderBankCard() {
   $("#banca-card-sub").innerHTML = missing.length
     ? `${missing.length} ${missing.length === 1 ? "uscita del conto non registrata" : "uscite del conto non registrate"} · <span class="money">${formatValuta(total)}</span>`
     : (b.connected && left !== null && left >= 0 ? `Il collegamento scade tra ${left} ${left === 1 ? "giorno" : "giorni"}` : "Collegamento scaduto: le uscite non arrivano più");
-  $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t) => `
+  /* raggruppate per giorno: Oggi, Ieri, poi i giorni prima */
+  $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t, i, arr) => `${i === 0 || arr[i - 1].d !== t.d ? `
+    <li class="banca-day">${escapeHtml(dayLabel(t.d))}</li>` : ""}
     <li class="banca-row">
-      <span class="banca-when"><small>${t.p ? "In attesa" : "Contabilizzata"}</small> ${escapeHtml(dayLabel(t.d).toLowerCase())}</span>
+      <span class="banca-when">${t.p ? "In attesa" : "Contabilizzata"}</span>
       <b class="money amt">${formatValuta(t.c)}</b>
       <span class="banca-btns">
         <button type="button" class="btn banca-skip" data-key="${escapeHtml(t.key)}" aria-label="Ignora ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}: non è una spesa o l'hai già contata">Ignora</button>
