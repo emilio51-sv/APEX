@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 
 /** Cartelle e file che compongono l'app pubblicata. */
 const DIRS = ["css", "js", "icons"];
+/** Le schermate d'avvio servono solo a iOS quando si aggiunge l'app alla Home: niente cache offline. */
+const SKIP = ["icons/avvio"];
 const FILES = ["index.html", "manifest.json"];
 
 function walk(dir) {
@@ -25,7 +27,7 @@ function walk(dir) {
 /** @returns {{ assets: string[], cache: string }} */
 export function computeAssets(root) {
   const files = [...FILES.map((f) => join(root, f)), ...DIRS.flatMap((d) => walk(join(root, d)))];
-  const rel = files.map((f) => relative(root, f).split("\\").join("/"));
+  const rel = files.map((f) => relative(root, f).split("\\").join("/")).filter((r) => !SKIP.some((d) => r.startsWith(d + "/")));
   const hash = createHash("sha256");
   for (const r of rel) hash.update(r + "\0").update(readFileSync(join(root, r))).update("\0");
   return { assets: ["./", ...rel.map((r) => "./" + r)], cache: "apex2-" + hash.digest("hex").slice(0, 12) };
