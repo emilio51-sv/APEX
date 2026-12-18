@@ -60,17 +60,30 @@ export function toCents(amount) {
  * Trade Republic oggi non manda nome del negozio né identificativo: l'app non riceve altro.
  */
 export function slimTx(t) {
-  /* la data del pagamento, come la mostra l'app Trade Republic; la contabilizzazione solo se manca */
-  /* accetta anche date con l'ora ("2026-12-18T09:12:00Z"): conta solo il giorno */
-  const d = [t?.transaction_date, t?.value_date, t?.booking_date]
-    .map((x) => (typeof x === "string" ? x.slice(0, 10) : ""))
-    .find((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
   const c = toCents(t?.transaction_amount?.amount);
+  const day = (x) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(0, 10) : "");
+  const o = t?.credit_debit_indicator ? t.credit_debit_indicator === "DBIT" : String(t?.transaction_amount?.amount).trim().startsWith("-");
+  const pending = Boolean(t?.status && t.status !== "BOOK");
+  /*
+   * La data del pagamento, come la mostra l'app Trade Republic. Se la banca non la manda,
+   * un'uscita contabilizzata si data al giorno prima: Trade Republic contabilizza i pagamenti
+   * con carta il giorno dopo (scelta di Emilio, 18 dicembre). Entrate e uscite in attesa restano come sono.
+   */
+  let d = day(t?.transaction_date);
+  if (!d) {
+    const booked = day(t?.booking_date) || day(t?.value_date);
+    d = booked && o && !pending ? dayBefore(booked) : booked;
+  }
   if (!d || !c) return null;
-  const o = t.credit_debit_indicator ? t.credit_debit_indicator === "DBIT" : String(t.transaction_amount.amount).trim().startsWith("-");
   const out = { d, c, o };
-  if (t.status && t.status !== "BOOK") out.p = true; /* in attesa di contabilizzazione */
+  if (pending) out.p = true; /* in attesa di contabilizzazione */
   return out;
+}
+
+/** Giorno prima di una data YYYY-MM-DD (in UTC: conta solo il giorno). */
+export function dayBefore(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
 /** Confronto a tempo costante del codice di accesso. */

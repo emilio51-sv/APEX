@@ -17,8 +17,8 @@
  */
 import { b64url, pemToPkcs8, jwtParts, slimTx, sameCode, daysAgo, cacheFresh, locked } from "./logic.js";
 /* nome nuovo quando cambia il formato dei movimenti: la cache vecchia non si usa più */
-const CACHE_KEY = "cache-v3";
-const OLD_CACHE_KEY = "cache-v2";
+const CACHE_KEY = "cache-v4";
+const OLD_CACHE_KEY = "cache-v3";
 
 const API = "https://api.enablebanking.com";
 const MAX_BODY = 2048;
