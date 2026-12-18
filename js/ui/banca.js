@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { readSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -122,7 +122,7 @@ export function renderBankSettings() {
   since.min = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS));
   since.max = toLocalDateString(now);
   if (document.activeElement !== since) since.value = b.since || since.max;
-  const info = b.connected ? readSummary(b, new Date()) : "";
+  const info = b.connected ? [readSummary(b, new Date()), checkSummary(ctx.store.data, b)].filter(Boolean).join("\n") : "";
   $("#banca-status").textContent = statusText(b, new Date(), { configured: configured(), hasCode }) + (info ? `\n${info}` : "");
   $("#banca-code-field").classList.toggle("hidden", !configured() || hasCode);
   $("#banca-connect").classList.toggle("hidden", !configured());

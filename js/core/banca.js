@@ -4,15 +4,15 @@
  *
  * Trade Republic (tramite Enable Banking) oggi manda solo data, importo e segno: niente negozio,
  * niente tipo di movimento, niente identificativo. Per questo:
- *  - un'uscita è "registrata" se in APEX c'è una spesa con lo stesso importo entro 4 giorni
- *    (la banca contabilizza qualche giorno dopo il pagamento con carta);
- *  - un'uscita si riconosce dalla chiave data|importo|n, dove n conta i doppioni dello stesso giorno;
- *  - gli importi delle spese fisse e dei piani di accumulo sono già nel Piano e non vengono segnalati.
+ *  - un'uscita è "registrata" solo se in APEX c'è una spesa con lo stesso importo lo stesso giorno
+ *    o il giorno prima (il pagamento con carta si contabilizza di solito il giorno dopo, e "Registra"
+ *    propone proprio il giorno prima); altrimenti si segnala, qualunque sia l'importo;
+ *  - un'uscita si riconosce dalla chiave data|importo|n, dove n conta i doppioni dello stesso giorno.
  */
 import { toLocalDateString, parseLocalDateString } from "./dates.js";
 
-/** Tolleranza in giorni tra data del pagamento registrato e data di contabilizzazione. */
-export const MATCH_DAYS = 4;
+/** Una spesa registrata copre un'uscita se ha lo stesso importo e la data è quella o il giorno prima. */
+export const MATCH_DAYS = 1;
 /**
  * L'app chiede al server al massimo una volta l'ora. È il server a leggere da Trade Republic
  * al massimo ogni 6 ore (circa 4 letture al giorno): così i dati non sono mai più vecchi di 6 ore.
@@ -42,14 +42,6 @@ export function keyed(txs) {
   return out;
 }
 
-/** Importi già previsti nel Piano: spese fisse attive e quote mensili degli obiettivi (PAC). */
-export function plannedAmounts(data) {
-  const set = new Set();
-  for (const r of data.recurring || []) if (r && r.active !== false && r.amountCents > 0) set.add(r.amountCents);
-  for (const g of data.goals || []) if (g && g.monthlyCents > 0) set.add(g.monthlyCents);
-  return set;
-}
-
 /**
  * Uscite della banca che non trovano una spesa in APEX.
  * @returns {{ key: string, d: string, c: number }[]} dalla più recente
@@ -57,8 +49,7 @@ export function plannedAmounts(data) {
 export function findMissing(data, bank) {
   if (!bank || !bank.since) return [];
   const dismissed = new Set(bank.dismissed || []);
-  const planned = plannedAmounts(data);
-  const candidates = keyed(bank.txs).filter((t) => t.o && t.d >= bank.since && !dismissed.has(t.key) && !planned.has(t.c));
+  const candidates = keyed(bank.txs).filter((t) => t.o && t.d >= bank.since && !dismissed.has(t.key));
   const expenses = (data.transactions || []).filter((t) => t && t.type === "expense" && isDate(t.date));
   const used = new Set();
   const missing = [];
@@ -67,8 +58,8 @@ export function findMissing(data, bank) {
     for (const e of expenses) {
       if (used.has(e.id) || e.amountCents !== t.c) continue;
       const gap = dayDiff(t.d, e.date);
-      /* la banca contabilizza lo stesso giorno o dopo; un giorno prima per i fusi orari */
-      if (gap < -1 || gap > MATCH_DAYS) continue;
+      /* stesso giorno, o pagata il giorno prima della contabilizzazione */
+      if (gap < 0 || gap > MATCH_DAYS) continue;
       if (Math.abs(gap) < bestGap) { best = e; bestGap = Math.abs(gap); }
     }
     if (best) used.add(best.id);
@@ -124,6 +115,22 @@ export function readSummary(bank, now) {
   const pending = txs.filter((t) => t.p).length;
   const nd = parseLocalDateString(newest).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
   return `Ultima lettura ${when} · ${txs.length} movimenti, l'ultimo del ${nd}${pending ? ` · ${pending} in attesa` : ""}`;
+}
+
+/**
+ * Riassunto del controllo, per capire cosa sta facendo: uscite dalla data d'inizio,
+ * quante hanno trovato una spesa in APEX, quante ignorate, quante da verificare.
+ */
+export function checkSummary(data, bank) {
+  if (!bank?.since) return "";
+  const out = keyed(bank.txs).filter((t) => t.o && t.d >= bank.since);
+  const entrate = keyed(bank.txs).filter((t) => !t.o && t.d >= bank.since).length;
+  const dismissed = new Set(bank.dismissed || []);
+  const ign = out.filter((t) => dismissed.has(t.key)).length;
+  const miss = findMissing(data, bank).length;
+  const found = out.length - ign - miss;
+  const from = parseLocalDateString(bank.since).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  return `Dal ${from}: ${out.length} uscite e ${entrate} entrate in banca · ${found} uscite trovate in APEX · ${ign} ignorate · ${miss} da verificare`;
 }
 
 /** Giorni che restano al collegamento (null se non si sa). */
