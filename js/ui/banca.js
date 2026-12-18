@@ -188,7 +188,18 @@ async function handleReturn() {
   ctx.actions.renderAll();
 }
 
+/* Una volta sola: le uscite ignorate finora tornano da verificare (non erano state viste). */
+const RESET_KEY = "apex2_banca_reset_ignorate_1";
+function resetDismissedOnce() {
+  try {
+    if (localStorage.getItem(RESET_KEY)) return;
+    if (bank().dismissed && bank().dismissed.length) saveBank({ dismissed: [] });
+    localStorage.setItem(RESET_KEY, "1");
+  } catch (e) { /* niente */ }
+}
+
 export function initBanca() {
+  resetDismissedOnce();
   $("#cfg-banca").addEventListener("change", (e) => {
     const on = e.target.checked;
     /* le uscite contano da oggi: niente elenco di tutto il mese passato */
@@ -220,7 +231,10 @@ export function initBanca() {
     if (btn.classList.contains("banca-skip")) {
       saveBank({ dismissed: [...bank().dismissed, t.key] });
       ctx.actions.renderAll();
-      ctx.actions.showToast("Ignorata");
+      ctx.actions.showToast("Ignorata", () => {
+        saveBank({ dismissed: bank().dismissed.filter((k) => k !== t.key) });
+        ctx.actions.renderAll();
+      });
     } else {
       /* il foglio si apre già compilato: scegli la categoria e salva. Salvata, la riga sparisce da sola. */
       ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.p ? t.d : paidDate(t.d), note: "", categoryId: null }, { asNew: true });
