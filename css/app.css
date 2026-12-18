@@ -671,12 +671,14 @@ html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); s
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; padding-bottom: 6vh; pointer-events: none;
   background: radial-gradient(70% 40% at 22% 10%, color-mix(in srgb, #fff 55%, var(--bg)), transparent 70%), radial-gradient(60% 45% at 90% 60%, color-mix(in srgb, #000 18%, var(--bg)), transparent 70%), var(--bg);
   animation: splashOut .28s var(--ease) .9s forwards; }
-.splash-logo { width: 112px; height: 112px; filter: drop-shadow(0 14px 22px rgba(0,0,0,.18)); animation: splashTile .5s var(--ease) both; }
+.splash-logo { width: 112px; height: 112px; filter: drop-shadow(0 16px 26px rgba(0,0,0,.28)); animation: splashTile .5s var(--ease) both; }
 .splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink); animation: splashWord .45s var(--ease) .32s both; }
 .splash .sp-coin { transform-box: fill-box; animation: spCoin .5s var(--spring) both; }
 @keyframes splashOut { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
 @keyframes splashTile { from { opacity: 0; transform: scale(.86); } }
 @keyframes splashWord { from { opacity: 0; transform: translateY(10px); } }
+.splash .sp-glow { animation: spGlow .6s var(--ease) .3s both; }
+@keyframes spGlow { from { opacity: 0; } }
 @keyframes spCoin { from { opacity: 0; transform: translateY(18px); } }
 
 /* =========================================================
