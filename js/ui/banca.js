@@ -16,7 +16,8 @@ import { toLocalDateString } from "../core/dates.js";
 import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
-const MAX_ROWS = 6;
+const MAX_ROWS = 5;
+let expanded = false; /* "Mostra tutte" aperto */
 
 const configured = () => Boolean(BANCA_SERVER_URL);
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
@@ -98,7 +99,7 @@ export function renderBankCard() {
     ? `${missing.length} ${missing.length === 1 ? "uscita del conto non registrata" : "uscite del conto non registrate"} · <span class="money">${formatValuta(total)}</span>`
     : (b.connected && left !== null && left >= 0 ? `Il collegamento scade tra ${left} ${left === 1 ? "giorno" : "giorni"}` : "Collegamento scaduto: le uscite non arrivano più");
   /* raggruppate per giorno: Oggi, Ieri, poi i giorni prima */
-  $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t, i, arr) => `${i === 0 || arr[i - 1].d !== t.d ? `
+  $("#banca-list").innerHTML = missing.slice(0, expanded ? missing.length : MAX_ROWS).map((t, i, arr) => `${i === 0 || arr[i - 1].d !== t.d ? `
     <li class="banca-day">${escapeHtml(dayLabel(t.d))}</li>` : ""}
     <li class="banca-row">
       <span class="banca-when">${t.p ? "In attesa" : "Contabilizzata"}</span>
@@ -107,7 +108,7 @@ export function renderBankCard() {
         <button type="button" class="btn banca-skip" data-key="${escapeHtml(t.key)}" aria-label="Ignora ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}: non è una spesa o l'hai già contata">Ignora</button>
         <button type="button" class="btn btn-soft banca-add" data-key="${escapeHtml(t.key)}" aria-label="Registra ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}">Registra</button>
       </span>
-    </li>`).join("") + (missing.length > MAX_ROWS ? `<li class="banca-more">e altre ${missing.length - MAX_ROWS}</li>` : "");
+    </li>`).join("") + (missing.length > MAX_ROWS ? `<li class="banca-more"><button type="button" class="banca-toggle" aria-expanded="${expanded}">${expanded ? "Mostra meno" : `Mostra tutte (altre ${missing.length - MAX_ROWS})`}</button></li>` : "");
   $("#banca-renew-row").classList.toggle("hidden", !renew);
 }
 
@@ -226,6 +227,7 @@ export function initBanca() {
   $("#banca-renew").addEventListener("click", () => { ctx.actions.switchTab("impostazioni"); setTimeout(() => $("#menu-banca").scrollIntoView({ block: "center" }), 50); });
 
   $("#banca-list").addEventListener("click", (e) => {
+    if (e.target.closest(".banca-toggle")) { expanded = !expanded; ctx.actions.renderAll(); return; }
     const btn = e.target.closest("button[data-key]");
     if (!btn) return;
     const t = findMissing(ctx.store.data, bank()).find((x) => x.key === btn.dataset.key);
