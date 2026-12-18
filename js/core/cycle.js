@@ -83,7 +83,15 @@ export function getPayrollCycle(settings, refDate) {
   const payments = getPayrollPayments(settings);
   const currentPayment = payments.filter((payment) => payment.date <= todayStr).pop();
   const endDay = getCycleEndDay(settings);
-  if (!currentPayment) return endDay ? getCycleRangeByEnd(refDate, endDay) : getCycleRange(refDate, settings.salaryDay || 28);
+  if (!currentPayment) {
+    const range = endDay ? getCycleRangeByEnd(refDate, endDay) : getCycleRange(refDate, settings.salaryDay || 28);
+    /* prima del primo accredito il ciclo stimato si ferma alla sua vigilia: niente periodi che si sovrappongono */
+    if (payments.length && range.endStr >= payments[0].date) {
+      range.end = cycleEndBefore(payments[0].date);
+      range.endStr = toLocalDateString(range.end);
+    }
+    return range;
+  }
   const start = parseLocalDateString(currentPayment.date);
   const knownNextPayment = payments.find((payment) => payment.date > currentPayment.date);
   let nextDate = knownNextPayment ? parseLocalDateString(knownNextPayment.date) : null;
@@ -145,6 +153,29 @@ export function getDaysMetrics(cycle, today) {
   const daysPassed = Math.max(1, Math.min(totalDays, Math.round((todayMs - startMs) / oneDay) + 1));
   const daysRemaining = Math.max(1, Math.round((endMs - todayMs) / oneDay) + 1);
   return { totalDays, daysPassed, daysRemaining };
+}
+
+/**
+ * Ciclo spostato di `offset` cicli rispetto a quello che contiene `now` (-1 = il precedente).
+ * Si cammina da un ciclo all'altro (vigilia dell'inizio / giorno dopo la fine), non per mesi di
+ * calendario: così nessun ciclo viene saltato o mostrato due volte quando gli stipendi non cadono
+ * sempre lo stesso giorno.
+ */
+export function getCycleAtOffset(settings, now, offset) {
+  let cycle = getPayrollCycle(settings, now);
+  for (let i = 0; i > offset; i--) {
+    cycle = getPayrollCycle(settings, new Date(cycle.start.getFullYear(), cycle.start.getMonth(), cycle.start.getDate() - 1));
+  }
+  for (let i = 0; i < offset; i++) {
+    const start = new Date(cycle.end.getFullYear(), cycle.end.getMonth(), cycle.end.getDate() + 1);
+    const next = getPayrollCycle(settings, start);
+    if (next.startStr === toLocalDateString(start)) { cycle = next; continue; }
+    /* ciclo futuro senza accredito: stima dalla fine scelta nel Piano, o un mese */
+    const endDay = getCycleEndDay(settings);
+    const end = endDay ? cycleEndOnDay(start, endDay) : cycleEndBefore(toLocalDateString(addMonthsClamped(start, 1)));
+    cycle = { start, end, startStr: toLocalDateString(start), endStr: toLocalDateString(end), expectedNextStr: null, salaryOverdueDays: 0 };
+  }
+  return cycle;
 }
 
 /** Data di riferimento spostata di `offset` mesi, senza saltare il 29–31. */
