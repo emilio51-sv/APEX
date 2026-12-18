@@ -665,19 +665,21 @@ html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); s
 #tour-prev { background: var(--field); color: var(--ink); }
 
 /* =========================================================
-   APERTURA (logo APEX): 0,85 s di animazione + 0,28 s di dissolvenza.
+   APERTURA (logo APEX): le pastiglie di vetro salgono sullo sfondo dell'app (0,9 s),
+   poi il logo si alza e si sfuma mentre lo sfondo si dissolve nell'app che entra (0,6 s).
    Tutto in CSS, così la schermata si chiude anche se lo script si ferma.
    ========================================================= */
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; padding-bottom: 6vh; pointer-events: none;
-  background: radial-gradient(70% 40% at 22% 10%, color-mix(in srgb, #fff 55%, var(--bg)), transparent 70%), radial-gradient(60% 45% at 90% 60%, color-mix(in srgb, #000 18%, var(--bg)), transparent 70%), var(--bg);
-  animation: splashOut .28s var(--ease) .9s forwards; }
-.splash-logo { width: 112px; height: 112px; filter: drop-shadow(0 16px 26px rgba(0,0,0,.28)); animation: splashTile .5s var(--ease) both; }
-.splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink); animation: splashWord .45s var(--ease) .32s both; }
+  background: var(--bg);
+  animation: splashOut .6s cubic-bezier(.4, 0, .2, 1) .95s forwards; }
+.splash-logo { animation: splashLift .6s cubic-bezier(.4, 0, .2, 1) .95s forwards; will-change: transform, opacity, filter; }
+.splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink);
+  animation: splashWord .45s var(--ease) .32s both, splashLift .5s cubic-bezier(.4, 0, .2, 1) .95s forwards; }
 .splash .sp-coin { transform-box: fill-box; animation: spCoin .5s var(--spring) both; }
-@keyframes splashOut { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
-@keyframes splashTile { from { opacity: 0; transform: scale(.86); } }
-@keyframes splashWord { from { opacity: 0; transform: translateY(10px); } }
 .splash .sp-glow { animation: spGlow .6s var(--ease) .3s both; }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+@keyframes splashLift { to { opacity: 0; transform: translateY(-28px) scale(1.08); filter: blur(8px); } }
+@keyframes splashWord { from { opacity: 0; transform: translateY(10px); } }
 @keyframes spGlow { from { opacity: 0; } }
 @keyframes spCoin { from { opacity: 0; transform: translateY(18px); } }
 
