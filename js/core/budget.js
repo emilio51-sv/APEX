@@ -7,7 +7,7 @@
  */
 import { toLocalDateString, addDays, dayIndex } from "./dates.js";
 import { isAutoPosted, fixedDueUnpostedCents } from "./recurring.js";
-import { getPayrollPayments, getPayrollCycle, getDaysMetrics, getOffsetDate, cycleEndBefore } from "./cycle.js";
+import { getPayrollPayments, getPayrollCycle, getDaysMetrics, getCycleAtOffset, cycleEndBefore } from "./cycle.js";
 
 const sum = (list) => list.reduce((acc, t) => acc + t.amountCents, 0);
 /** Spesa variabile: le uscite registrate in automatico dalle spese fisse sono già coperte dalla quota fissa. */
@@ -137,8 +137,7 @@ export function calculateHistoricalReserves(data, currentCycle, monthlyFixedCent
 }
 
 /** Tutti i numeri del ciclo che contiene `refDate`. */
-export function computeFinancials(data, refDate) {
-  const cycle = getPayrollCycle(data.settings, refDate);
+export function computeFinancials(data, refDate, cycle = getPayrollCycle(data.settings, refDate)) {
   const { totalDays, daysPassed, daysRemaining } = getDaysMetrics(cycle, refDate);
   const cycleTx = transactionsBetween(data.transactions, cycle.startStr, cycle.endStr);
   const extraIncomeCents = sum(cycleTx.filter(isIncome));
@@ -167,13 +166,17 @@ export function computeFinancials(data, refDate) {
 }
 
 /**
- * Ciclo mostrato in "Movimenti", spostato di `offset` mesi. Per un ciclo già concluso
- * i giorni si misurano sull'intero ciclo, non sul giorno di riferimento.
+ * Ciclo mostrato in "Movimenti", spostato di `offset` cicli (non mesi: un ciclo che non contiene
+ * lo stesso giorno del mese verrebbe saltato). Per un ciclo già concluso i giorni si misurano
+ * sull'intero ciclo; per uno futuro dal suo primo giorno.
  */
 export function computeFinancialsForOffset(data, now, offset) {
-  const fin = computeFinancials(data, getOffsetDate(now, offset));
+  if (!offset) return computeFinancials(data, now);
+  const cycle = getCycleAtOffset(data.settings, now, offset);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return fin.cycle.end < today ? computeFinancials(data, fin.cycle.end) : fin;
+  if (cycle.end < today) return computeFinancials(data, cycle.end, cycle);
+  if (cycle.start > today) return computeFinancials(data, cycle.start, cycle);
+  return computeFinancials(data, now, cycle);
 }
 
 /** Percentuale del budget variabile già spesa, 0–100. */
@@ -262,9 +265,12 @@ export function filterTransactions(transactions, categories, { query = "", categ
 export function groupByDay(transactions) {
   const groups = {};
   transactions.forEach((t) => { (groups[t.date] = groups[t.date] || []).push(t); });
+  /* nello stesso giorno, dal più recente per ora di inserimento: l'ordine di salvataggio non conta */
+  const order = new Map(transactions.map((t, i) => [t, i]));
+  const newest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0) || order.get(a) - order.get(b);
   return Object.keys(groups).sort().reverse().map((date) => ({
     date,
-    items: groups[date],
+    items: groups[date].sort(newest),
     netCents: groups[date].reduce((acc, t) => acc + (t.type === "expense" ? t.amountCents : -t.amountCents), 0)
   }));
 }
