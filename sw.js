@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex2-21ef9513f57c";
+const CACHE = "apex2-0f1c20135817";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
@@ -74,7 +74,21 @@ const ASSETS = [
   "./icons/apex.svg",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./icons/tinte/blu.png",
+  "./icons/tinte/champagne.png",
+  "./icons/tinte/ciano.png",
+  "./icons/tinte/fucsia.png",
+  "./icons/tinte/laser.png",
+  "./icons/tinte/notte.png",
+  "./icons/tinte/oro.png",
+  "./icons/tinte/ossidiana.png",
+  "./icons/tinte/rosa.png",
+  "./icons/tinte/rosso.png",
+  "./icons/tinte/titanio.png",
+  "./icons/tinte/turchese.png",
+  "./icons/tinte/viola.png",
+  "./icons/tinte/volt.png"
 ];
 
 self.addEventListener("install", (e) => {
