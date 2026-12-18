@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
-import { readSummary, checkSummary, mergeTxs, clampSince, paidDate, keyed, findMissing, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
+import { readSummary, checkSummary, mergeTxs, clampSince, keyed, findMissing, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
 import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
 import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
 import { migrate } from "../js/data/migrate.js";
@@ -22,16 +22,16 @@ describe("controllo spese da Trade Republic", () => {
     assert.deepEqual(keyed([{ d: "2026-12-10", c: 550, o: true, p: true }]).map((t) => t.key), ["2026-12-10|-550|p|1"]);
   });
 
-  test("un'uscita in attesa si segnala, e una volta registrata non torna quando viene contabilizzata", () => {
+  test("un'uscita in attesa si segnala, e una volta registrata con la sua data non torna", () => {
     const pend = bank([{ d: "2026-12-18", c: 1250, o: true, p: true }]);
     assert.deepEqual(findMissing(data([]), pend), [{ key: "2026-12-18|-1250|p|1", d: "2026-12-18", c: 1250, p: true }]);
-    const booked = bank([{ d: "2026-12-19", c: 1250, o: true }]);
+    const booked = bank([{ d: "2026-12-18", c: 1250, o: true }]);
     assert.deepEqual(findMissing(data([exp("x", 1250, "2026-12-18")]), booked), []);
   });
 
   test("riassunto del controllo", () => {
     const b = bank([{ d: "2026-12-10", c: 1000, o: true }, { d: "2026-12-11", c: 2000, o: true }, { d: "2026-12-12", c: 300, o: true }, { d: "2026-12-12", c: 9000, o: false }, { d: "2026-12-01", c: 50, o: true }], { since: "2026-12-05", dismissed: ["2026-12-12|-300|1"] });
-    assert.equal(checkSummary(data([exp("a", 1000, "2026-12-09")]), b), "Dal 5 dic: 3 uscite e 1 entrate in banca · 1 uscite trovate in APEX · 1 ignorate · 1 da verificare");
+    assert.equal(checkSummary(data([exp("a", 1000, "2026-12-10")]), b), "Dal 5 dic: 3 uscite e 1 entrate in banca · 1 uscite trovate in APEX · 1 ignorate · 1 da verificare");
   });
 
   test("riassunto dell'ultima lettura", () => {
@@ -40,16 +40,17 @@ describe("controllo spese da Trade Republic", () => {
     assert.equal(readSummary(b, now), "Ultima lettura oggi alle 17:40 · 2 movimenti, l'ultimo del 18 dic · 1 in attesa");
   });
 
-  test("registrata solo con lo stesso importo lo stesso giorno o il giorno prima", () => {
-    const d = data([exp("a", 1000, "2026-12-09"), exp("b", 550, "2026-12-08"), exp("c", 700, "2026-12-11"), exp("e", 5000, "2026-12-15")]);
+  test("registrata solo con lo stesso importo nella stessa data", () => {
+    const d = data([exp("a", 1000, "2026-12-10"), exp("f", 800, "2026-12-09"), exp("b", 550, "2026-12-08"), exp("c", 700, "2026-12-11"), exp("e", 5000, "2026-12-15")]);
     const b = bank([
-      { d: "2026-12-10", c: 1000, o: true },  /* pagata il giorno prima: registrata */
+      { d: "2026-12-10", c: 1000, o: true },  /* stessa data: registrata */
+      { d: "2026-12-10", c: 800, o: true },   /* spesa del giorno prima: manca */
       { d: "2026-12-10", c: 550, o: true },   /* 2 giorni prima: manca */
       { d: "2026-12-10", c: 700, o: true },   /* spesa registrata il giorno dopo: manca */
       { d: "2026-12-18", c: 5000, o: true },  /* 50 € registrati 3 giorni prima: manca */
       { d: "2026-12-11", c: 56500, o: false } /* entrata: non si guarda */
     ]);
-    assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-18|-5000|1", "2026-12-10|-550|1", "2026-12-10|-700|1"]);
+    assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-18|-5000|1", "2026-12-10|-800|1", "2026-12-10|-550|1", "2026-12-10|-700|1"]);
   });
 
   test("una spesa registrata copre una sola uscita", () => {
@@ -66,14 +67,6 @@ describe("controllo spese da Trade Republic", () => {
       { d: "2026-12-03", c: 900, o: true }
     ], { dismissed: ["2026-12-03|-900|1"] });
     assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-02|-25000|1"]);
-  });
-
-  test("la data proposta è il giorno prima della contabilizzazione, e la spesa poi combacia", () => {
-    assert.equal(paidDate("2026-12-17"), "2026-12-16");
-    assert.equal(paidDate("2027-01-01"), "2026-12-31");
-    assert.equal(paidDate("2027-03-01"), "2027-02-28");
-    const b = bank([{ d: "2026-12-17", c: 692, o: true }]);
-    assert.deepEqual(findMissing(data([exp("x", 692, paidDate("2026-12-17"))]), b), []);
   });
 
   test("inizio del controllo: tra 35 giorni fa e oggi", () => {

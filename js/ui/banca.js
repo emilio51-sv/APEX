@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -97,9 +97,11 @@ export function renderBankCard() {
   $("#banca-card-sub").innerHTML = missing.length
     ? `${missing.length} ${missing.length === 1 ? "uscita del conto non registrata" : "uscite del conto non registrate"} · <span class="money">${formatValuta(total)}</span>`
     : (b.connected && left !== null && left >= 0 ? `Il collegamento scade tra ${left} ${left === 1 ? "giorno" : "giorni"}` : "Collegamento scaduto: le uscite non arrivano più");
-  $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t) => `
+  /* raggruppate per giorno: Oggi, Ieri, poi i giorni prima */
+  $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t, i, arr) => `${i === 0 || arr[i - 1].d !== t.d ? `
+    <li class="banca-day">${escapeHtml(dayLabel(t.d))}</li>` : ""}
     <li class="banca-row">
-      <span class="banca-when"><small>${t.p ? "In attesa" : "Contabilizzata"}</small> ${escapeHtml(dayLabel(t.d).toLowerCase())}</span>
+      <span class="banca-when">${t.p ? "In attesa" : "Contabilizzata"}</span>
       <b class="money amt">${formatValuta(t.c)}</b>
       <span class="banca-btns">
         <button type="button" class="btn banca-skip" data-key="${escapeHtml(t.key)}" aria-label="Ignora ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}: non è una spesa o l'hai già contata">Ignora</button>
@@ -237,7 +239,7 @@ export function initBanca() {
       });
     } else {
       /* il foglio si apre già compilato: scegli la categoria e salva. Salvata, la riga sparisce da sola. */
-      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.p ? t.d : paidDate(t.d), note: "", categoryId: null }, { asNew: true });
+      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.d, note: "", categoryId: null }, { asNew: true });
     }
   });
 
