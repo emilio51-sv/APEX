@@ -666,22 +666,24 @@ html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); s
 
 /* =========================================================
    APERTURA (logo APEX): le pastiglie di vetro salgono sullo sfondo dell'app (0,9 s),
-   poi il logo si alza e si sfuma mentre lo sfondo si dissolve nell'app che entra (0,6 s).
+   poi il logo si alza e sfuma mentre lo sfondo si dissolve nell'app che entra (0,6 s).
+   Si animano solo transform e opacity, su livelli disegnati una volta sola: il vetro (filtri SVG)
+   non viene ridisegnato a ogni fotogramma, così la salita resta fluida anche sui telefoni.
    Tutto in CSS, così la schermata si chiude anche se lo script si ferma.
    ========================================================= */
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; padding-bottom: 6vh; pointer-events: none;
   background: var(--bg);
   animation: splashOut .6s cubic-bezier(.4, 0, .2, 1) .95s forwards; }
-.splash-logo { animation: splashLift .6s cubic-bezier(.4, 0, .2, 1) .95s forwards; will-change: transform, opacity, filter; }
-.splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink);
+.splash-logo { will-change: transform, opacity; animation: splashLift .6s cubic-bezier(.4, 0, .2, 1) .95s forwards; }
+.splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink); will-change: transform, opacity;
   animation: splashWord .45s var(--ease) .32s both, splashLift .5s cubic-bezier(.4, 0, .2, 1) .95s forwards; }
-.splash .sp-coin { transform-box: fill-box; animation: spCoin .5s var(--spring) both; }
-.splash .sp-glow { animation: spGlow .6s var(--ease) .3s both; }
+.splash .sp-coin { will-change: transform, opacity; animation: spCoin .55s var(--spring) both; }
+.splash .sp-glow { will-change: transform, opacity; animation: spGlow .7s var(--ease) .3s both; }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
-@keyframes splashLift { to { opacity: 0; transform: translateY(-28px) scale(1.08); filter: blur(8px); } }
+@keyframes splashLift { to { opacity: 0; transform: translateY(-24px) scale(1.06); } }
 @keyframes splashWord { from { opacity: 0; transform: translateY(10px); } }
-@keyframes spGlow { from { opacity: 0; } }
-@keyframes spCoin { from { opacity: 0; transform: translateY(18px); } }
+@keyframes spGlow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes spCoin { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
 /* =========================================================
    IMPORTI NASCOSTI, ACCESSIBILITÀ, MOVIMENTO
