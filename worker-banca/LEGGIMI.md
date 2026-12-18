@@ -15,7 +15,7 @@ In APEX la funzione è **spenta di base**: si accende da Menu › Trade Republic
 
 Oggi Trade Republic (in beta su Enable Banking) manda solo data, importo e segno: niente nome del negozio,
 niente tipo di movimento. Per questo APEX non importa le spese da sola: **confronta** le uscite del conto con
-quelle che hai registrato (stesso importo, lo stesso giorno o il giorno prima) e in Oggi mostra "Da verificare" con quelle che mancano.
+quelle che hai registrato (stesso importo e stessa data) e in Oggi mostra "Da verificare" con quelle che mancano.
 Il collegamento dura 90 giorni: una settimana prima della scadenza APEX ti chiede di rinnovarlo.
 
 ## Attivarlo (una volta sola, anche da iPhone)

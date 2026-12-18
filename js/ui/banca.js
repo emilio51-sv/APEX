@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { readSummary, checkSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -239,7 +239,7 @@ export function initBanca() {
       });
     } else {
       /* il foglio si apre già compilato: scegli la categoria e salva. Salvata, la riga sparisce da sola. */
-      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.p ? t.d : paidDate(t.d), note: "", categoryId: null }, { asNew: true });
+      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.d, note: "", categoryId: null }, { asNew: true });
     }
   });
 

@@ -4,15 +4,14 @@
  *
  * Trade Republic (tramite Enable Banking) oggi manda solo data, importo e segno: niente negozio,
  * niente tipo di movimento, niente identificativo. Per questo:
- *  - un'uscita è "registrata" solo se in APEX c'è una spesa con lo stesso importo lo stesso giorno
- *    o il giorno prima (il pagamento con carta si contabilizza di solito il giorno dopo, e "Registra"
- *    propone proprio il giorno prima); altrimenti si segnala, qualunque sia l'importo;
+ *  - un'uscita è "registrata" solo se in APEX c'è una spesa con lo stesso importo nella stessa data;
+ *    altrimenti si segnala, qualunque sia l'importo. "Registra" propone la data dell'uscita, così com'è;
  *  - un'uscita si riconosce dalla chiave data|importo|n, dove n conta i doppioni dello stesso giorno.
  */
 import { toLocalDateString, parseLocalDateString } from "./dates.js";
 
-/** Una spesa registrata copre un'uscita se ha lo stesso importo e la data è quella o il giorno prima. */
-export const MATCH_DAYS = 1;
+/** Una spesa registrata copre un'uscita solo se ha lo stesso importo e la stessa data. */
+export const MATCH_DAYS = 0;
 /**
  * L'app chiede al server al massimo una volta l'ora. È il server a leggere da Trade Republic
  * al massimo ogni 6 ore (circa 4 letture al giorno): così i dati non sono mai più vecchi di 6 ore.
@@ -58,7 +57,7 @@ export function findMissing(data, bank) {
     for (const e of expenses) {
       if (used.has(e.id) || e.amountCents !== t.c) continue;
       const gap = dayDiff(t.d, e.date);
-      /* stesso giorno, o pagata il giorno prima della contabilizzazione */
+      /* solo la stessa data */
       if (gap < 0 || gap > MATCH_DAYS) continue;
       if (Math.abs(gap) < bestGap) { best = e; bestGap = Math.abs(gap); }
     }
@@ -66,16 +65,6 @@ export function findMissing(data, bank) {
     else missing.push({ key: t.key, d: t.d, c: t.c, ...(t.p ? { p: true } : {}) });
   }
   return missing.sort((a, b) => b.d.localeCompare(a.d));
-}
-
-/**
- * Data proposta quando registri un'uscita: il giorno prima della contabilizzazione.
- * Trade Republic manda solo la data in cui contabilizza, e un pagamento con carta di solito
- * si contabilizza il giorno dopo. Se hai pagato lo stesso giorno, la data si cambia nel foglio.
- */
-export function paidDate(booked) {
-  const d = parseLocalDateString(booked);
-  return toLocalDateString(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
 }
 
 /** Giorni all'indietro che il server conserva: la data d'inizio del controllo non può essere prima. */
