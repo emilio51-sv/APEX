@@ -16,6 +16,8 @@
  * Archivio:  KV legato come BANCA (sessione, ultima lettura, tentativi sbagliati)
  */
 import { b64url, pemToPkcs8, jwtParts, slimTx, sameCode, daysAgo, cacheFresh, locked } from "./logic.js";
+/* nome nuovo quando cambia il formato dei movimenti: la cache vecchia non si usa più */
+const CACHE_KEY = "cache-v2";
 
 const API = "https://api.enablebanking.com";
 const MAX_BODY = 2048;
@@ -91,7 +93,7 @@ async function finish(env, body) {
     validUntil: s.access?.valid_until || null
   };
   await env.BANCA.put("session", JSON.stringify(session));
-  await env.BANCA.delete("cache");
+  await env.BANCA.delete(CACHE_KEY);
   if (old?.id && old.id !== session.id) await eb(env, "DELETE", `/sessions/${old.id}`).catch(() => {});
   return { validUntil: session.validUntil };
 }
@@ -99,7 +101,7 @@ async function finish(env, body) {
 async function movimenti(env, body, now) {
   const session = await env.BANCA.get("session", "json");
   if (!session) return { connected: false };
-  const cache = await env.BANCA.get("cache", "json");
+  const cache = await env.BANCA.get(CACHE_KEY, "json");
   if (cacheFresh(cache, now)) return { connected: true, validUntil: session.validUntil, fetchedAt: cache.at, txs: cache.txs, cached: true };
   const from = daysAgo(now, 35);
   const txs = [];
@@ -120,7 +122,7 @@ async function movimenti(env, body, now) {
     if (e.status === 429 && cache) return { connected: true, validUntil: session.validUntil, fetchedAt: cache.at, txs: cache.txs, cached: true };
     throw e;
   }
-  await env.BANCA.put("cache", JSON.stringify({ at: now.getTime(), txs }));
+  await env.BANCA.put(CACHE_KEY, JSON.stringify({ at: now.getTime(), txs }));
   return { connected: true, validUntil: session.validUntil, fetchedAt: now.getTime(), txs };
 }
 
@@ -155,7 +157,7 @@ export default {
       if (path === "/scollega") {
         const s = await env.BANCA.get("session", "json");
         if (s?.id) await eb(env, "DELETE", `/sessions/${s.id}`).catch(() => {});
-        await Promise.all(["session", "cache"].map((k) => env.BANCA.delete(k)));
+        await Promise.all(["session", CACHE_KEY].map((k) => env.BANCA.delete(k)));
         return json(env, 200, { connected: false });
       }
       return json(env, 404, { error: "percorso sconosciuto" });
