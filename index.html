@@ -47,7 +47,16 @@
     :root[data-tint="fucsia"] .splash { background: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] .splash { background: #0A0309; }
     :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; }
     :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; }
-    .splash-logo { width: 112px; height: 112px; }
+    .splash-logo { width: 240px; height: 240px; margin: -40px 0 -56px; overflow: visible; }
+    /* vetro del logo d'apertura: lo sfondo dietro le pastiglie è quello dell'app, il vetro si adatta al tema */
+    .sp-bg { fill: var(--bg, #D8D9DC); } .sp-halo { fill: #fff; opacity: .7; }
+    .sp-film { fill: #fff; opacity: .38; } .sp-caus { fill: #fff; opacity: .95; }
+    .sp-e1 { stop-color: #5B6580; stop-opacity: .35; } .sp-e2 { stop-color: #fff; stop-opacity: .95; } .sp-r { stop-opacity: .45; }
+    .sp-sh { fill: #2E3A5C; opacity: .32; } .sp-shT { fill: #2E3A5C; opacity: .5; } .sp-out { stroke: #141828; stroke-opacity: .16; }
+    :root[data-theme="dark"] .sp-bg { fill: var(--bg, #060607); } :root[data-theme="dark"] .sp-halo { opacity: .42; }
+    :root[data-theme="dark"] .sp-film { opacity: .10; } :root[data-theme="dark"] .sp-caus { fill: #DCE6FF; opacity: .55; }
+    :root[data-theme="dark"] .sp-e1 { stop-color: #000; stop-opacity: .5; } :root[data-theme="dark"] .sp-e2 { stop-opacity: .35; } :root[data-theme="dark"] .sp-r { stop-opacity: .14; }
+    :root[data-theme="dark"] .sp-sh { fill: #000; opacity: .8; } :root[data-theme="dark"] .sp-shT { fill: #fff; opacity: .4; } :root[data-theme="dark"] .sp-out { stroke-opacity: 0; }
     .no-splash .splash { display: none; }
   </style>
   <link rel="stylesheet" href="css/app.css">
@@ -55,78 +64,73 @@
 <body>
   <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
   <div class="splash" id="splash" aria-hidden="true">
-    <svg class="splash-logo" viewBox="0 0 1024 1024" width="112" height="112">
+    <svg class="splash-logo" viewBox="0 0 1024 1024" width="240" height="240" aria-hidden="true">
 <defs>
 <filter id="sp-bL" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
 <filter id="sp-bM" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
 <filter id="sp-bS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
 <filter id="sp-bXS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.8"/></filter>
 <filter id="sp-bXL" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="80"/></filter>
-<filter id="sp-lens"><feColorMatrix type="saturate" values="1.4"/><feComponentTransfer><feFuncR type="linear" slope="1.45" intercept="0.12"/><feFuncG type="linear" slope="1.45" intercept="0.12"/><feFuncB type="linear" slope="1.45" intercept="0.12"/></feComponentTransfer></filter>
-<filter id="sp-lensA"><feColorMatrix type="matrix" values="0.29158823529411765 0.29158823529411765 0.29158823529411765 0 0.5831764705882353  0.2923529411764706 0.2923529411764706 0.2923529411764706 0 0.5847058823529412  0.2938823529411765 0.2938823529411765 0.2938823529411765 0 0.587764705882353  0 0 0 1 0"/></filter>
-<radialGradient id="sp-bg" cx="50%" cy="22%" r="90%"><stop offset="0" stop-color="#3b3d43"/><stop offset="0.5" stop-color="#0a0b0c"/><stop offset="1" stop-color="#050506"/></radialGradient>
-<linearGradient id="sp-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.35"/></linearGradient>
-<linearGradient id="sp-edgeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#494a4a" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFD0C8" stop-opacity=".8"/></linearGradient>
-<linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset=".28" stop-color="#fff" stop-opacity="0.14"/><stop offset=".72" stop-color="#fff" stop-opacity="0.14"/><stop offset="1" stop-color="#fff" stop-opacity="0.76"/></linearGradient>
-<linearGradient id="sp-accFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f9fa" stop-opacity=".8"/><stop offset="1" stop-color="#b7b8b9" stop-opacity=".9"/></linearGradient>
-<g id="sp-scene">
-<rect width="1024" height="1024" fill="url(#sp-bg)"/>
-<ellipse cx="300" cy="780" rx="260" ry="150" fill="#899dff" opacity="0.28" filter="url(#sp-bXL)"/><ellipse cx="760" cy="740" rx="240" ry="160" fill="#af8bff" opacity="0.2" filter="url(#sp-bXL)"/>
-</g>
-<clipPath id="sp-k"><rect width="1024" height="1024" rx="229"/></clipPath></defs>
-<g clip-path="url(#sp-k)">
-<use href="#sp-scene"/><ellipse class="sp-glow" cx="512" cy="360" rx="150" ry="140" fill="#ffffff" opacity="0.45" filter="url(#sp-bXL)"/>
+<filter id="sp-lens"><feComponentTransfer><feFuncR type="linear" slope="1.25" intercept=".08"/><feFuncG type="linear" slope="1.25" intercept=".08"/><feFuncB type="linear" slope="1.25" intercept=".1"/></feComponentTransfer></filter>
+<linearGradient id="sp-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sp-e1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" class="sp-e2"/></linearGradient>
+<linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#fff" class="sp-r"/><stop offset=".72" stop-color="#fff" class="sp-r"/><stop offset="1" stop-color="#fff" stop-opacity=".76"/></linearGradient>
+<linearGradient id="sp-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CACD"/></linearGradient>
+<g id="sp-scene"><rect x="-200" y="-200" width="1424" height="1424" class="sp-bg"/><ellipse cx="512" cy="360" rx="150" ry="140" class="sp-halo" filter="url(#sp-bXL)"/></g>
+</defs>
+<ellipse class="sp-glow sp-halo" cx="512" cy="360" rx="150" ry="140" filter="url(#sp-bXL)"/>
 <g transform="translate(512 500) scale(1.05) translate(-512 -575)">
 <g class="sp-coin" style="animation-delay:0.00s">
-<clipPath id="sp-c0"><rect x="184.32" y="747.52" width="655.36" height="107.52" rx="53.76"/></clipPath>
-<rect x="194.32" y="801.28" width="635.36" height="86.016" rx="53.76" fill="#000" opacity="0.8" filter="url(#sp-bL)"/>
+<clipPath id="sp-c0"><rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8"/></clipPath>
+<rect x="194.3" y="801.3" width="635.4" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
 <g clip-path="url(#sp-c0)">
-<use href="#sp-scene" transform="translate(512 801.28) scale(1.35 -1.35) translate(-512 -801.28)" filter="url(#sp-lens)"/>
-<rect x="184.32" y="747.52" width="655.36" height="107.52" rx="53.76" fill="#fff" opacity="0.1"/>
-<rect x="184.32" y="747.52" width="655.36" height="107.52" rx="53.76" fill="none" stroke="url(#sp-edge)" stroke-width="34.4064" filter="url(#sp-bM)"/>
-<ellipse cx="512" cy="839.9872" rx="235.9296" ry="17.2032" fill="#DCE6FF" opacity="0.55" filter="url(#sp-bS)"/>
+<use href="#sp-scene" transform="translate(512.0 801.3) scale(1.35 -1.35) translate(-512.0 -801.3)" filter="url(#sp-lens)"/>
+<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" class="sp-film"/>
+<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
+<ellipse cx="512.0" cy="840.0" rx="235.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
 </g>
-<rect x="185.57" y="748.77" width="652.86" height="105.02" rx="52.51" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 217.6512 792.6784 A 41.9328 41.9328 0 0 1 248.832 761.4976 L 313.344 761.4976" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.7" filter="url(#sp-bXS)"/>
+<rect x="183.3" y="746.5" width="657.4" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
+<rect x="185.6" y="748.8" width="652.9" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
+<path d="M 217.7 792.7 A 41.9 41.9 0 0 1 248.8 761.5 L 313.3 761.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
 </g>
 <g class="sp-coin" style="animation-delay:0.11s">
-<clipPath id="sp-c1"><rect x="266.24" y="604.16" width="491.52" height="107.52" rx="53.76"/></clipPath>
-<rect x="276.24" y="657.92" width="471.52" height="86.016" rx="53.76" fill="#000" opacity="0.8" filter="url(#sp-bL)"/>
+<clipPath id="sp-c1"><rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8"/></clipPath>
+<rect x="276.2" y="657.9" width="471.5" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
 <g clip-path="url(#sp-c1)">
-<use href="#sp-scene" transform="translate(512 657.92) scale(1.35 -1.35) translate(-512 -657.92)" filter="url(#sp-lens)"/>
-<rect x="266.24" y="604.16" width="491.52" height="107.52" rx="53.76" fill="#fff" opacity="0.1"/>
-<rect x="266.24" y="604.16" width="491.52" height="107.52" rx="53.76" fill="none" stroke="url(#sp-edge)" stroke-width="34.4064" filter="url(#sp-bM)"/>
-<ellipse cx="512" cy="696.6271999999999" rx="176.94719999999998" ry="17.2032" fill="#DCE6FF" opacity="0.55" filter="url(#sp-bS)"/>
+<use href="#sp-scene" transform="translate(512.0 657.9) scale(1.35 -1.35) translate(-512.0 -657.9)" filter="url(#sp-lens)"/>
+<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" class="sp-film"/>
+<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
+<ellipse cx="512.0" cy="696.6" rx="176.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
 </g>
-<rect x="267.49" y="605.41" width="489.02" height="105.02" rx="52.51" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 299.5712 649.3184 A 41.9328 41.9328 0 0 1 330.752 618.1376 L 395.264 618.1376" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.7" filter="url(#sp-bXS)"/>
+<rect x="265.2" y="603.2" width="493.5" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
+<rect x="267.5" y="605.4" width="489.0" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
+<path d="M 299.6 649.3 A 41.9 41.9 0 0 1 330.8 618.1 L 395.3 618.1" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
 </g>
 <g class="sp-coin" style="animation-delay:0.22s">
-<clipPath id="sp-c2"><rect x="348.16" y="460.8" width="327.68" height="107.52" rx="53.76"/></clipPath>
-<rect x="358.16" y="514.5600000000001" width="307.68" height="86.016" rx="53.76" fill="#000" opacity="0.8" filter="url(#sp-bL)"/>
+<clipPath id="sp-c2"><rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8"/></clipPath>
+<rect x="358.2" y="514.6" width="307.7" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
 <g clip-path="url(#sp-c2)">
-<use href="#sp-scene" transform="translate(512 514.5600000000001) scale(1.35 -1.35) translate(-512 -514.5600000000001)" filter="url(#sp-lens)"/>
-<rect x="348.16" y="460.8" width="327.68" height="107.52" rx="53.76" fill="#fff" opacity="0.1"/>
-<rect x="348.16" y="460.8" width="327.68" height="107.52" rx="53.76" fill="none" stroke="url(#sp-edge)" stroke-width="34.4064" filter="url(#sp-bM)"/>
-<ellipse cx="512" cy="553.2672" rx="117.9648" ry="17.2032" fill="#DCE6FF" opacity="0.55" filter="url(#sp-bS)"/>
+<use href="#sp-scene" transform="translate(512.0 514.6) scale(1.35 -1.35) translate(-512.0 -514.6)" filter="url(#sp-lens)"/>
+<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" class="sp-film"/>
+<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
+<ellipse cx="512.0" cy="553.3" rx="118.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
 </g>
-<rect x="349.41" y="462.05" width="325.18" height="105.02" rx="52.51" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 381.49120000000005 505.9584 A 41.9328 41.9328 0 0 1 412.672 474.7776 L 446.46400000000006 474.7776" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.7" filter="url(#sp-bXS)"/>
+<rect x="347.2" y="459.8" width="329.7" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
+<rect x="349.4" y="462.1" width="325.2" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
+<path d="M 381.5 506.0 A 41.9 41.9 0 0 1 412.7 474.8 L 446.5 474.8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
 </g>
 <g class="sp-coin" style="animation-delay:0.33s">
-<clipPath id="sp-c3"><rect x="430.08" y="317.44" width="163.84" height="107.52" rx="53.76"/></clipPath>
-<rect x="440.08" y="371.2" width="143.84" height="86.016" rx="53.76" fill="#ffffff" opacity="0.8" filter="url(#sp-bL)"/>
+<clipPath id="sp-c3"><rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8"/></clipPath>
+<rect x="440.1" y="371.2" width="143.8" height="86.0" rx="53.8" class="sp-shT" filter="url(#sp-bL)"/>
 <g clip-path="url(#sp-c3)">
-<use href="#sp-scene" transform="translate(512 371.2) scale(1.35 -1.35) translate(-512 -371.2)" filter="url(#sp-lensA)"/>
-<rect x="430.08" y="317.44" width="163.84" height="107.52" rx="53.76" fill="url(#sp-accFill)" opacity="1"/>
-<rect x="430.08" y="317.44" width="163.84" height="107.52" rx="53.76" fill="none" stroke="url(#sp-edgeA)" stroke-width="34.4064" filter="url(#sp-bM)"/>
-<ellipse cx="512" cy="409.9072" rx="58.9824" ry="17.2032" fill="#ffffff" opacity="0.85" filter="url(#sp-bS)"/>
+<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="url(#sp-top)"/>
+<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
+<ellipse cx="512.0" cy="409.9" rx="59.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
 </g>
-<rect x="431.33" y="318.69" width="161.34" height="105.02" rx="52.51" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 463.4112 362.59839999999997 A 41.9328 41.9328 0 0 1 494.592 331.4176 L 479.23199999999997 331.4176" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7" filter="url(#sp-bXS)"/>
-</g></g>
+<rect x="429.1" y="316.4" width="165.8" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
+<rect x="431.3" y="318.7" width="161.3" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
+<path d="M 463.4 362.6 A 41.9 41.9 0 0 1 494.6 331.4 L 479.2 331.4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
 </g>
-<rect x="2" y="2" width="1020" height="1020" rx="227" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="4"/>
+</g>
 </svg>
     <span class="splash-word">APEX</span>
   </div>
