@@ -135,6 +135,9 @@ describe("server banca", () => {
     assert.deepEqual(slimTx({ booking_date: "2026-12-17", transaction_amount: { amount: "-1.00", currency: "EUR" }, credit_debit_indicator: "DBIT", status: "BOOK", note: "x" }), { d: "2026-12-17", c: 100, o: true });
     assert.deepEqual(slimTx({ value_date: "2026-12-09", transaction_amount: { amount: "565.00" }, credit_debit_indicator: "CRDT", status: "PDNG" }), { d: "2026-12-09", c: 56500, o: false, p: true });
     assert.equal(slimTx({ transaction_amount: { amount: "1" } }), null);
+    /* date con l'ora o vuote: conta il giorno, e se manca si passa alla data successiva */
+    assert.equal(slimTx({ transaction_date: "2026-12-18T09:12:00Z", transaction_amount: { amount: "-49.00" } }).d, "2026-12-18");
+    assert.equal(slimTx({ transaction_date: "", value_date: null, booking_date: "2026-12-18", transaction_amount: { amount: "-2.10" } }).d, "2026-12-18");
     /* vale la data del pagamento, non quella di contabilizzazione */
     assert.equal(slimTx({ transaction_date: "2026-12-16", booking_date: "2026-12-17", transaction_amount: { amount: "-5.00" } }).d, "2026-12-16");
   });

@@ -61,9 +61,12 @@ export function toCents(amount) {
  */
 export function slimTx(t) {
   /* la data del pagamento, come la mostra l'app Trade Republic; la contabilizzazione solo se manca */
-  const d = t?.transaction_date || t?.value_date || t?.booking_date;
+  /* accetta anche date con l'ora ("2026-12-18T09:12:00Z"): conta solo il giorno */
+  const d = [t?.transaction_date, t?.value_date, t?.booking_date]
+    .map((x) => (typeof x === "string" ? x.slice(0, 10) : ""))
+    .find((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
   const c = toCents(t?.transaction_amount?.amount);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d)) || !c) return null;
+  if (!d || !c) return null;
   const o = t.credit_debit_indicator ? t.credit_debit_indicator === "DBIT" : String(t.transaction_amount.amount).trim().startsWith("-");
   const out = { d, c, o };
   if (t.status && t.status !== "BOOK") out.p = true; /* in attesa di contabilizzazione */
