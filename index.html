@@ -188,6 +188,12 @@
         </div>
 
         <div class="stack mosaic">
+          <article class="glass card banca-card w2 hidden" id="banca-card" aria-labelledby="banca-card-title">
+            <div class="backup-h"><span class="ic" style="--c:#1F9D74" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span>
+              <div class="setting-copy"><b id="banca-card-title">Da verificare</b><small id="banca-card-sub"></small></div></div>
+            <ul class="banca-list" id="banca-list"></ul>
+            <div class="backup-nav hidden" id="banca-renew-row"><button type="button" class="btn btn-soft" id="banca-renew">Rinnova collegamento</button></div>
+          </article>
           <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2 hidden" id="comp-card" aria-label="Composizione del ciclo">
             <div class="card-h"><h2>Composizione ciclo</h2></div>
@@ -229,12 +235,6 @@
             <div class="card-h"><h2>Ultimi movimenti</h2><small id="badge-totale-movimenti">0</small></div>
             <div id="recent-transactions-list"></div>
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
-          </article>
-          <article class="glass card banca-card w2 hidden" id="banca-card" aria-labelledby="banca-card-title">
-            <div class="backup-h"><span class="ic" style="--c:#1F9D74" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span>
-              <div class="setting-copy"><b id="banca-card-title">Da verificare</b><small id="banca-card-sub"></small></div></div>
-            <ul class="banca-list" id="banca-list"></ul>
-            <div class="backup-nav hidden" id="banca-renew-row"><button type="button" class="btn btn-soft" id="banca-renew">Rinnova collegamento</button></div>
           </article>
           <article class="glass card backup-card w2 hidden" id="backup-card" aria-labelledby="backup-card-title">
             <div class="backup-h"><span class="ic" style="--c:#236EEF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
