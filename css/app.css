@@ -1494,7 +1494,7 @@ html.big-text .banca-btns { grid-column: 1 / -1; justify-content: flex-end; padd
 #banca-opts .banca-actions { margin: 6px 0; flex-wrap: wrap; }
 #banca-opts .btn { min-height: 44px; font-size: calc(15px * var(--ts)); white-space: nowrap; }
 #banca-opts .banca-actions .btn, #banca-opts .banca-link .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
-#banca-refresh, #banca-copy { background: var(--field); color: var(--ink); }
+#banca-refresh, #banca-copy, #banca-restore { background: var(--field); color: var(--ink); }
 #banca-opts .banca-link .hint { text-align: left; }
 html.big-text #banca-opts .btn-row { flex-direction: column; }
 #banca-opts .banca-link { display: grid; gap: 6px; margin: 4px 0 8px; }
@@ -1504,3 +1504,4 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 #banca-disconnect { width: 100%; min-height: 44px; margin-top: 4px; }
 #banca-since-field { margin-top: 10px; }
 #banca-status { white-space: pre-line; text-align: left; }
+#banca-restore { width: 100%; margin: 0 0 6px; }

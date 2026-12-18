@@ -129,6 +129,9 @@ export function renderBankSettings() {
   $("#banca-connect").textContent = b.connected ? "Rinnova accesso" : "Collega Trade Republic";
   $("#banca-refresh").classList.toggle("hidden", !b.connected || !hasCode);
   $("#banca-disconnect").classList.toggle("hidden", !b.connected && !hasCode);
+  const ign = (b.dismissed || []).length;
+  $("#banca-restore").classList.toggle("hidden", !b.connected || !ign);
+  $("#banca-restore").textContent = `Ripristina ignorate (${ign})`;
   $("#banca-link").classList.toggle("hidden", !pendingUrl);
   if (pendingUrl) $("#banca-open").href = pendingUrl;
 }
@@ -206,6 +209,12 @@ export function initBanca() {
   $("#banca-connect").addEventListener("click", connect);
   $("#banca-refresh").addEventListener("click", () => refreshBank({ manual: true }));
   $("#banca-disconnect").addEventListener("click", disconnect);
+  $("#banca-restore").addEventListener("click", () => {
+    const n = bank().dismissed.length;
+    saveBank({ dismissed: [] });
+    ctx.actions.renderAll();
+    ctx.actions.showToast(n === 1 ? "1 uscita torna da verificare in Oggi" : `${n} uscite tornano da verificare in Oggi`);
+  });
   $("#banca-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(pendingUrl); ctx.actions.showToast("Link copiato: aprilo dove vuoi, vale 30 minuti"); }
     catch (e) { ctx.actions.showToast("Copia non riuscita: tieni premuto su Apri e autorizza"); }
