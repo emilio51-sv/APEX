@@ -60,7 +60,8 @@ export function toCents(amount) {
  * Trade Republic oggi non manda nome del negozio né identificativo: l'app non riceve altro.
  */
 export function slimTx(t) {
-  const d = t?.booking_date || t?.value_date || t?.transaction_date;
+  /* la data del pagamento, come la mostra l'app Trade Republic; la contabilizzazione solo se manca */
+  const d = t?.transaction_date || t?.value_date || t?.booking_date;
   const c = toCents(t?.transaction_amount?.amount);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d)) || !c) return null;
   const o = t.credit_debit_indicator ? t.credit_debit_indicator === "DBIT" : String(t.transaction_amount.amount).trim().startsWith("-");
