@@ -1503,3 +1503,4 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 #banca-opts > .hint { text-align: left; }
 #banca-disconnect { width: 100%; min-height: 44px; margin-top: 4px; }
 #banca-since-field { margin-top: 10px; }
+#banca-status { white-space: pre-line; text-align: left; }

@@ -13,7 +13,7 @@ import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
-import { mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
+import { readSummary, mergeTxs, clampSince, HISTORY_DAYS, findMissing, paidDate, fetchDue, renewDue, statusText, pruneDismissed, daysLeft, DEFAULT_BANK } from "../core/banca.js";
 
 export const CODE_KEY = "apex2_banca_codice";
 const MAX_ROWS = 6;
@@ -52,7 +52,7 @@ export async function refreshBank({ manual = false } = {}) {
       saveBank({ connected: false, lastFetch: Date.now(), ...(r.validUntil ? { validUntil: r.validUntil } : {}) });
       if (manual || r.expired) ctx.actions.showToast(r.expired ? "Collegamento a Trade Republic scaduto: rinnovalo dal Menu" : "Trade Republic non è collegato");
     } else {
-      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), txs: Array.isArray(r.txs) ? mergeTxs(b.txs, r.txs) : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
+      saveBank({ connected: true, validUntil: r.validUntil || b.validUntil, lastFetch: Date.now(), readAt: Number.isFinite(r.fetchedAt) ? r.fetchedAt : Date.now(), txs: Array.isArray(r.txs) ? mergeTxs(b.txs, r.txs) : b.txs, dismissed: pruneDismissed(b.dismissed, new Date()) });
       if (manual) {
         const n = findMissing(ctx.store.data, bank()).length;
         ctx.actions.showToast(n ? `${n} ${n === 1 ? "uscita da verificare" : "uscite da verificare"} in Oggi` : "Tutto registrato");
@@ -99,7 +99,7 @@ export function renderBankCard() {
     : (b.connected && left !== null && left >= 0 ? `Il collegamento scade tra ${left} ${left === 1 ? "giorno" : "giorni"}` : "Collegamento scaduto: le uscite non arrivano più");
   $("#banca-list").innerHTML = missing.slice(0, MAX_ROWS).map((t) => `
     <li class="banca-row">
-      <span class="banca-when"><small>Contabilizzata</small> ${escapeHtml(dayLabel(t.d).toLowerCase())}</span>
+      <span class="banca-when"><small>${t.p ? "In attesa" : "Contabilizzata"}</small> ${escapeHtml(dayLabel(t.d).toLowerCase())}</span>
       <b class="money amt">${formatValuta(t.c)}</b>
       <span class="banca-btns">
         <button type="button" class="btn banca-skip" data-key="${escapeHtml(t.key)}" aria-label="Ignora ${escapeHtml(formatValuta(t.c))} del ${escapeHtml(dayLabel(t.d))}: non è una spesa o l'hai già contata">Ignora</button>
@@ -122,7 +122,8 @@ export function renderBankSettings() {
   since.min = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS));
   since.max = toLocalDateString(now);
   if (document.activeElement !== since) since.value = b.since || since.max;
-  $("#banca-status").textContent = statusText(b, new Date(), { configured: configured(), hasCode });
+  const info = b.connected ? readSummary(b, new Date()) : "";
+  $("#banca-status").textContent = statusText(b, new Date(), { configured: configured(), hasCode }) + (info ? `\n${info}` : "");
   $("#banca-code-field").classList.toggle("hidden", !configured() || hasCode);
   $("#banca-connect").classList.toggle("hidden", !configured());
   $("#banca-connect").textContent = b.connected ? "Rinnova accesso" : "Collega Trade Republic";
@@ -222,7 +223,7 @@ export function initBanca() {
       ctx.actions.showToast("Ignorata");
     } else {
       /* il foglio si apre già compilato: scegli la categoria e salva. Salvata, la riga sparisce da sola. */
-      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: paidDate(t.d), note: "", categoryId: null }, { asNew: true });
+      ctx.actions.openTxModal({ type: "expense", amountCents: t.c, date: t.p ? t.d : paidDate(t.d), note: "", categoryId: null }, { asNew: true });
     }
   });
 
