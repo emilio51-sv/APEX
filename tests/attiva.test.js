@@ -8,6 +8,7 @@ describe("attivazione del promemoria (npm run promemoria)", () => {
     const out = 'avviso\n[{"id":"aaa","title":"altro"},{"id":"bbb","title":"finanze-promemoria-SUBS"}]';
     assert.equal(findKvId(out, "SUBS"), "bbb");
     assert.equal(findKvId('[{"id":"ccc","title":"SUBS"}]', "SUBS"), "ccc");
+    assert.equal(findKvId('[{"id":"ddd","title":"APEX_BANCA"}]\nnpm warn deprecated node-domexception@1.0.0: Use native DOMException', "APEX_BANCA"), "ddd");
     assert.equal(findKvId("niente", "SUBS"), null);
   });
 

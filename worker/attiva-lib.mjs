@@ -5,8 +5,10 @@
 
 /** Id del namespace KV dall'output di `wrangler kv namespace list` (JSON) per un titolo che finisce con il nome dato. */
 export function findKvId(listJson, name) {
+  /* l'elenco JSON può essere seguito da avvisi di npm: si legge solo dal primo "[" all'ultimo "]" */
   let list;
-  try { list = JSON.parse(listJson.slice(listJson.indexOf("["))); } catch (e) { return null; }
+  const text = String(listJson || "");
+  try { list = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1)); } catch (e) { return null; }
   const hit = Array.isArray(list) && list.find((n) => typeof n.title === "string" && (n.title === name || n.title.endsWith("-" + name)));
   return hit ? hit.id : null;
 }
