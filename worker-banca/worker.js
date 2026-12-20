@@ -15,10 +15,11 @@
  * Secret:    EB_PRIVATE_KEY (il file .pem), BANCA_CODICE
  * Archivio:  KV legato come BANCA (sessione, ultima lettura, tentativi sbagliati)
  */
-import { b64url, pemToPkcs8, jwtParts, slimTx, sameCode, daysAgo, cacheFresh, locked } from "./logic.js";
+import { b64url, pemToPkcs8, jwtParts, slimTx, sameCode, daysAgo, cacheFresh, locked, ebErrorCode, errorLogLine } from "./logic.js";
 /* nome nuovo quando cambia il formato dei movimenti: la cache vecchia non si usa più */
 const CACHE_KEY = "cache-v4";
 const OLD_CACHE_KEY = "cache-v3";
+const CACHE_TTL_S = 3 * 86400;
 
 const API = "https://api.enablebanking.com";
 const MAX_BODY = 2048;
@@ -50,8 +51,15 @@ async function eb(env, method, path, body) {
   });
   const text = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text.slice(0, 200) }; }
-  if (!res.ok) { const err = new Error(`Enable Banking ${res.status}`); err.status = res.status; err.data = data; throw err; }
+  /* il testo grezzo di Enable Banking non si tiene: può contenere movimenti o identificativi */
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+  if (!res.ok) {
+    /* dell'errore si tiene solo lo stato e il codice (es. EXPIRED_SESSION), mai il corpo */
+    const err = new Error(`Enable Banking ${res.status}`);
+    err.status = res.status;
+    err.code = ebErrorCode(data);
+    throw err;
+  }
   return data;
 }
 
@@ -126,7 +134,8 @@ async function movimenti(env, body, now) {
     }
     throw e;
   }
-  await env.BANCA.put(CACHE_KEY, JSON.stringify({ at: now.getTime(), txs }));
+  /* l'ultima lettura (solo data, importo e segno) sparisce da sola dopo 3 giorni senza letture nuove */
+  await env.BANCA.put(CACHE_KEY, JSON.stringify({ at: now.getTime(), txs }), { expirationTtl: CACHE_TTL_S });
   return { connected: true, validUntil: session.validUntil, fetchedAt: now.getTime(), txs };
 }
 
@@ -161,12 +170,13 @@ export default {
       if (path === "/scollega") {
         const s = await env.BANCA.get("session", "json");
         if (s?.id) await eb(env, "DELETE", `/sessions/${s.id}`).catch(() => {});
-        await Promise.all(["session", CACHE_KEY].map((k) => env.BANCA.delete(k)));
+        await Promise.all(["session", CACHE_KEY, OLD_CACHE_KEY].map((k) => env.BANCA.delete(k)));
         return json(env, 200, { connected: false });
       }
       return json(env, 404, { error: "percorso sconosciuto" });
     } catch (e) {
-      console.error(path, e.status, JSON.stringify(e.data || e.message));
+      /* nei log solo percorso, stato e codice d'errore: niente importi, conti, sessioni o token */
+      console.error(errorLogLine(path, e));
       return json(env, 502, { error: "Enable Banking non risponde", status: e.status || null });
     }
   }

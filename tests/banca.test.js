@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, webcrypto } from "node:crypto";
 import { readSummary, checkSummary, mergeTxs, clampSince, keyed, findMissing, daysLeft, renewDue, fetchDue, pruneDismissed, statusText, cleanBank, DEFAULT_BANK } from "../js/core/banca.js";
-import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url } from "../worker-banca/logic.js";
+import { pemToPkcs8, toCents, slimTx, sameCode, cacheFresh, locked, jwtParts, b64url, ebErrorCode, redact, errorLogLine } from "../worker-banca/logic.js";
 import { patchBancaConfig, patchBancaToml, checkCodice } from "../worker-banca/attiva-lib.mjs";
 import { migrate } from "../js/data/migrate.js";
 import { SCHEMA_VERSION } from "../js/data/schema.js";
@@ -48,7 +48,7 @@ describe("controllo spese da Trade Republic", () => {
       { d: "2026-12-10", c: 550, o: true },   /* 2 giorni prima: manca */
       { d: "2026-12-10", c: 700, o: true },   /* spesa registrata il giorno dopo: manca */
       { d: "2026-12-18", c: 5000, o: true },  /* 50 € registrati 3 giorni prima: manca */
-      { d: "2026-12-11", c: 56500, o: false } /* entrata: non si guarda */
+      { d: "2026-12-11", c: 10000, o: false } /* entrata: non si guarda */
     ]);
     assert.deepEqual(findMissing(d, b).map((t) => t.key), ["2026-12-18|-5000|1", "2026-12-10|-800|1", "2026-12-10|-550|1", "2026-12-10|-700|1"]);
   });
@@ -124,26 +124,43 @@ describe("controllo spese da Trade Republic", () => {
 
 describe("server banca", () => {
   test("importi della banca in centesimi positivi", () => {
-    assert.equal(toCents("-63.27"), 6327);
-    assert.equal(toCents("2158.96"), 215896);
-    assert.equal(toCents("-53.060000"), 5306);
+    assert.equal(toCents("-12.34"), 1234);
+    assert.equal(toCents("1234.56"), 123456);
+    assert.equal(toCents("-7.890000"), 789);
     assert.equal(toCents("-1.005"), 101);
     assert.equal(toCents("abc"), null);
   });
 
   test("al client arriva solo data, importo e segno", () => {
     assert.deepEqual(slimTx({ booking_date: "2026-12-17", transaction_amount: { amount: "-1.00", currency: "EUR" }, credit_debit_indicator: "DBIT", status: "BOOK", note: "x" }), { d: "2026-12-16", c: 100, o: true });
-    assert.deepEqual(slimTx({ value_date: "2026-12-09", transaction_amount: { amount: "565.00" }, credit_debit_indicator: "CRDT", status: "PDNG" }), { d: "2026-12-09", c: 56500, o: false, p: true });
+    assert.deepEqual(slimTx({ value_date: "2026-12-09", transaction_amount: { amount: "100.00" }, credit_debit_indicator: "CRDT", status: "PDNG" }), { d: "2026-12-09", c: 10000, o: false, p: true });
     assert.equal(slimTx({ transaction_amount: { amount: "1" } }), null);
     /* date con l'ora o vuote: conta il giorno, e se manca si passa alla data successiva */
-    assert.equal(slimTx({ transaction_date: "2026-12-18T09:12:00Z", transaction_amount: { amount: "-49.00" } }).d, "2026-12-18");
-    assert.equal(slimTx({ transaction_date: "", value_date: null, booking_date: "2026-12-18", transaction_amount: { amount: "-2.10" } }).d, "2026-12-17");
+    assert.equal(slimTx({ transaction_date: "2026-12-18T09:12:00Z", transaction_amount: { amount: "-10.00" } }).d, "2026-12-18");
+    assert.equal(slimTx({ transaction_date: "", value_date: null, booking_date: "2026-12-18", transaction_amount: { amount: "-3.00" } }).d, "2026-12-17");
     /* senza data del pagamento: uscita contabilizzata al giorno prima; entrate e uscite in attesa restano */
     assert.equal(slimTx({ booking_date: "2027-01-01", value_date: "2027-01-01", transaction_amount: { amount: "-5.00" }, status: "BOOK" }).d, "2026-12-31");
-    assert.equal(slimTx({ booking_date: "2026-12-18", transaction_amount: { amount: "2423.00" }, credit_debit_indicator: "CRDT", status: "BOOK" }).d, "2026-12-18");
-    assert.equal(slimTx({ booking_date: "2026-12-18", transaction_amount: { amount: "-49.00" }, status: "PDNG" }).d, "2026-12-18");
+    assert.equal(slimTx({ booking_date: "2026-12-18", transaction_amount: { amount: "1000.00" }, credit_debit_indicator: "CRDT", status: "BOOK" }).d, "2026-12-18");
+    assert.equal(slimTx({ booking_date: "2026-12-18", transaction_amount: { amount: "-10.00" }, status: "PDNG" }).d, "2026-12-18");
     /* vale la data del pagamento, non quella di contabilizzazione */
     assert.equal(slimTx({ transaction_date: "2026-12-16", booking_date: "2026-12-17", transaction_amount: { amount: "-5.00" } }).d, "2026-12-16");
+  });
+
+  test("nei log niente dati bancari: solo percorso, stato e codice d'errore", () => {
+    /* corpo d'errore inventato, con dentro tutto quello che non deve uscire */
+    const body = { code: 422, error: "WRONG_TRANSACTIONS_PERIOD", message: "Account 3fa85f64-5717-4562-b3fc-2c963f66afa6 IT60X0542811101000000123456",
+      detail: { transactions: [{ transaction_amount: { amount: "-12.34" }, remittance_information: ["Mario Rossi"] }] } };
+    assert.equal(ebErrorCode(body), "WRONG_TRANSACTIONS_PERIOD");
+    assert.equal(ebErrorCode({ error: "Mario Rossi -12.34" }), null);
+    assert.equal(ebErrorCode({ raw: "<html>" }), null);
+    const line = errorLogLine("/movimenti", { status: 422, code: ebErrorCode(body) });
+    assert.equal(line, "/movimenti Enable Banking 422 WRONG_TRANSACTIONS_PERIOD");
+    /* errori non di Enable Banking: il messaggio perde virgolette, cifre, email e token */
+    const js = errorLogLine("/movimenti", new SyntaxError('Unexpected token \'M\', "Mario Rossi -12.34 IT60X0542811101000000123456" is not valid JSON'));
+    assert.doesNotMatch(js, /Mario|Rossi|12|34|IT60/);
+    assert.match(js, /^\/movimenti SyntaxError: Unexpected token/);
+    assert.doesNotMatch(redact("IBAN IT60X0542811101000000123456 di mario@example.com, saldo 1234,56"), /\d|mario|IT60X/);
+    assert.equal(errorLogLine("/x?iban=IT60", { status: 500 }), "/? Enable Banking 500");
   });
 
   test("codice di accesso: confronto esatto e blocco dopo 10 errori", () => {

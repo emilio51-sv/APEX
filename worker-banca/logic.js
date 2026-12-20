@@ -107,3 +107,36 @@ export const cacheFresh = (cache, now) => Boolean(cache && Number.isFinite(cache
 /** Troppi codici sbagliati: blocco di un'ora dopo 10 tentativi. */
 export const MAX_FAILS = 10;
 export const locked = (fails, now) => Boolean(fails && fails.n >= MAX_FAILS && now.getTime() - fails.at < 3600 * 1000);
+
+/*
+ * Log senza dati bancari. I log del server (Cloudflare: "wrangler tail" o la pagina Logs) li vede
+ * chiunque abbia accesso all'account o riceva un copia-incolla per controllare un errore: lì non devono
+ * finire importi, date dei movimenti, descrizioni, IBAN, nomi, identificativi di conto o di sessione, token.
+ * Restano solo il percorso, lo stato HTTP e il codice d'errore di Enable Banking (es. EXPIRED_SESSION).
+ */
+
+/** Codice d'errore di Enable Banking, solo se ha la forma di un'etichetta (MAIUSCOLE_E_TRATTINI). */
+export function ebErrorCode(data) {
+  const c = data && typeof data === "object" ? data.error ?? data.code : null;
+  return typeof c === "string" && /^[A-Z][A-Z0-9_]{1,59}$/.test(c) ? c : null;
+}
+
+/**
+ * Testo libero (messaggi d'errore) ripulito: via tutto ciò che sta tra virgolette, ogni cifra
+ * diventa # (importi, date, IBAN, numeri di carta), via indirizzi email e parole lunghe tipo token.
+ */
+export function redact(text) {
+  return String(text ?? "")
+    .replace(/(["'`])(?:(?!\1)[\s\S])*\1?/g, "…")
+    .replace(/[^\s@]+@[^\s@]+/g, "…")
+    .replace(/[A-Za-z0-9_\-+/=.]{25,}/g, "…")
+    .replace(/\d+/g, "#")
+    .slice(0, 120);
+}
+
+/** Riga di log per un errore: percorso, stato, codice di Enable Banking o tipo d'errore. Niente altro. */
+export function errorLogLine(path, e) {
+  const where = /^\/[a-z]{1,20}$/.test(path) ? path : "/?";
+  if (Number.isInteger(e?.status)) return `${where} Enable Banking ${e.status}${e.code ? ` ${e.code}` : ""}`;
+  return `${where} ${redact(e?.name || "Error")}: ${redact(e?.message)}`;
+}

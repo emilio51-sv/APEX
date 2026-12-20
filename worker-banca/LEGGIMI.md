@@ -18,6 +18,20 @@ niente tipo di movimento. Per questo APEX non importa le spese da sola: **confro
 quelle che hai registrato (stesso importo e stessa data) e in Oggi mostra "Da verificare" con quelle che mancano.
 Il collegamento dura 90 giorni: una settimana prima della scadenza APEX ti chiede di rinnovarlo.
 
+## Cosa finisce nei log
+
+I log del server (Cloudflare › Workers › apex-banca › Logs, oppure `wrangler tail`) e quelli di GitHub Actions
+possono essere letti da chi ti aiuta a controllare un errore. Per questo lì **non finiscono mai** importi, date dei
+movimenti, descrizioni, IBAN, nomi, identificativi di conto o di sessione, token o il codice di accesso.
+Per un errore resta una riga come `/movimenti Enable Banking 422 WRONG_TRANSACTIONS_PERIOD`: percorso, stato
+e codice d'errore. Gli errori del programma perdono virgolette, cifre, email e parole lunghe tipo token.
+
+I movimenti (solo data, importo e segno) stanno in chiaro in due posti soltanto, entrambi tuoi:
+- nell'archivio KV del tuo account Cloudflare, come ultima lettura, cancellata da sola dopo 3 giorni senza letture
+  nuove o subito con **Scollega**;
+- sul telefono, dentro APEX (e nei backup che esporti tu). Prima di mandare uno screenshot tocca l'occhio accanto al
+  saldo: sfoca tutti gli importi, anche quelli di "Da verificare".
+
 ## Attivarlo (una volta sola, anche da iPhone)
 
 Ti servono: l'applicazione registrata su Enable Banking (Application ID già scritto in `wrangler.toml`),
