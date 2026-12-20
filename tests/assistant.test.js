@@ -6,7 +6,7 @@ import { migrate } from "../js/data/migrate.js";
 import { closeElapsedCycles } from "../js/core/budget.js";
 import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, MAX_HISTORY } from "../js/core/assistant.js";
 import { readAiAccess, writeAiAccess, readSpend, addSpend, AI_KEY, SPEND_KEY } from "../js/data/assistant-access.js";
-import { createAiClient, looksLikeKey, AiError, API_VERSION } from "../js/data/ai-client.js";
+import { createAiClient, looksLikeCode, AiError } from "../js/data/ai-client.js";
 import {
   toApiMessages, cleanProposals, cleanAdvice, answer, fastTools, MODEL_FAST, MODEL_ADVICE, MAX_TEXT, costMicros
 } from "../js/core/assistant-ai.js";
@@ -18,23 +18,20 @@ const data = () => {
 };
 
 describe("contesto per l'assistente", () => {
-  test("numeri del ciclo in euro, categorie e movimenti recenti per primi", () => {
+  test("numeri del ciclo in euro, categorie e totali per categoria", () => {
     const c = buildAiContext(data(), NOW);
     assert.equal(c.oggi, "2026-11-28");
     assert.equal(c.ciclo.inizio, "2026-11-27");
     assert.equal(c.ciclo.stipendio, 1700);
-    assert.equal(c.ciclo.speso_variabili, 45.5 + 12.9 + 8.99);
+    assert.equal(c.ciclo.speso_variabili, Math.round((45.5 + 12.9 + 8.99) * 100) / 100);
     assert.deepEqual(c.ciclo.per_categoria, { Benzina: 45.5, Svago: 12.9, Servizi: 8.99 });
     assert.ok(c.categorie.some((k) => k.id === "carburante" && k.nome === "Benzina"));
-    assert.deepEqual(c.movimenti[0].slice(0, 2), ["2026-11-28", 8.99]);
-    assert.ok(c.movimenti.some((m) => m[4] === "entrata" && m[1] === 250));
   });
 
-  test("movimenti solo del ciclo in corso e di quello prima, totali per categoria degli ultimi tre", () => {
+  test("niente singoli movimenti: solo i totali per categoria degli ultimi tre cicli chiusi", () => {
     const c = buildAiContext(data(), NOW);
+    assert.equal("movimenti" in c, false);
     assert.equal(c.cicli_chiusi.length, 3);
-    const last = c.cicli_chiusi.at(-1).inizio;
-    assert.ok(c.movimenti.length && !c.movimenti.some((m) => m[0] < last), "niente movimenti dei cicli più vecchi");
     assert.deepEqual(c.cicli_chiusi[0].per_categoria, { Auto: 900, Acquisti: 450 });
   });
 
@@ -86,13 +83,13 @@ describe("conversazione e risposte nell'app", () => {
     assert.match(describeReply({ kind: "consiglio", text: "Proposta.", voci: [{ nome: "Fondo", euro: 250 }] }), /Fondo: 250 €/);
   });
 
-  test("chiave solo su questo telefono, fuori dai dati e dai backup", () => {
+  test("codice solo su questo telefono, fuori dai dati e dai backup", () => {
     const mem = new Map();
     const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
     mem.set("apex2_assistente_v1", JSON.stringify({ code: "vecchio" }));
     assert.equal(readAiAccess(storage), null);
-    writeAiAccess({ apiKey: "sk-ant-api03-abcdefghijklmnopqrstuv", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } }, storage);
-    assert.deepEqual(readAiAccess(storage), { apiKey: "sk-ant-api03-abcdefghijklmnopqrstuv", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } });
+    writeAiAccess({ codice: "codice-di-prova-123", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } }, storage);
+    assert.deepEqual(readAiAccess(storage), { codice: "codice-di-prova-123", about: "Fondo pensione", credit: { cents: 500, date: "2026-12-01" } });
     assert.ok(mem.has(AI_KEY) && !mem.has("apex2_master_v1") && !mem.has("apex2_assistente_v1"));
     addSpend("2026-12-08", 1500, storage);
     addSpend("2026-12-08", 500, storage);
@@ -185,6 +182,7 @@ describe("server: richieste all'assistente", () => {
     assert.equal(c.calls[1].fallbacks, "default");
     assert.match(sys(c.calls[1]), /Importo da dividere: 600 €/);
     assert.doesNotMatch(sys(c.calls[1]), /"movimenti"/, "il consiglio usa i totali, non i movimenti");
+    assert.doesNotMatch(sys(c.calls[0]), /"movimenti"/, "neanche Haiku riceve i movimenti");
     assert.equal(c.calls[1].output_config.effort, "low");
   });
 
@@ -254,7 +252,8 @@ describe("credito dell'API", () => {
 
 });
 
-describe("chiamate dirette ad Anthropic con la propria chiave", () => {
+describe("chiamate al server dell'assistente", () => {
+  const SERVER = { url: "https://apex-ai.prova.workers.dev", codice: "codice-di-prova-123" };
   const fakeFetch = (status, body) => {
     const calls = [];
     const f = async (url, init) => { calls.push({ url, init }); return { ok: status < 400, status, json: async () => body }; };
@@ -262,38 +261,41 @@ describe("chiamate dirette ad Anthropic con la propria chiave", () => {
     return f;
   };
 
-  test("forma della chiave", () => {
-    assert.equal(looksLikeKey("sk-ant-api03-abcdefghijklmnopqrstuv"), true);
-    assert.equal(looksLikeKey(" sk-ant-api03-abcdefghijklmnopqrstuv "), true);
-    assert.equal(looksLikeKey("sk-ant-corta"), false);
-    assert.equal(looksLikeKey("ciao"), false);
-    assert.equal(looksLikeKey(undefined), false);
+  test("forma del codice di accesso", () => {
+    assert.equal(looksLikeCode("codice-di-prova-123"), true);
+    assert.equal(looksLikeCode(" codice-di-prova-123 "), true);
+    assert.equal(looksLikeCode("corto"), false);
+    assert.equal(looksLikeCode("con degli spazi dentro"), false);
+    assert.equal(looksLikeCode(undefined), false);
   });
 
-  test("intestazioni: chiave, versione, accesso dal browser e beta", async () => {
+  test("al server, con il codice; mai chiave Anthropic né accesso diretto dal browser", async () => {
     const f = fakeFetch(200, { content: [] });
-    const c = createAiClient(" sk-ant-api03-abcdefghijklmnopqrstuv ", f);
+    const c = createAiClient(SERVER, f);
     await c.messages.create({ model: MODEL_FAST, max_tokens: 10 });
-    await c.beta.messages.create({ betas: ["uno", "due"], model: MODEL_ADVICE });
+    await c.beta.messages.create({ betas: ["uno"], model: MODEL_ADVICE });
     await c.check();
     const [a, b, k] = f.calls;
-    assert.equal(a.url, "https://api.anthropic.com/v1/messages");
-    assert.equal(a.init.headers["x-api-key"], "sk-ant-api03-abcdefghijklmnopqrstuv");
-    assert.equal(a.init.headers["anthropic-version"], API_VERSION);
-    assert.equal(a.init.headers["anthropic-dangerous-direct-browser-access"], "true");
-    assert.equal(a.init.headers["anthropic-beta"], undefined);
-    assert.equal(b.init.headers["anthropic-beta"], "uno,due");
-    assert.deepEqual(JSON.parse(b.init.body), { model: MODEL_ADVICE }, "le beta vanno nell'intestazione, non nel corpo");
-    assert.equal(k.init.method, "GET");
-    assert.ok(k.url.endsWith("/v1/models?limit=1"));
+    assert.equal(a.url, "https://apex-ai.prova.workers.dev/v1/messages");
+    assert.equal(a.init.headers.authorization, "Bearer codice-di-prova-123");
+    for (const call of f.calls) {
+      assert.equal(call.init.headers["x-api-key"], undefined);
+      assert.equal(call.init.headers["anthropic-dangerous-direct-browser-access"], undefined);
+      assert.ok(!call.url.includes("api.anthropic.com"));
+    }
+    assert.deepEqual(JSON.parse(b.init.body), { betas: ["uno"], model: MODEL_ADVICE }, "le beta vanno al server, che le controlla");
+    assert.ok(k.url.endsWith("/stato"));
+    assert.throws(() => createAiClient({ url: "", codice: "x" }, f), (e) => e.type === "non_configurato");
   });
 
-  test("errori leggibili: credito finito, chiave sbagliata, rete", async () => {
-    const noCredit = createAiClient("k", fakeFetch(400, { error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." } }));
+  test("errori leggibili: credito finito, codice sbagliato, limiti, chiave del server, rete, tempo scaduto", async () => {
+    const noCredit = createAiClient(SERVER, fakeFetch(400, { error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." } }));
     await assert.rejects(noCredit.messages.create({}), (e) => e instanceof AiError && e.noCredit);
-    const bad = createAiClient("k", fakeFetch(401, { error: { type: "authentication_error", message: "invalid x-api-key" } }));
-    await assert.rejects(bad.check(), (e) => e.status === 401 && !e.noCredit);
-    const off = createAiClient("k", async () => { throw new TypeError("Failed to fetch"); });
+    await assert.rejects(createAiClient(SERVER, fakeFetch(401, { error: { type: "apex_codice" } })).check(), (e) => e.badCode && !e.noCredit);
+    await assert.rejects(createAiClient(SERVER, fakeFetch(429, { error: { type: "apex_limite" } })).check(), (e) => e.limit && !e.locked);
+    await assert.rejects(createAiClient(SERVER, fakeFetch(429, { error: { type: "apex_bloccato" } })).check(), (e) => e.locked);
+    await assert.rejects(createAiClient(SERVER, fakeFetch(502, { error: { type: "apex_chiave_server" } })).check(), (e) => e.serverKey);
+    const off = createAiClient(SERVER, async () => { throw new TypeError("Failed to fetch"); });
     await assert.rejects(off.messages.create({}), (e) => e.status === 0 && e.type === "network");
   });
 });
@@ -352,7 +354,7 @@ describe("risposte che si scrivono mentre arrivano", () => {
     const raw = new TextEncoder().encode(sse(textEvents).replace(/\n/g, "\r\n"));
     const body = new ReadableStream({ start(c) { for (let i = 0; i < raw.length; i += 7) c.enqueue(raw.slice(i, i + 7)); c.close(); } });
     let sent = null;
-    const client = createAiClient("sk-ant-api03-abcdefghijklmnopqrstuv", async (url, init) => { sent = JSON.parse(init.body); return { ok: true, status: 200, body }; });
+    const client = createAiClient({ url: "https://apex-ai.prova.workers.dev", codice: "codice-di-prova-123" }, async (url, init) => { sent = JSON.parse(init.body); return { ok: true, status: 200, body }; });
     const parts = [];
     const m = await client.messages.stream({ model: "claude-haiku-5-5" }, (t) => parts.push(t));
     assert.equal(sent.stream, true);
