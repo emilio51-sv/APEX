@@ -1,21 +1,22 @@
 /**
- * Assistente personale: cosa l'app manda al server e come legge le risposte.
+ * Assistente personale: cosa l'app prepara per il modello e come legge le risposte.
  * Modulo puro: riceve dati e data, non salva nulla e non usa la rete.
  *
- * Si manda solo quello che serve per rispondere: numeri del ciclo in corso, spese fisse, obiettivi,
- * soldi sul conto, i cicli chiusi degli ultimi 6 mesi (col nome del mese e quanto si è risparmiato),
- * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e di quello prima.
+ * Al modello arrivano solo numeri calcolati qui sul telefono: il ciclo in corso, spese fisse,
+ * obiettivi, soldi sul conto, i cicli chiusi degli ultimi 6 mesi (col nome del mese e quanto si è
+ * risparmiato) e i totali per categoria. Mai i singoli movimenti (date, importi, descrizioni, note):
+ * restano nell'archivio del telefono. Quali campi possono partire lo decide core/ai-privacy.js.
  * Niente foto, niente impostazioni, niente iscrizioni push.
  */
 import { anchorLiquidity, totalLiquidity } from "./liquidita.js";
+import { sanitizeAiContext, redactSensitive } from "./ai-privacy.js";
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
 import { savingsLedger } from "./cassa.js";
-import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, savingRateSummary } from "./kpi.js";
+import { monthlyLivingCostCents, emergencyFund, savingRateSummary } from "./kpi.js";
 import { isAutoPosted } from "./recurring.js";
 import { MAX_AMOUNT_CENTS } from "./money.js";
 
-export const MAX_MOVEMENTS = 250;
 export const MAX_HISTORY = 12;
 export const MAX_CYCLES = 6;
 const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -38,14 +39,12 @@ function byCategory(transactions, names) {
   return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, euro(v)]));
 }
 
-/** I numeri che l'assistente può usare, in euro. */
+/** I numeri che l'assistente può usare, in euro: solo totali, già passati dalla whitelist di ai-privacy.js. */
 export function buildAiContext(data, now) {
   const fin = computeFinancials(data, now);
   const quota = computeTodayQuota(fin, now);
   const names = Object.fromEntries((data.categories || []).map((c) => [c.id, c.nome]));
   const snaps = closed(data.cycleSnapshots);
-  const last3 = snaps.slice(-3);
-  const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const fundTarget = data.settings?.emergencyMonths || 3;
   const anchor = anchorLiquidity(data);
@@ -55,17 +54,9 @@ export function buildAiContext(data, now) {
   const fund = tot ? emergencyFund(tot.totalCents, living.cents, fundTarget) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
-  /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
-  const from = snaps.length ? snaps[snaps.length - 1].startDate : fin.cycle.startStr;
-  const movimenti = transactionsBetween(data.transactions || [], from, fin.cycle.endStr)
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, MAX_MOVEMENTS)
-    .map((t) => [t.date, euro(t.amountCents), t.type === "income" ? "Entrata" : (names[t.categoryId] || "Varie"), t.note || "", t.type === "income" ? "entrata" : isAutoPosted(t) ? "fissa" : "uscita"]);
-
   const recent = snaps.slice(-MAX_CYCLES);
   const shownFrom = recent.length - 3;
-  return {
+  return sanitizeAiContext({
     oggi: toLocalDateString(now),
     categorie: (data.categories || []).map((c) => ({ id: c.id, nome: c.nome })),
     ciclo: {
@@ -116,16 +107,34 @@ export function buildAiContext(data, now) {
         risparmiato: euro(saving + (s.balanceCents || 0)),
         ...(i >= shownFrom ? { per_categoria: byCategory(transactionsBetween(data.transactions || [], s.startDate, s.endDate), names) } : {})
       };
-    }),
-    movimenti
-  };
+    })
+  });
 }
 
-/** Conversazione da mandare: solo testo, al massimo gli ultimi MAX_HISTORY turni, a partire da una domanda. */
+/**
+ * Turni di una chat salvata, come testo per il modello. Le schede di spese proposte compaiono con
+ * descrizione, importo e data solo nell'ultima risposta (serve per correggerle: "no, erano 1,50");
+ * nelle risposte più vecchie resta solo quante erano, così la cronologia non rimanda ogni volta
+ * l'elenco delle spese registrate in chat.
+ */
+export function chatTurns(items) {
+  const list = Array.isArray(items) ? items : [];
+  let lastReply = -1;
+  list.forEach((it, i) => { if (it && it.role !== "user" && it.reply) lastReply = i; });
+  return list.map((it, i) => (it && it.role === "user"
+    ? { role: "user", text: String(it.text || "") }
+    : { role: "assistant", text: describeReply(it?.reply, { detail: i === lastReply }) }));
+}
+
+/**
+ * Conversazione da mandare: solo testo, al massimo gli ultimi MAX_HISTORY turni, a partire da una domanda.
+ * Dal testo si tolgono IBAN, numeri di carta e codici fiscali (core/ai-privacy.js); la chat salvata
+ * sul telefono resta com'è.
+ */
 export function historyForServer(turns) {
   const list = (turns || []).filter((t) => t && (t.role === "user" || t.role === "assistant") && typeof t.text === "string" && t.text.trim()).slice(-MAX_HISTORY);
   while (list.length && list[0].role !== "user") list.shift();
-  return list.map((t) => ({ role: t.role, text: t.text }));
+  return list.map((t) => ({ role: t.role, text: redactSensitive(t.text).text }));
 }
 
 /** Movimento proposto dal server, controllato prima di diventare una scheda da confermare. */
@@ -140,10 +149,17 @@ export function proposalToTx(p, categories, today) {
   return tx;
 }
 
-/** Riassunto in testo di quello che l'assistente ha mostrato, per la memoria della conversazione. */
-export function describeReply(reply) {
+/**
+ * Riassunto in testo di quello che l'assistente ha mostrato, per la memoria della conversazione.
+ * Con detail false le spese proposte diventano solo un conteggio.
+ */
+export function describeReply(reply, { detail = true } = {}) {
   if (!reply) return "";
-  if (reply.kind === "spese") return `${reply.text} ${reply.spese.map((s) => `${s.note || "Movimento"} ${euro(s.amountCents)} € (${s.date})`).join("; ")}`;
+  if (reply.kind === "spese") {
+    const n = Array.isArray(reply.spese) ? reply.spese.length : 0;
+    if (!detail) return `${reply.text} (${n === 1 ? "1 scheda proposta" : `${n} schede proposte`})`;
+    return `${reply.text} ${reply.spese.map((s) => `${s.note || "Movimento"} ${euro(s.amountCents)} € (${s.date})`).join("; ")}`;
+  }
   if (reply.kind === "consiglio") return `${reply.text} ${[reply.periodo, reply.origine].filter(Boolean).join(", ")} ${reply.voci.map((v) => `${v.nome}: ${v.euro} €`).join("; ")}`.replace(/\s+/g, " ").trim();
   return reply.text || "";
 }

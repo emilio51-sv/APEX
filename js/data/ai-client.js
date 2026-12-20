@@ -1,17 +1,20 @@
 /**
- * Client minimo dell'API Claude per il browser, con la chiave di chi usa l'app.
+ * Client dell'assistente per il browser: parla con il server dell'assistente (worker-ai/), non con Anthropic.
  *
- * L'app non ha dipendenze né bundler, quindi niente SDK: una fetch verso api.anthropic.com con
- * gli stessi campi dell'SDK. La chiave va solo ad Anthropic; l'intestazione
- * anthropic-dangerous-direct-browser-access serve proprio alle chiamate dal browser con la propria chiave.
+ * La chiave API di Anthropic sta solo sul server, come secret: qui non c'è e non passa mai.
+ * Il telefono si presenta con il codice di accesso scelto da chi ha attivato il server
+ * (intestazione Authorization); il server controlla il codice, i limiti di uso e la forma della
+ * richiesta, poi la inoltra ad Anthropic. L'app non ha dipendenze né bundler, quindi niente SDK:
+ * una fetch con gli stessi campi dell'API Messages.
  * Espone la stessa forma usata da core/assistant-ai.js: messages.create e beta.messages.create,
- * più messages.stream che riceve il testo mentre viene scritto (eventi SSE dell'API).
+ * più messages.stream che riceve il testo mentre viene scritto (eventi SSE dell'API, passati dal server).
  */
-export const API_URL = "https://api.anthropic.com";
-export const API_VERSION = "2026-10-21";
 
-/** Una chiave API di Anthropic ha questa forma; il resto lo dice l'API. */
-export const looksLikeKey = (key) => typeof key === "string" && /^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key.trim());
+/** Il codice di accesso al server dell'assistente: almeno 12 caratteri, niente spazi. */
+export const looksLikeCode = (code) => typeof code === "string" && /^\S{12,128}$/.test(code.trim());
+
+/** Senza risposta entro questo tempo la richiesta si interrompe (per lo streaming conta l'inizio della risposta). */
+export const TIMEOUT_MS = 60_000;
 
 export class AiError extends Error {
   constructor(status, type, message) {
@@ -19,32 +22,46 @@ export class AiError extends Error {
     this.status = status;
     this.type = type || "";
   }
-  /** Credito finito sull'account della chiave. */
+  /** Credito finito sull'account Anthropic del server. */
   get noCredit() { return this.status === 400 && /credit balance/i.test(this.message); }
+  /** Codice di accesso sbagliato. */
+  get badCode() { return this.status === 401; }
+  /** Troppi codici sbagliati: server bloccato per un'ora. */
+  get locked() { return this.status === 429 && this.type === "apex_bloccato"; }
+  /** Limite di uso del server (al minuto, al giorno o di spesa al mese). */
+  get limit() { return this.status === 429 && this.type === "apex_limite"; }
+  /** La chiave Anthropic sul server manca o non è valida. */
+  get serverKey() { return this.type === "apex_chiave_server"; }
+  /** Il server non ha avuto risposta in tempo. */
+  get timeout() { return this.type === "timeout"; }
 }
 
-function headers(apiKey, betas) {
-  const h = {
-    "content-type": "application/json",
-    "x-api-key": apiKey.trim(),
-    "anthropic-version": API_VERSION,
-    "anthropic-dangerous-direct-browser-access": "true"
-  };
-  if (betas && betas.length) h["anthropic-beta"] = betas.join(",");
-  return h;
-}
-
-async function call(fetchImpl, apiKey, path, { method = "POST", body, betas } = {}) {
-  let res;
+/** fetch con un limite di attesa per l'inizio della risposta. */
+async function send(fetchImpl, url, init) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
   try {
-    res = await fetchImpl(API_URL + path, { method, headers: headers(apiKey, betas), body: body ? JSON.stringify(body) : undefined });
+    return await fetchImpl(url, { ...init, ...(ctl ? { signal: ctl.signal } : {}) });
   } catch (e) {
+    if (ctl && ctl.signal.aborted) throw new AiError(0, "timeout", "il server non risponde");
     throw new AiError(0, "network", "rete non raggiungibile");
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+}
+
+const headers = (code) => ({ "content-type": "application/json", authorization: `Bearer ${String(code || "").trim()}` });
+
+async function readError(res) {
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
-  if (!res.ok) throw new AiError(res.status, data?.error?.type, data?.error?.message);
-  return data;
+  return new AiError(res.status, data?.error?.type, data?.error?.message);
+}
+
+async function call(fetchImpl, server, path, body) {
+  const res = await send(fetchImpl, server.url.replace(/\/+$/, "") + path, { method: "POST", headers: headers(server.codice), body: JSON.stringify(body || {}) });
+  if (!res.ok) throw await readError(res);
+  try { return await res.json(); } catch (e) { throw new AiError(502, "risposta_non_valida", "risposta non valida dal server"); }
 }
 
 /**
@@ -99,18 +116,10 @@ export function sseMessage() {
   };
 }
 
-async function stream(fetchImpl, apiKey, body, onText) {
-  let res;
-  try {
-    res = await fetchImpl(API_URL + "/v1/messages", { method: "POST", headers: headers(apiKey), body: JSON.stringify({ ...body, stream: true }) });
-  } catch (e) {
-    throw new AiError(0, "network", "rete non raggiungibile");
-  }
-  if (!res.ok) {
-    let data = null;
-    try { data = await res.json(); } catch (e) { data = null; }
-    throw new AiError(res.status, data?.error?.type, data?.error?.message);
-  }
+async function stream(fetchImpl, server, body, onText) {
+  const res = await send(fetchImpl, server.url.replace(/\/+$/, "") + "/v1/messages", { method: "POST", headers: headers(server.codice), body: JSON.stringify({ ...body, stream: true }) });
+  if (!res.ok) throw await readError(res);
+  if (!res.body || typeof res.body.getReader !== "function") throw new AiError(502, "risposta_non_valida", "risposta non valida dal server");
   const acc = sseMessage();
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -131,18 +140,21 @@ async function stream(fetchImpl, apiKey, body, onText) {
   return acc.message();
 }
 
-export function createAiClient(apiKey, fetchImpl = globalThis.fetch.bind(globalThis)) {
+/**
+ * @param {{ url: string, codice: string }} server indirizzo del server dell'assistente e codice di accesso
+ */
+export function createAiClient(server, fetchImpl = globalThis.fetch.bind(globalThis)) {
+  if (!server || typeof server.url !== "string" || !/^https:\/\//.test(server.url)) throw new AiError(0, "non_configurato", "server dell'assistente non configurato");
   return {
     messages: {
-      create: (p) => call(fetchImpl, apiKey, "/v1/messages", { body: p }),
-      stream: (p, onText) => stream(fetchImpl, apiKey, p, onText)
+      create: (p) => call(fetchImpl, server, "/v1/messages", p),
+      stream: (p, onText) => stream(fetchImpl, server, p, onText)
     },
     beta: {
-      messages: {
-        create: ({ betas, ...p }) => call(fetchImpl, apiKey, "/v1/messages", { body: p, betas })
-      }
+      /* le beta viaggiano nel corpo: il server le controlla e le mette nell'intestazione per Anthropic */
+      messages: { create: (p) => call(fetchImpl, server, "/v1/messages", p) }
     },
-    /** Controlla la chiave senza spendere: l'elenco dei modelli è gratuito. */
-    check: () => call(fetchImpl, apiKey, "/v1/models?limit=1", { method: "GET" })
+    /** Controlla codice e server senza chiamare il modello (non costa niente). */
+    check: () => call(fetchImpl, server, "/stato", {})
   };
 }

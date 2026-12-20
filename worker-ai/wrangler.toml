@@ -1,0 +1,19 @@
+# Server dell'assistente AI di APEX: tiene la chiave Anthropic e inoltra le richieste. Istruzioni in worker-ai/LEGGIMI.md.
+# Server separato da apex-banca: chiave, codice e archivio sono solo suoi.
+name = "apex-ai"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://emilio51-sv.github.io"
+# Limiti di uso (il server rifiuta con 429 oltre questi valori). Il limite vero di spesa va messo anche
+# sull'account Anthropic: platform.claude.com › Limits.
+AI_LIMITE_MINUTO = "10"
+AI_LIMITE_GIORNO = "150"
+AI_LIMITE_MESE_USD = "5"
+
+# Lo crea attiva.mjs (archivio APEX_AI) e ne scrive qui l'id
+[[kv_namespaces]]
+binding = "AI"
+id = ""

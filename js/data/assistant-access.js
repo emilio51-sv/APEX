@@ -1,26 +1,48 @@
 /**
- * Assistente: chiave API di chi usa l'app, note su di sé, credito caricato e spesa stimata.
+ * Assistente: codice di accesso al server dell'assistente, note su di sé, credito caricato e spesa stimata.
  * Tutto solo su questo telefono, in chiavi a parte di localStorage: fuori dal documento dei dati,
  * quindi non finisce nei backup e non passa ad altri telefoni con un ripristino.
+ *
+ * La chiave API di Anthropic non sta più qui: sta sul server (worker-ai/), come secret.
+ * Le versioni precedenti la salvavano in questa voce (campo apiKey): alla prima lettura viene
+ * cancellata e l'assistente chiede il codice di accesso (migrata: true). Note e credito restano.
  */
 export const AI_KEY = "apex2_assistente_v2";
 export const SPEND_KEY = "apex2_assistente_spesa_v1";
 export const COST_KEY = "apex2_assistente_costi_v1";
 const OLD_KEY = "apex2_assistente_v1"; /* codice personale della prima versione: non serve più */
 
-export function readAiAccess(storage = globalThis.localStorage) {
+const validCredit = (c) => (c && Number.isInteger(c.cents) && typeof c.date === "string" ? { cents: c.cents, date: c.date } : null);
+
+/** Quello che c'è sul telefono, anche senza codice: note, credito e se arriva dalla vecchia chiave. */
+export function readAiNotes(storage = globalThis.localStorage) {
   try {
-    const v = JSON.parse(storage.getItem(AI_KEY) || "null");
-    if (!(v && typeof v.apiKey === "string" && v.apiKey)) return null;
-    const credit = v.credit && Number.isInteger(v.credit.cents) && typeof v.credit.date === "string" ? { cents: v.credit.cents, date: v.credit.date } : null;
-    return { apiKey: v.apiKey, about: typeof v.about === "string" ? v.about : "", credit };
+    let v = JSON.parse(storage.getItem(AI_KEY) || "null");
+    if (!v || typeof v !== "object") return null;
+    if ("apiKey" in v) {
+      /* migrazione: la vecchia chiave Anthropic esce subito dal telefono, senza ripiego */
+      v = { codice: "", about: typeof v.about === "string" ? v.about : "", credit: validCredit(v.credit), migrata: true };
+      try { storage.setItem(AI_KEY, JSON.stringify(v)); } catch (e) { storage.removeItem(AI_KEY); }
+    }
+    return {
+      codice: typeof v.codice === "string" ? v.codice : "",
+      about: typeof v.about === "string" ? v.about : "",
+      credit: validCredit(v.credit),
+      migrata: v.migrata === true
+    };
   } catch (e) { return null; }
+}
+
+/** Assistente attivo: c'è il codice di accesso al server. */
+export function readAiAccess(storage = globalThis.localStorage) {
+  const v = readAiNotes(storage);
+  return v && v.codice ? { codice: v.codice, about: v.about, credit: v.credit } : null;
 }
 
 export function writeAiAccess(access, storage = globalThis.localStorage) {
   try {
     storage.removeItem(OLD_KEY);
-    if (access) storage.setItem(AI_KEY, JSON.stringify({ apiKey: access.apiKey, about: access.about || "", credit: access.credit || null }));
+    if (access) storage.setItem(AI_KEY, JSON.stringify({ codice: String(access.codice || ""), about: access.about || "", credit: access.credit || null }));
     else { storage.removeItem(AI_KEY); storage.removeItem(SPEND_KEY); storage.removeItem(COST_KEY); }
     return true;
   } catch (e) { return false; }

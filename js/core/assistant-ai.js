@@ -1,9 +1,10 @@
 /**
  * Assistente di APEX: istruzioni, strumenti e lettura delle risposte dell'API Claude.
  *
- * Ognuno usa la propria chiave API, salvata solo sul suo telefono: le richieste vanno dal telefono
- * direttamente ad Anthropic (data/ai-client.js), senza passare da altri server. Il client arriva
- * da fuori, così questo modulo si prova in Node senza rete.
+ * Le richieste partono dal telefono verso il server dell'assistente (worker-ai/), che tiene la chiave
+ * Anthropic come secret e le inoltra ad Anthropic (data/ai-client.js). Nel browser non c'è nessuna chiave.
+ * Al modello arrivano solo dati aggregati, passati dalla whitelist di core/ai-privacy.js: mai i singoli
+ * movimenti. Il client arriva da fuori, così questo modulo si prova in Node senza rete.
  *
  *   Claude Haiku 5.5   legge le spese scritte o dettate e risponde alle domande sui dati
  *   Claude Sonnet 5.5  consigli su come dividere i risparmi (Haiku lo chiama con lo strumento consiglio_risparmi)
@@ -38,15 +39,20 @@ export function costMicros(model, usage) {
   return Math.round(inTok * pin + (usage.output_tokens || 0) * pout);
 }
 
+import { sanitizeAiContext, cleanAbout, redact } from "./ai-privacy.js";
+
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Conversazione per l'API: testo pulito, turni dello stesso ruolo uniti, si parte e si finisce con una domanda. */
+/**
+ * Conversazione per l'API: testo pulito, turni dello stesso ruolo uniti, si parte e si finisce con una domanda.
+ * Ultimo controllo prima della rete: IBAN, numeri di carta e codici fiscali scritti in chat non partono.
+ */
 export function toApiMessages(turns) {
   const out = [];
   for (const t of turns || []) {
     if (!isObj(t) || (t.role !== "user" && t.role !== "assistant") || typeof t.text !== "string") continue;
-    const text = t.text.trim().slice(0, MAX_TEXT);
+    const text = redact(t.text).trim().slice(0, MAX_TEXT);
     if (!text) continue;
     const prev = out[out.length - 1];
     if (prev && prev.role === t.role) prev.content += "\n" + text;
@@ -58,14 +64,20 @@ export function toApiMessages(turns) {
 
 const CATEGORIES_NOTE = (ctx) => (Array.isArray(ctx.categorie) ? ctx.categorie.map((c) => `${c.id} (${c.nome})`).join(", ") : "varie");
 
-/* I dati della persona; per il consiglio bastano i totali, senza l'elenco dei movimenti. */
-const dataBlock = (req, { movements = true } = {}) => {
-  const { movimenti, ...rest } = req.context || {};
-  const ctx = movements ? req.context : rest;
-  return `<dati>\n${JSON.stringify(ctx)}\n</dati>` + (req.about ? `\n<su_di_me>\n${req.about}\n</su_di_me>` : "");
-};
-/* Prompt in due blocchi con la cache: la parte fissa resta valida per tutti i messaggi,
-   i dati finché non cambiano (di solito per tutta una chat). Le letture costano un decimo. */
+/**
+ * I dati della persona per il prompt. Il contesto passa sempre dalla whitelist (sanitizeAiContext):
+ * qualunque cosa passi il chiamante, al modello non arrivano movimenti né campi sconosciuti.
+ * Non ci sono opzioni per mandare di più. Le note su di sé perdono i dati bancari identificativi.
+ */
+export function dataBlock(req) {
+  const about = cleanAbout(req?.about);
+  return `<dati>\n${JSON.stringify(sanitizeAiContext(req?.context))}\n</dati>` + (about ? `\n<su_di_me>\n${about}\n</su_di_me>` : "");
+}
+/* Prompt in due blocchi con la cache di Anthropic: la parte fissa resta valida per tutti i messaggi,
+   i dati finché non cambiano (di solito per tutta una chat). Le letture costano un decimo.
+   La cache sta sui server di Anthropic per pochi minuti: serve a costi e velocità, non è una protezione
+   della privacy né una memoria locale. Contiene solo quello che contiene il prompt (niente movimenti,
+   niente chiavi o codici, che viaggiano solo nelle intestazioni). */
 const cachedSystem = (fixed, data) => [
   { type: "text", text: fixed, cache_control: { type: "ephemeral" } },
   { type: "text", text: data, cache_control: { type: "ephemeral" } }
@@ -98,7 +110,7 @@ Rispondi in italiano semplice, come un amico competente che conosce bene i suoi 
 In <dati> trovi i suoi numeri di oggi, calcolati dall'app: sono affidabili, quindi usali così come sono e non rifare a mano un conto che c'è già. In <su_di_me> ci sono le note che ha scritto su di sé (fondo pensione, investimenti, obiettivi): tienine conto, ma se non coincidono con i dati valgono i dati.
 Le note possono essere incomplete: non dire mai che una cosa non c'è (un fondo pensione, un debito, un investimento) solo perché non la trovi. Se serve per rispondere, chiedilo in una frase. Se manca un numero che serve, dillo e spiega cosa servirebbe: non inventarlo mai.
 Quando rispondi su un periodo, scrivi di quale ciclo parli (mese e date).
-Come leggere <dati>: gli importi sono in euro. "ciclo" è il ciclo in corso; "spendibile_rimasto" è quanto resta da spendere nel ciclo; "quota_oggi" quanto si può spendere oggi; "ritmo" positivo vuol dire che spende meno del previsto, negativo che è sopra il previsto. "movimenti" sono righe [data, importo, categoria, descrizione, tipo] del ciclo in corso e dei due precedenti; "cicli_chiusi" sono gli ultimi cicli conclusi, i più vecchi per primi.
+Come leggere <dati>: gli importi sono in euro. "ciclo" è il ciclo in corso; "spendibile_rimasto" è quanto resta da spendere nel ciclo; "quota_oggi" quanto si può spendere oggi; "ritmo" positivo vuol dire che spende meno del previsto, negativo che è sopra il previsto. "per_categoria" sono i totali delle spese variabili per categoria; "cicli_chiusi" sono gli ultimi cicli conclusi, i più vecchi per primi. Non ricevi i singoli movimenti: se ti chiede di una spesa precisa, dillo e suggerisci di guardarla nella sezione Movimenti dell'app.
 </dati_che_usi>
 
 <cosa_fai>
@@ -228,13 +240,18 @@ export const ADVICE_SCHEMA = {
 const REFUSED = "Su questo non posso aiutarti. Prova a chiedere in un altro modo.";
 const textOf = (content) => content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
 
-/** Movimenti proposti dal modello, ripuliti: importi in centesimi, date e categorie valide. */
+/**
+ * Movimenti proposti dal modello, ripuliti: importi in centesimi, date e categorie valide.
+ * Sono solo proposte: l'app le mostra come schede e salva soltanto dopo il tocco su Registra
+ * (ui/assistant.js). Il modello non ha strumenti per scrivere nell'archivio o toccare il conto.
+ */
 export function cleanProposals(list, context) {
   const ids = new Set((context.categorie || []).map((c) => String(c.id)));
   const out = [];
   for (const m of Array.isArray(list) ? list.slice(0, 8) : []) {
-    if (!isObj(m)) continue;
-    const cents = Math.round(Number(m.importo) * 100);
+    /* solo importi numerici (non stringhe o booleani) e tipi noti: il resto si scarta */
+    if (!isObj(m) || typeof m.importo !== "number" || (m.tipo !== "uscita" && m.tipo !== "entrata")) continue;
+    const cents = Math.round(m.importo * 100);
     if (!Number.isFinite(cents) || cents <= 0 || cents > 100_000_000) continue;
     const type = m.tipo === "entrata" ? "income" : "expense";
     const date = DATE_RE.test(m.data || "") ? m.data : context.oggi;
@@ -271,7 +288,9 @@ export async function answer(client, req, opts = {}) {
   return Object.defineProperty(reply, "costMicros", { value: cost.micros, enumerable: false });
 }
 
-async function reply_(client, req, cost, onText) {
+async function reply_(client, rawReq, cost, onText) {
+  /* da qui in poi si usa solo il contesto ripulito, anche per strumenti e categorie */
+  const req = { ...rawReq, context: sanitizeAiContext(rawReq.context) };
   const system = cachedSystem(`${FAST_SYSTEM}\n\nCategorie: ${CATEGORIES_NOTE(req.context)}.`, dataBlock(req));
   const params = {
     model: MODEL_FAST,
@@ -306,7 +325,7 @@ async function advise(client, req, amount, cost) {
     max_tokens: 4000,
     /* effort basso: ragiona meno a lungo e scrive solo la scheda; i soldi spesi sono soprattutto qui */
     output_config: { effort: "low", format: { type: "json_schema", schema: ADVICE_SCHEMA } },
-    system: cachedSystem(ADVICE_SYSTEM, `${dataBlock(req, { movements: false })}${ask}`),
+    system: cachedSystem(ADVICE_SYSTEM, `${dataBlock(req)}${ask}`),
     messages: req.messages
   });
   cost.micros += costMicros(res.model || MODEL_ADVICE, res.usage);

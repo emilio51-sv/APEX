@@ -5,3 +5,4 @@ worker/.chiavi.json
 worker/.wrangler/
 worker-banca/.wrangler/
 *.pem
+worker-ai/.wrangler/

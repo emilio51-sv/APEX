@@ -1,19 +1,23 @@
 /**
- * Assistente AI, con la chiave API di chi usa l'app.
+ * Assistente AI, attraverso il server dell'assistente (worker-ai/).
  *
- * Si attiva dal Menu ("Attiva assistente AI") incollando la propria chiave: resta solo su questo
- * telefono (data/assistant-access.js) e le richieste vanno direttamente ad Anthropic (data/ai-client.js).
- * Senza chiave non cambia niente. Il tasto ✦ in alto a destra compare solo con la chiave.
+ * Si attiva dal Menu scrivendo il codice di accesso del server: resta solo su questo telefono
+ * (data/assistant-access.js). Le richieste vanno al server (data/ai-client.js), che tiene la chiave
+ * Anthropic come secret e le inoltra. Nel browser non c'è nessuna chiave Anthropic.
+ * Al modello arrivano solo totali (core/ai-privacy.js), mai i singoli movimenti.
+ * Senza codice non cambia niente. Il tasto ✦ in alto a destra compare solo con il codice.
  * Le spese proposte si salvano solo dopo il tocco su Registra.
  */
 import { $, $$, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
-import { readAiAccess, writeAiAccess, readSpend, addSpend, readCostStats, addCostStat } from "../data/assistant-access.js";
-import { createAiClient, looksLikeKey } from "../data/ai-client.js";
+import { readAiAccess, readAiNotes, writeAiAccess, readSpend, addSpend, readCostStats, addCostStat } from "../data/assistant-access.js";
+import { createAiClient, looksLikeCode } from "../data/ai-client.js";
+import { AI_SERVER_URL } from "../config.js";
 import { answer, toApiMessages } from "../core/assistant-ai.js";
+import { redactSensitive } from "../core/ai-privacy.js";
 import { readChats, writeChats, chatTitle } from "../data/assistant-chats.js";
-import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars, costProfile, formatCost } from "../core/assistant.js";
+import { buildAiContext, historyForServer, chatTurns, proposalToTx, richText, partialRichText, spendSummary, formatDollars, costProfile, formatCost } from "../core/assistant.js";
 import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
@@ -39,11 +43,18 @@ const ALLOC_COLORS = ["var(--ok-f)", "var(--ink)", "#A46722", "var(--bars)", "#2
 let busy = false;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const server = (codice) => ({ url: AI_SERVER_URL, codice });
+
 function errorText(e) {
+  if (e.type === "non_configurato") return "Il server dell'assistente non è ancora configurato.";
+  if (e.timeout) return "Il server dell'assistente non ha risposto in tempo. Riprova tra poco.";
   if (!navigator.onLine || e.status === 0) return "Sei offline. Quando torna la connessione riprova; intanto puoi registrare dal +.";
-  if (e.noCredit) return "Il credito della tua chiave è finito. Ricaricalo su platform.claude.com, alla voce Billing.";
-  if (e.status === 401 || e.status === 403) return "La chiave non è valida o è stata revocata. Aggiornala dal Menu, in Assistente AI.";
-  if (e.status === 429) return "Troppe richieste in poco tempo, o hai raggiunto il limite di spesa. Riprova tra poco.";
+  if (e.noCredit) return "Il credito dell'account Anthropic del server è finito. Ricaricalo su platform.claude.com, alla voce Billing.";
+  if (e.serverKey) return "La chiave Anthropic sul server manca o non è valida. Aggiornala e rilancia l'attivazione del server.";
+  if (e.badCode) return "Il codice di accesso non è valido. Aggiornalo dal Menu, in Assistente AI.";
+  if (e.locked) return "Troppi codici sbagliati: il server è bloccato per un'ora.";
+  if (e.limit) return "Hai raggiunto il limite di uso dell'assistente. Riprova più tardi.";
+  if (e.status === 429) return "Troppe richieste in poco tempo. Riprova tra poco.";
   if (e.status === 529 || e.status >= 500) return "Claude è molto occupato in questo momento. Riprova tra poco.";
   return "Non riesco a raggiungere l'assistente. Riprova tra poco.";
 }
@@ -51,6 +62,10 @@ function errorText(e) {
 /* ---------- tasto in alto ---------- */
 export function renderAssistantButton() {
   const on = Boolean(readAiAccess());
+  const notes = readAiNotes();
+  $("#ai-activate-sub").textContent = !AI_SERVER_URL ? "Da configurare: serve il server dell'assistente"
+    : notes?.migrata ? "Da riattivare: ora passa dal tuo server, scrivi il codice"
+    : "Spese a parole e domande sui tuoi soldi";
   $("#btn-ai").classList.toggle("hidden", !on);
   $("#ai-menu-on").classList.toggle("hidden", !on);
   $("#ai-menu-off").classList.toggle("hidden", on);
@@ -124,7 +139,7 @@ let current = null;      /* chat aperta, null = nuova */
 let view = "chat";       /* "chat" o "list" */
 
 const persist = () => writeChats(chats);
-const turnsOf = (chat) => (chat ? chat.items.map((it) => it.role === "user" ? { role: "user", text: it.text } : { role: "assistant", text: describeReply(it.reply) }) : []);
+const turnsOf = (chat) => (chat ? chatTurns(chat.items) : []);
 
 function whenLabel(ms) {
   const d = new Date(ms);
@@ -426,12 +441,15 @@ async function send(text) {
   }
   const chat = current;
   const history = toApiMessages(historyForServer([...turnsOf(chat), { role: "user", text: q }]));
+  /* IBAN, numeri di carta e codici fiscali non partono: lo diciamo, la chat sul telefono resta com'è */
+  const removed = redactSensitive(q).found;
+  if (removed.length) addText(`<p>${esc(`Non ho inviato ${removed.join(", ")}: al server parte il messaggio senza.`)}</p>`, "ai-muted");
   const typing = addText(`<span class="ai-typing" aria-label="Sto scrivendo"><i></i><i></i><i></i></span>`, "ai-wait");
   [typing.previousElementSibling, typing].forEach((n) => n && n.classList.add("ai-new"));
   scrollDown();
   const tw = typewriter(typing);
   try {
-    const reply = await answer(createAiClient(access.apiKey), {
+    const reply = await answer(createAiClient(server(access.codice)), {
       about: access.about,
       messages: history,
       context: buildAiContext(ctx.store.data, new Date())
@@ -523,13 +541,18 @@ export function openAssistant() {
 
 function openKeySheet() {
   const access = readAiAccess();
+  const notes = readAiNotes();
   $("#ai-key-input").value = "";
-  $("#ai-about").value = access?.about || "";
-  $("#ai-key-input").placeholder = access ? "Già salvata: lascia vuoto per tenerla" : "sk-ant-…";
+  $("#ai-about").value = notes?.about || "";
+  $("#ai-key-input").placeholder = access ? "Già salvato: lascia vuoto per tenerlo" : "Il codice scelto per il server";
   $("#ai-steps").classList.toggle("hidden", Boolean(access));
   $("#ai-key-off").classList.toggle("hidden", !access);
   $("#ai-key-save").textContent = access ? "Salva" : "Attiva";
-  showKeyMsg("");
+  $("#ai-key-save").disabled = !AI_SERVER_URL;
+  if (!AI_SERVER_URL) showKeyMsg("Il server dell'assistente non è ancora configurato: va attivato una volta da GitHub (worker-ai/LEGGIMI.md).");
+  /* avviso informativo, non un errore: la chiave è già stata tolta dal telefono */
+  else if (notes?.migrata && !access) showKeyMsg("La chiave Anthropic non sta più su questo iPhone: è stata cancellata. Ora l'assistente passa dal tuo server: scrivi il codice di accesso e revoca la vecchia chiave su platform.claude.com.", true);
+  else showKeyMsg("");
   openSheet($("#modal-ai-key"));
 }
 
@@ -542,23 +565,25 @@ function showKeyMsg(text, ok = false) {
 
 async function saveKey(e) {
   e.preventDefault();
+  if (!AI_SERVER_URL) return;
   const prev = readAiAccess();
+  const notes = readAiNotes();
   const typed = $("#ai-key-input").value.trim();
-  const apiKey = typed || prev?.apiKey || "";
+  const codice = typed || prev?.codice || "";
   const about = $("#ai-about").value.trim();
-  if (!apiKey) { showKeyMsg("Incolla la chiave API."); return; }
-  if (!looksLikeKey(apiKey)) { showKeyMsg("Questa non sembra una chiave API: deve iniziare con sk-ant-."); return; }
+  if (!codice) { showKeyMsg("Scrivi il codice di accesso del server."); return; }
+  if (!looksLikeCode(codice)) { showKeyMsg("Il codice ha almeno 12 caratteri, senza spazi."); return; }
   const btn = $("#ai-key-save");
   btn.disabled = true;
   try {
-    if (typed) await createAiClient(apiKey).check();
-    writeAiAccess({ apiKey, about, credit: prev?.credit || null });
+    if (typed) await createAiClient(server(codice)).check();
+    writeAiAccess({ codice, about, credit: prev?.credit || notes?.credit || null });
     renderAssistantButton();
-    showKeyMsg(prev ? "Salvato." : "Chiave valida. Assistente attivo: lo trovi in alto a destra.", true);
+    showKeyMsg(prev ? "Salvato." : "Codice valido. Assistente attivo: lo trovi in alto a destra.", true);
     $("#ai-key-off").classList.remove("hidden");
     setTimeout(closeAllModals, 1200);
   } catch (err) {
-    showKeyMsg(err.status === 401 || err.status === 403 ? "Chiave non valida. Copiala di nuovo da platform.claude.com." : errorText(err));
+    showKeyMsg(err.badCode ? "Codice non valido. Controlla il secret AI_CODICE del server." : errorText(err));
   } finally { btn.disabled = false; }
 }
 
@@ -568,7 +593,7 @@ function turnOff() {
   writeChats([]);
   renderAssistantButton();
   closeAllModals();
-  ctx.actions.showToast("Assistente disattivato: chiave e chat cancellate da questo iPhone");
+  ctx.actions.showToast("Assistente disattivato: codice e chat cancellati da questo iPhone");
 }
 
 export function initAssistant() {

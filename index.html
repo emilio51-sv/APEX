@@ -497,7 +497,7 @@
               <!-- facoltativo: una riga come le altre, non il pulsante più grande dell'app -->
               <button type="button" class="action" id="ai-activate">
                 <span class="ic" style="--c:var(--ink3)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/></svg></span>
-                <span class="setting-copy"><b>Assistente AI</b><small>Spese a parole e domande sui tuoi soldi, con la tua chiave Claude</small></span><span class="chev" aria-hidden="true">›</span>
+                <span class="setting-copy"><b>Assistente AI</b><small id="ai-activate-sub">Spese a parole e domande sui tuoi soldi</small></span><span class="chev" aria-hidden="true">›</span>
               </button>
             </div>
             <button type="button" class="action hidden" id="ai-menu-on">
@@ -600,7 +600,7 @@
     </form>
   </section>
 
-  <!-- ================= ASSISTENTE (solo con il codice personale) ================= -->
+  <!-- ================= ASSISTENTE (solo con il codice del server dell'assistente) ================= -->
   <section id="modal-ai" class="sheet glass ai-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
@@ -618,7 +618,7 @@
       </div>
       <button type="submit" class="ai-send" id="ai-send" aria-label="Invia" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
     </form>
-    <p class="ai-priv">Legge solo i tuoi numeri. Non sposta soldi.</p>
+    <p class="ai-priv">Riceve solo i totali, mai i singoli movimenti. Non sposta soldi.</p>
   </section>
 
   <section id="modal-ai-key" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-ai-key-title">
@@ -628,19 +628,17 @@
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form class="ai-code" id="ai-key-form" novalidate>
-      <p>L’assistente usa Claude con la <b>tua</b> chiave: paghi solo quello che usi, di solito pochi centesimi al mese. La chiave resta su questo iPhone e va solo ad Anthropic.</p>
+      <p>L’assistente usa Claude attraverso il <b>tuo</b> server: la chiave Anthropic sta solo lì, mai su questo iPhone. Al modello arrivano solo i totali dei tuoi conti, mai i singoli movimenti né le note delle spese.</p>
       <ol class="ai-steps" id="ai-steps">
-        <li>Apri <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> e crea un account.</li>
-        <li>In <b>Billing</b> aggiungi un po’ di credito (bastano 5&nbsp;$) e, in <b>Limits</b>, un limite di spesa al mese.</li>
-        <li>In <b>API Keys</b> premi <b>Create Key</b>, chiamala “APEX” e copia la chiave: inizia con <code>sk-ant-</code>.</li>
-        <li>Incollala qui sotto e premi Attiva.</li>
+        <li>Attiva una volta il server dell’assistente da GitHub, come spiegato in <code>worker-ai/LEGGIMI.md</code>: lì scegli anche il codice di accesso.</li>
+        <li>Scrivi qui sotto lo stesso codice e premi Attiva.</li>
       </ol>
-      <div class="field"><label class="label" for="ai-key-input">Chiave API</label><input type="password" id="ai-key-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" maxlength="300"></div>
-      <div class="field"><label class="label" for="ai-about">Cosa deve sapere di te (facoltativo)</label><textarea id="ai-about" rows="3" maxlength="600" placeholder="Es. fondo pensione, investimenti che hai già, obiettivi"></textarea></div>
+      <div class="field"><label class="label" for="ai-key-input">Codice di accesso</label><input type="password" id="ai-key-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Il codice scelto per il server" maxlength="128"></div>
+      <div class="field"><label class="label" for="ai-about">Cosa deve sapere di te (facoltativo)</label><textarea id="ai-about" rows="3" maxlength="600" placeholder="Es. fondo pensione, investimenti che hai già, obiettivi"></textarea><small class="card-note">Partono con le domande. Non scrivere IBAN, numeri di carta o codici fiscali: se ci sono, li tolgo prima dell’invio.</small></div>
       <p class="ai-code-msg hidden" id="ai-key-msg" role="status"></p>
       <button type="submit" class="btn btn-primary btn-block" id="ai-key-save">Attiva</button>
-      <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-key-off">Disattiva e cancella chiave e chat</button>
-      <p class="card-note">Chi ha in mano il tuo iPhone sbloccato può usare l’assistente. Se perdi il telefono, revoca la chiave da platform.claude.com.</p>
+      <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-key-off">Disattiva e cancella codice e chat</button>
+      <p class="card-note">Chi ha in mano il tuo iPhone sbloccato può usare l’assistente, entro i limiti del server. Se perdi il telefono, cambia il codice (secret AI_CODICE) e rilancia l’attivazione del server.</p>
     </form>
   </section>
 
@@ -664,8 +662,8 @@
                 <div class="field"><label class="label" for="ai-credit-input">Credito caricato oggi ($)</label><input type="text" inputmode="decimal" id="ai-credit-input" placeholder="Es. 10" autocomplete="off"></div>
                 <button type="submit" class="btn btn-primary">Salva</button>
               </form>
-              <p class="card-note" style="margin:8px 0 4px">Stima fatta su questo iPhone dai token di ogni risposta. Il saldo esatto è su <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, alla voce Billing.</p>
-              <button type="button" class="link-btn" id="ai-manage" style="margin:0;min-height:44px;padding:0">Chiave e note su di te</button>
+              <p class="card-note" style="margin:8px 0 4px">Stima fatta su questo iPhone dai token di ogni risposta. Il saldo esatto dell’account Anthropic del server è su <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, alla voce Billing.</p>
+              <button type="button" class="link-btn" id="ai-manage" style="margin:0;min-height:44px;padding:0">Codice e note su di te</button>
     </div>
   </section>
 
