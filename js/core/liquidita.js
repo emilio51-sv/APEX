@@ -3,10 +3,11 @@
  *
  * Si somma:
  *   - Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
- *   - il ciclo in corso: quello che dello stipendio è ancora sul conto, cioè saldo del ciclo più
- *     risparmio mensile già messo da parte. Il debito riportato non si toglie di nuovo: il ciclo in
- *     rosso l'ha già tolto dalla Cassa. Se i soldi sul conto sono stati scritti durante questo ciclo,
- *     il ciclo è già dentro quella cifra e non si conta.
+ *   - il ciclo in corso, diviso in due:
+ *       · "spendibile": quanto si può ancora spendere davvero nel mese, cioè il Saldo del ciclo di Oggi;
+ *       · "impegnati": il resto dello stipendio ancora sul conto, già destinato (risparmio del mese,
+ *         spese fisse in arrivo, rientro di un ciclo in rosso). Non si spende, ma è sul conto.
+ *     Il debito riportato non si toglie di nuovo dal totale: il ciclo in rosso l'ha già tolto dalla Cassa.
  * Non si sommano (restano a parte, per trasparenza): PAC e obiettivi accantonati, soldi investiti
  * dalla Cassa. Non sono pronti da usare e il loro valore cambia.
  */
@@ -57,7 +58,7 @@ export function anchorLiquidity(data) {
  * @param {object} fin risultato di `computeFinancials`
  * @param {{cents:number,date:string}|null} liquidity `settings.liquidity`
  * @param {Array} goals `data.goals`
- * @returns {null|{ totalCents, parts: Array<{ key, cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
+ * @returns {null|{ totalCents, parts: Array<{ key: "spendibile"|"cassa"|"impegnati", cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
  */
 export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   if (!ledger || !liquidity) return null;
@@ -68,9 +69,13 @@ export function totalLiquidity(ledger, fin, liquidity, goals = []) {
      come farà la chiusura del ciclo */
   const gap = Math.max(0, -cycleCents);
   const fromCassaCents = Math.min(Math.max(0, ledger.cassaCents), gap);
+  const cycleOnAccount = cycleCents + fromCassaCents;
+  /* si può spendere al massimo quello che c'è: il Saldo del ciclo, ma mai più dei soldi del mese sul conto */
+  const spendibile = Math.min(Number.isFinite(fin && fin.availableCents) ? fin.availableCents : cycleOnAccount, cycleOnAccount);
   const parts = [
+    ...(cycleIncluded ? [{ key: "spendibile", cents: spendibile }] : []),
     { key: "cassa", cents: ledger.cassaCents - fromCassaCents },
-    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents + fromCassaCents }] : [])
+    ...(cycleIncluded && cycleOnAccount - spendibile ? [{ key: "impegnati", cents: cycleOnAccount - spendibile }] : [])
   ];
   const goalsCents = (goals || []).reduce((a, g) => a + (Number.isFinite(g && g.currentCents) ? Math.max(0, g.currentCents) : 0), 0);
   return {

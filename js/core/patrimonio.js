@@ -2,7 +2,7 @@
  * Patrimonio: dove stanno tutti i soldi, in una cifra sola. Modulo puro: riceve dati, non salva nulla.
  *
  * Le voci arrivano da quello che l'app conosce già, più i conti scritti a mano (`accounts`):
- *   - Conti e liquidità: il conto stimato da APEX (Cassa risparmi + stipendio non ancora speso) e i conti a mano
+ *   - Conti e liquidità: il conto stimato da APEX (Cassa risparmi + soldi del mese) e i conti a mano
  *     di tipo conto o contanti;
  *   - Obiettivi: i soldi messi da parte per uno scopo (vacanza, auto...);
  *   - Investimenti: i piani di tipo investimento (PAC), i soldi investiti dalla Cassa e i conti titoli o crypto;
@@ -57,8 +57,7 @@ const pos = (c) => (Number.isFinite(c) ? Math.max(0, c) : 0);
 export function netWorth({ liquidity, ledger, goals = [], accounts = [] }) {
   const items = { liq: [], prot: [], inv: [], altro: [], debt: [] };
   if (liquidity) {
-    const part = (k) => (liquidity.parts.find((p) => p.key === k) || { cents: 0 }).cents;
-    items.liq.push({ ref: "conto", label: "Conto (stima APEX)", sub: "Cassa risparmi e stipendio non speso", cents: part("cassa") + part("ciclo") });
+    items.liq.push({ ref: "conto", label: "Conto (stima APEX)", sub: "Cassa risparmi e soldi del mese", cents: liquidity.totalCents });
   }
   for (const g of goals || []) {
     if (!g || typeof g !== "object") continue;

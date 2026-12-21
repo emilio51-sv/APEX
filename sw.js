@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex2-5e16f6c2433e";
+const CACHE = "apex2-4a886f34b29c";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",

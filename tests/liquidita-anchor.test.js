@@ -38,7 +38,7 @@ describe("mese in corso oltre tutte le entrate", () => {
     const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 150000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
     assert.deepEqual(t.cover, { fromCassaCents: 50000 });
-    assert.deepEqual(t.parts.map((p) => p.cents), [70000, 0]);
+    assert.deepEqual(t.parts.map((p) => [p.key, p.cents]), [["spendibile", 0], ["cassa", 70000]]);
     assert.equal(t.totalCents, 70000);
   });
 
