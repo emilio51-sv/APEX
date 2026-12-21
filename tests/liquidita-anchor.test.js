@@ -38,7 +38,7 @@ describe("mese in corso oltre tutte le entrate", () => {
     const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 150000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
     assert.deepEqual(t.cover, { fromCassaCents: 50000 });
-    assert.deepEqual(t.parts.map((p) => p.cents), [70000, 0]);
+    assert.deepEqual(t.parts.map((p) => [p.key, p.cents]), [["spendibile", 0], ["cassa", 70000]]);
     assert.equal(t.totalCents, 70000);
   });
 
@@ -52,9 +52,9 @@ describe("mese in corso oltre tutte le entrate", () => {
 });
 
 describe("liquidità con i movimenti veri", () => {
-  test("conta le spese fisse addebitate, non la quota mensile; obiettivi e PAC escono, il risparmio mensile resta", () => {
+  test("le spese fisse escono tutte a inizio ciclo, anche se non ancora addebitate; obiettivi e PAC escono, il risparmio mensile resta", () => {
     const fin = { baseIncome: 100000, extraIncomeCents: 5000, variableExpensesCents: 20000, fixedPostedCents: 25000, monthlyGoalsCents: 10000, monthlyFixedCents: 30000, monthlySavingCents: 15000 };
-    assert.equal(cycleCashCents(fin), 50000);
+    assert.equal(cycleCashCents(fin), 45000);
   });
 
   test("spese previste: le fisse ancora da addebitare entro la fine del ciclo", () => {
@@ -72,7 +72,7 @@ describe("liquidità con i movimenti veri", () => {
 });
 
 describe("spese fisse alla loro data", () => {
-  test("una fissa non automatica esce dalla liquidità il giorno dell'addebito; senza data conta la quota mensile da inizio ciclo", async () => {
+  test("una fissa non automatica conta come addebitata dal giorno della scadenza; senza data conta la quota mensile da inizio ciclo", async () => {
     const { fixedDueUnpostedCents } = await import("../js/core/recurring.js");
     const data = {
       transactions: [{ id: "auto_a_2026-12-01" }],

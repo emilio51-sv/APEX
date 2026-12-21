@@ -9,7 +9,7 @@ import { Store } from "../js/data/store.js";
 import { NOW } from "./fixtures.js";
 
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i], get length() { return m.size; } }; };
-const LIQ = { totalCents: 500000, parts: [{ key: "cassa", cents: 450000 }, { key: "ciclo", cents: 50000 }] };
+const LIQ = { totalCents: 500000, parts: [{ key: "spendibile", cents: 30000 }, { key: "cassa", cents: 450000 }, { key: "impegnati", cents: 20000 }] };
 const GOALS = [
   { id: "g1", name: "PAC ETF", kind: "investimento", currentCents: 240000, monthlyCents: 20000 },
   { id: "g2", name: "Vacanza", kind: "obiettivo", currentCents: 60000, targetCents: 120000, monthlyCents: 10000, fromSaving: true }

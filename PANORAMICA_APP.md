@@ -110,7 +110,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - I mesi coperti (quanti mesi di spese copre il conto) restano nella card Patrimonio in Oggi, con il riferimento generale di 3–6 mesi.
 
 ### C4. Liquidità totale (`core/liquidita.js`, `ui/liquidita.js`)
-- Prima card del Piano: i soldi sul conto in questo momento, stimati. Somma la Cassa risparmi e, se i soldi sul conto sono stati scritti prima del ciclo in corso, lo stipendio del ciclo ancora sul conto (saldo del ciclo + risparmio mensile; il debito riportato non si toglie due volte). Barra divisa per parte, righe con importo e percentuale.
+- Card del Patrimonio: i soldi sul conto in questo momento, stimati, divisi in tre righe. **Da spendere questo mese**: il Saldo del ciclo di Oggi, cioè quanto si può ancora spendere davvero (mai più dei soldi del mese sul conto; sotto zero se si è speso oltre il previsto). **Cassa risparmi**. **Risparmio del mese**: ancora sul conto finché il ciclo non si chiude e passa nella Cassa (con l'eventuale rientro di un ciclo in rosso). Le spese fisse del mese, come obiettivi e PAC, si tolgono tutte a inizio ciclo, anche quelle non ancora addebitate, come nel Saldo del ciclo. Il debito riportato non si toglie due volte. Barra divisa per parte, righe con importo e percentuale. Al posto della vecchia riga «Stipendio non ancora speso» e della riga «Dopo le spese previste».
 - PAC e obiettivi accantonati e soldi investiti dalla Cassa compaiono sotto, «Non contati nella liquidità». «Correggi» apre il foglio Soldi sul conto.
 - In Oggi, nella card I tuoi risparmi, «Liquidità totale X ›» porta alla card.
 
