@@ -1556,7 +1556,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
    PATRIMONIO
    ========================================================= */
 .pt-card { padding-bottom: 18px; }
-.pt-big { font-size: calc(40px * var(--ts)); font-weight: 650; letter-spacing: -.02em; line-height: 1.05; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.pt-big { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
 .pt-sub { font-size: calc(13px * var(--ts)); color: var(--ink3); margin: 0; }
 .pt-empty { color: var(--ink2); font-size: calc(14px * var(--ts)); line-height: 1.5; margin: 8px 0 14px; }
 .pt-bar, .pt-mini-bar { display: flex; gap: 4px; height: 12px; margin-top: 16px; }
