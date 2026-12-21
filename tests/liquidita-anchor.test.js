@@ -14,39 +14,39 @@ const NOW = new Date(2026, 11, 9, 19, 0);
 describe("risparmi scritti a ciclo iniziato", () => {
   const liq = { cents: 140000, date: "2026-12-01", at: 1000 };
 
-  test("restano a fondo e Cassa; il mese conta per intero con spese ed entrate vere", () => {
+  test("restano nella Cassa; il mese conta per intero con spese ed entrate vere", () => {
     const list = [tx("a", "2026-11-30", 5000, "carburante"), tx("b", "2026-12-05", 20000, "svago"), tx("c", "2026-12-06", 3000, "lavoro", "income")];
     const d = base(list, liq);
     const a = anchorLiquidity(d);
     const fin = computeFinancials(d, NOW);
-    const l = savingsLedger(a, [], [], 50000, 3);
-    assert.equal(l.fundCents + l.cassaCents, 140000);
+    const l = savingsLedger(a, [], []);
+    assert.equal(l.cassaCents, 140000);
     assert.equal(totalLiquidity(l, fin, a, []).totalCents, 140000 + 100000 - 5000 - 20000 + 3000);
   });
 
   test("quando quel ciclo si chiude, i suoi risparmi entrano nella Cassa", () => {
     const snap = { startDate: "2026-11-28", endDate: "2026-12-27", balanceCents: 30000, monthlySavingCents: 15000 };
-    const l = savingsLedger(liq, [snap], [], 50000, 3);
+    const l = savingsLedger(liq, [snap], []);
     assert.equal(l.contoCents, 140000 + 45000);
     assert.equal(l.pendingCents, 45000);
   });
 });
 
 describe("mese in corso oltre tutte le entrate", () => {
-  test("il buco si copre subito con la Cassa, poi con il fondo; la liquidità totale scende di conseguenza", () => {
-    const ledger = { fundCents: 100000, cassaCents: 20000, investedCents: 0 };
+  test("il buco si copre subito con la Cassa; la liquidità totale scende di conseguenza", () => {
+    const ledger = { cassaCents: 120000, investedCents: 0 };
     const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 150000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
-    assert.deepEqual(t.cover, { fromCassaCents: 20000, fromFundCents: 30000 });
-    assert.deepEqual(t.parts.map((p) => p.cents), [70000, 0, 0]);
+    assert.deepEqual(t.cover, { fromCassaCents: 50000 });
+    assert.deepEqual(t.parts.map((p) => p.cents), [70000, 0]);
     assert.equal(t.totalCents, 70000);
   });
 
-  test("finché il risparmio del mese regge, Cassa e fondo non cambiano", () => {
-    const ledger = { fundCents: 100000, cassaCents: 20000, investedCents: 0 };
+  test("finché il risparmio del mese regge, la Cassa non cambia", () => {
+    const ledger = { cassaCents: 120000, investedCents: 0 };
     const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 90000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
-    assert.deepEqual(t.cover, { fromCassaCents: 0, fromFundCents: 0 });
+    assert.deepEqual(t.cover, { fromCassaCents: 0 });
     assert.equal(t.totalCents, 130000);
   });
 });

@@ -304,7 +304,7 @@ describe("prompt del consulente", () => {
     assert.match(FAST_SYSTEM, /consulente di finanza personale/);
     assert.match(FAST_SYSTEM, /commercialista o CAF/);
     assert.match(FAST_SYSTEM, /non dici quando comprare o vendere/);
-    const order = ["1. Debiti", "2. Fondo emergenza", "3. Spese note e obiettivi", "4. Fondo pensione", "5. Investimento a lungo termine"].map((s) => ADVICE_SYSTEM.indexOf(s));
+    const order = ["1. Debiti", "2. Riserva per le emergenze", "3. Spese note e obiettivi", "4. Fondo pensione", "5. Investimento a lungo termine"].map((s) => ADVICE_SYSTEM.indexOf(s));
     assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "ordine delle priorità");
     assert.match(ADVICE_SYSTEM, /Non nominare prodotti/);
   });

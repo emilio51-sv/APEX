@@ -70,11 +70,11 @@ describe("fondo di emergenza", () => {
     assert.equal(monthsToTarget(19600, -100), null);
   });
 
-  test("migrazione v18: obiettivo del fondo a 3 mesi, valori non validi tornano a 3", () => {
-    assert.equal(migrate({ version: 17, settings: { payrollPayments: [] } }, NOW).data.settings.emergencyMonths, 3);
-    assert.equal(migrate({ version: 18, settings: { payrollPayments: [], emergencyMonths: 6 } }, NOW).data.settings.emergencyMonths, 6);
-    assert.equal(migrate({ version: 18, settings: { payrollPayments: [], emergencyMonths: 40 } }, NOW).data.settings.emergencyMonths, 3);
+  test("dalla v23 non c'è più un obiettivo del fondo da salvare", () => {
+    assert.equal(migrate({ version: 17, settings: { payrollPayments: [] } }, NOW).data.settings.emergencyMonths, undefined);
+    assert.equal(migrate({ version: 22, settings: { payrollPayments: [], emergencyMonths: 6 } }, NOW).data.settings.emergencyMonths, undefined);
   });
+
 });
 
 describe("soldi sul conto", () => {

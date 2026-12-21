@@ -2,7 +2,7 @@
  * Liquidità totale: i soldi pronti da usare oggi, stimati. Modulo puro: riceve dati, non salva nulla.
  *
  * Si somma:
- *   - fondo di emergenza e Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
+ *   - Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
  *   - il ciclo in corso: quello che dello stipendio è ancora sul conto, cioè saldo del ciclo più
  *     risparmio mensile già messo da parte. Il debito riportato non si toglie di nuovo: il ciclo in
  *     rosso l'ha già tolto dalla Cassa. Se i soldi sul conto sono stati scritti durante questo ciclo,
@@ -42,7 +42,7 @@ export function plannedChargesCents(data, fin, now) {
 }
 
 /**
- * I soldi sul conto scritti a mano sono i risparmi messi da parte in quel giorno (fondo + Cassa),
+ * I soldi sul conto scritti a mano sono i risparmi messi da parte in quel giorno (la Cassa),
  * senza lo stipendio del ciclo in corso: quello conta a parte, con i movimenti veri del mese.
  * I cicli non ancora chiusi in quel giorno, quando si chiudono, portano i loro risparmi nella Cassa.
  * Resta come punto unico da cui leggere la cifra.
@@ -64,15 +64,13 @@ export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   /* il mese in corso conta sempre per intero: la cifra scritta sono solo i risparmi da parte */
   const cycleIncluded = Boolean(fin && fin.cycle && fin.baseIncome > 0 && liquidity.date <= fin.cycle.endStr);
   const cycleCents = cycleIncluded ? cycleCashCents(fin) : 0;
-  /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito, prima con la Cassa poi con il fondo,
+  /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito con la Cassa,
      come farà la chiusura del ciclo */
   const gap = Math.max(0, -cycleCents);
   const fromCassaCents = Math.min(Math.max(0, ledger.cassaCents), gap);
-  const fromFundCents = Math.min(Math.max(0, ledger.fundCents), gap - fromCassaCents);
   const parts = [
-    { key: "fondo", cents: ledger.fundCents - fromFundCents },
     { key: "cassa", cents: ledger.cassaCents - fromCassaCents },
-    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents + fromCassaCents + fromFundCents }] : [])
+    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents + fromCassaCents }] : [])
   ];
   const goalsCents = (goals || []).reduce((a, g) => a + (Number.isFinite(g && g.currentCents) ? Math.max(0, g.currentCents) : 0), 0);
   return {
@@ -80,7 +78,7 @@ export function totalLiquidity(ledger, fin, liquidity, goals = []) {
     parts,
     cycleIncluded,
     cycleCents,
-    cover: { fromCassaCents, fromFundCents },
+    cover: { fromCassaCents },
     excluded: { goalsCents, investedCents: ledger.investedCents || 0 }
   };
 }

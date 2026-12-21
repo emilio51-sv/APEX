@@ -11,7 +11,6 @@ import {
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
-import { EMERGENCY_TARGETS } from "../core/kpi.js";
 import { cleanMove } from "../core/cassa.js";
 import { cleanBank } from "../core/banca.js";
 import { cleanAccount, guessGoalKind } from "../core/patrimonio.js";
@@ -106,8 +105,33 @@ const STEPS = [
     ...p,
     settings: { ...p.settings, palette: "bicolore" },
     goals: (p.goals || []).map((g) => (isObj(g) && !g.kind ? { ...g, kind: guessGoalKind(g.name) } : g))
-  }) }
+  }) },
+  /* v23: il fondo di emergenza confluisce nella Cassa risparmi */
+  { to: 23, run: mergeFundIntoCassa }
 ];
+
+/** v23: niente più fondo a parte. Il totale sul conto non cambia: cambia solo che è tutto nella Cassa. */
+export function mergeFundIntoCassa(p) {
+  const { emergencyMonths, ...settings } = p.settings || {};
+  if (isObj(settings.liquidity)) {
+    const { fundCents, ...lq } = settings.liquidity;
+    settings.liquidity = lq;
+  }
+  const toCassa = (e) => (e === "fondo" ? "cassa" : e);
+  const savingsMoves = (Array.isArray(p.savingsMoves) ? p.savingsMoves : []).flatMap((m) => {
+    if (!isObj(m)) return [m];
+    if (m.kind === "sposta") {
+      const moved = { ...m, from: toCassa(m.from), to: toCassa(m.to) };
+      return moved.from === moved.to ? [] : [moved];
+    }
+    if (m.kind === "spesa" && m.fromFundCents !== undefined) {
+      const { fromFundCents, ...rest } = m;
+      return [rest];
+    }
+    return [m];
+  });
+  return { ...p, settings, savingsMoves };
+}
 
 /** Categoria ben formata: le personalizzate hanno icona, tono (0–11) e possono essere nascoste. */
 function cleanCategory(c) {
@@ -204,8 +228,8 @@ export function normalize(p) {
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   const lq = settings.liquidity;
-  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}), ...(isValidCents(lq.fundCents, { allowZero: true }) && lq.fundCents <= lq.cents ? { fundCents: lq.fundCents } : {}) } : null;
-  if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
+  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}) } : null;
+  delete settings.emergencyMonths;
   settings.bank = cleanBank(settings.bank);
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const movesIn = Array.isArray(p.savingsMoves) ? p.savingsMoves : [];

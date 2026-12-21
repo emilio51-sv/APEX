@@ -4,7 +4,7 @@
  * Le voci arrivano da quello che l'app conosce già, più i conti scritti a mano (`accounts`):
  *   - Conti e liquidità: il conto stimato da APEX (Cassa risparmi + stipendio non ancora speso) e i conti a mano
  *     di tipo conto o contanti;
- *   - Fondi protetti: il fondo di emergenza e gli obiettivi (vacanza, auto...);
+ *   - Obiettivi: i soldi messi da parte per uno scopo (vacanza, auto...);
  *   - Investimenti: i piani di tipo investimento (PAC), i soldi investiti dalla Cassa e i conti titoli o crypto;
  *   - Altro: buoni pasto, crediti verso altri;
  *   - Debiti: carte di credito e prestiti, che si tolgono dal totale.
@@ -26,7 +26,7 @@ export const ACCOUNT_KINDS = {
 /** Classi in ordine di liquidità: dalla più pronta da usare alla meno. */
 export const CLASSES = [
   { key: "liq", label: "Conti e liquidità", sub: "pronti da usare" },
-  { key: "prot", label: "Fondi protetti", sub: "fondo di emergenza e obiettivi" },
+  { key: "prot", label: "Obiettivi", sub: "messi da parte per uno scopo" },
   { key: "inv", label: "Investimenti", sub: "valore versato o scritto da te" },
   { key: "altro", label: "Altro", sub: "buoni e crediti" },
   { key: "debt", label: "Debiti", sub: "si tolgono dal totale" }
@@ -52,14 +52,13 @@ const pos = (c) => (Number.isFinite(c) ? Math.max(0, c) : 0);
  *   liquidity: risultato di `totalLiquidity` (o null se i soldi sul conto non sono ancora scritti)
  * @returns {{ classes: Array<{ key, label, sub, cents, items: Array<{ ref, label, sub, cents }> }>,
  *   assetsCents, debtCents, netCents, known: boolean }}
- *   `ref` dice da dove viene la voce: "conto", "fondo", "investiti", "goal:<id>", "acc:<id>".
+ *   `ref` dice da dove viene la voce: "conto", "investiti", "goal:<id>", "acc:<id>".
  */
 export function netWorth({ liquidity, ledger, goals = [], accounts = [] }) {
   const items = { liq: [], prot: [], inv: [], altro: [], debt: [] };
   if (liquidity) {
     const part = (k) => (liquidity.parts.find((p) => p.key === k) || { cents: 0 }).cents;
     items.liq.push({ ref: "conto", label: "Conto (stima APEX)", sub: "Cassa risparmi e stipendio non speso", cents: part("cassa") + part("ciclo") });
-    items.prot.push({ ref: "fondo", label: "Fondo di emergenza", sub: "sul conto, per gli imprevisti", cents: part("fondo") });
   }
   for (const g of goals || []) {
     if (!g || typeof g !== "object") continue;
@@ -80,7 +79,7 @@ export function netWorth({ liquidity, ledger, goals = [], accounts = [] }) {
 }
 
 /**
- * Dove si possono spostare soldi a mano: Cassa, fondo e obiettivi (non gli investimenti, che escono dal conto).
+ * Dove si possono spostare soldi a mano: Cassa e obiettivi (non gli investimenti, che escono dal conto).
  * @returns {Array<{ ref, label, cents }>} `cents`: quanto si può prendere da lì
  */
 export function moveEndpoints(liquidity, goals = []) {
@@ -88,7 +87,6 @@ export function moveEndpoints(liquidity, goals = []) {
   if (liquidity) {
     const part = (k) => (liquidity.parts.find((p) => p.key === k) || { cents: 0 }).cents;
     out.push({ ref: "cassa", label: "Cassa risparmi", cents: pos(part("cassa")) });
-    out.push({ ref: "fondo", label: "Fondo di emergenza", cents: pos(part("fondo")) });
   }
   for (const g of goals || []) {
     if (g && g.kind !== "investimento") out.push({ ref: `goal:${g.id}`, label: g.name, cents: pos(g.currentCents) });

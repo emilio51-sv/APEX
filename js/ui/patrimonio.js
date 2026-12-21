@@ -1,7 +1,7 @@
 /**
  * Scheda "Patrimonio": tutti i soldi in una cifra, divisi per classe (conti, fondi protetti, investimenti,
- * altro, debiti), con i conti scritti a mano e lo spostamento di soldi tra Cassa, fondo e obiettivi.
- * Sotto restano le card di sempre (liquidità, fondo di emergenza, Cassa risparmi), spostate qui dal Piano.
+ * altro, debiti), con i conti scritti a mano e lo spostamento di soldi tra Cassa e obiettivi.
+ * Sotto restano le card di sempre (liquidità e Cassa risparmi), spostate qui dal Piano.
  * Nel Piano: "Dove va il risparmio", il collegamento tra quello che metti da parte e dove finirà.
  * I numeri vengono da core/patrimonio.js, core/cassa.js e core/liquidita.js.
  */
@@ -11,7 +11,6 @@ import { formatValuta, centsToInput } from "../core/money.js";
 import { parseLocalDateString, toLocalDateString } from "../core/dates.js";
 import { computeFinancials } from "../core/budget.js";
 import { computeForecast, forecastHistory } from "../core/forecast.js";
-import { monthlyLivingCostCents, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 import { savingsLedger } from "../core/cassa.js";
 import { totalLiquidity, anchorLiquidity } from "../core/liquidita.js";
 import { ACCOUNT_KINDS, netWorth, moveEndpoints, checkMove, savingsFlow } from "../core/patrimonio.js";
@@ -19,7 +18,7 @@ import { parseAmountInput } from "../data/validate.js";
 import { openSheet, closeAllModals } from "./sheets.js";
 import { paletteTones } from "./icons.js";
 import { renderLiquidita } from "./liquidita.js";
-import { renderFondo, renderCassa } from "./fondo.js";
+import { renderCassa } from "./cassa.js";
 import { openLiquidity } from "./kpi.js";
 
 const whole = (c) => (c < 0 ? "−" : "") + formatValuta(Math.round(Math.abs(c) / 100) * 100).replace(/,\d+/, "");
@@ -30,8 +29,7 @@ const CHEV = `<span class="chev" aria-hidden="true">›</span>`;
 export function patrimonioNumbers(data = ctx.store.data, now = new Date()) {
   const fin = computeFinancials(data, now);
   const liq = anchorLiquidity(data);
-  const ledger = savingsLedger(liq, data.cycleSnapshots, data.savingsMoves,
-    monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths || EMERGENCY_MIN_MONTHS);
+  const ledger = savingsLedger(liq, data.cycleSnapshots, data.savingsMoves);
   const total = totalLiquidity(ledger, fin, liq, data.goals);
   const nw = netWorth({ liquidity: total, ledger, goals: data.goals, accounts: data.accounts });
   return { fin, ledger, total, nw };
@@ -56,7 +54,7 @@ export function renderPatrimonio() {
   const sum = $("#pt-summary");
   if (!nw.known) {
     sum.innerHTML = `<p class="eyebrow" id="pt-title">Patrimonio netto</p>`
-      + `<p class="pt-empty">Scrivi una volta quanto hai sul conto: da lì APEX stima conto, fondo di emergenza e Cassa a ogni stipendio. Poi aggiungi, se vuoi, conto titoli, crypto, buoni o debiti.</p>`
+      + `<p class="pt-empty">Scrivi una volta quanto hai sul conto: da lì APEX stima conto e Cassa risparmi a ogni stipendio. Poi aggiungi, se vuoi, conto titoli, crypto, buoni o debiti.</p>`
       + `<button type="button" class="btn btn-primary btn-block" data-pt-liq>Scrivi quanto hai sul conto</button>`;
   } else {
     const label = nw.classes.filter((c) => c.key !== "debt" && c.cents > 0).map((c) => `${c.label} ${pct(c.cents / Math.max(1, nw.assetsCents))}`).join(", ");
@@ -71,7 +69,7 @@ export function renderPatrimonio() {
   $("#pt-classes").innerHTML = shown.length ? `<div class="glass card pt-list">${shown.map((c) => {
     const share = c.key === "debt" ? "" : `<small>${pct(c.cents / Math.max(1, nw.assetsCents))}</small>`;
     const items = c.items.map((i) => {
-      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="${i.ref === "fondo" ? "sub-fondo" : i.ref === "investiti" ? "sub-cassa" : "sub-liquidita"}"`;
+      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="${i.ref === "investiti" ? "sub-cassa" : "sub-liquidita"}"`;
       const when = i.date ? ` · aggiornato il ${shortDate(parseLocalDateString(i.date))}` : "";
       return `<li><button type="button" class="pt-item" ${go}><span class="pt-item-t"><b>${escapeHtml(i.label)}</b><small>${escapeHtml(i.sub)}${when}</small></span><span class="money">${c.key === "debt" ? "−" : ""}${whole(i.cents)}</span>${CHEV}</button></li>`;
     }).join("");
@@ -81,7 +79,6 @@ export function renderPatrimonio() {
   }).join("")}</div>` : "";
 
   renderLiquidita();
-  renderFondo();
   renderCassa();
 }
 
@@ -97,11 +94,11 @@ export function renderPlanFlow() {
     body.innerHTML = `<p class="pt-empty">Imposta un risparmio mensile o un obiettivo: qui vedi dove finiranno i soldi in Patrimonio.</p>`;
     return;
   }
-  const where = { obiettivo: "Fondi protetti", investimento: "Investimenti", cassa: "Cassa risparmi" };
+  const where = { obiettivo: "Obiettivi", investimento: "Investimenti", cassa: "Cassa risparmi" };
   body.innerHTML = `<p class="pt-flow-total"><b class="money">${whole(flow.totalCents)}</b><small>in Patrimonio da questo ciclo</small></p>`
-    + `<ul class="pt-flow">${flow.rows.map((r) => `<li><span><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.when)}</small></span><span class="pt-to">→ ${where[r.kind] || "Fondi protetti"}</span><b class="money">${whole(r.cents)}</b></li>`).join("")}</ul>`
+    + `<ul class="pt-flow">${flow.rows.map((r) => `<li><span><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.when)}</small></span><span class="pt-to">→ ${where[r.kind] || "Obiettivi"}</span><b class="money">${whole(r.cents)}</b></li>`).join("")}</ul>`
     + (fc.projectedRemainder < 0 ? `<p class="ef-foot">Al ritmo di oggi il ciclo chiude in rosso di <span class="money">${whole(-fc.projectedRemainder)}</span>: verrebbero presi dalla Cassa.</p>` : "")
-    + `<p class="ef-foot">Dalla Cassa decidi tu, in Patrimonio, quanto va nel fondo, in un obiettivo o negli investimenti.</p>`;
+    + `<p class="ef-foot">Nella Cassa restano liquidi: in Patrimonio decidi tu se investirne una parte o metterli in un obiettivo.</p>`;
 }
 
 /* ================= FOGLIO: SPOSTA SOLDI ================= */
@@ -174,7 +171,7 @@ function saveMove(e) {
   const move = store.moveSavings({ from, to, amountCents: amount.cents });
   closeAllModals();
   actions.renderAll();
-  const label = (ref) => (ref === "cassa" ? "Cassa" : ref === "fondo" ? "fondo" : (store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name);
+  const label = (ref) => (ref === "cassa" ? "Cassa" : (store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name);
   actions.showToast(`${formatValuta(amount.cents)} da ${label(from)} a ${label(to)}${created ? " (nuovo fondo)" : ""}`, () => {
     store.undoMove(move.id);
     if (created && !(store.data.goals.find((g) => g.id === created.id) || {}).currentCents) store.remove("goals", created.id);
