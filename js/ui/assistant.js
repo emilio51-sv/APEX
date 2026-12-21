@@ -400,7 +400,7 @@ function renderAdvice(reply) {
 function applyAdvice(reply) {
   const sum = (t) => reply.voci.filter((v) => v.tipo === t).reduce((a, v) => a + v.euro * 100, 0);
   closeAllModals();
-  setTimeout(() => ctx.actions.openDestina?.({ amountCents: reply.voci.reduce((a, v) => a + v.euro * 100, 0), fundCents: sum("fondo"), investCents: sum("investimento"), voci: reply.voci }), 320);
+  setTimeout(() => ctx.actions.openDestina?.({ amountCents: reply.voci.reduce((a, v) => a + v.euro * 100, 0), investCents: sum("investimento"), voci: reply.voci }), 320);
 }
 
 /** Apre l'assistente in una chat nuova e fa subito la domanda (dalla Cassa risparmi). */

@@ -47,12 +47,11 @@ export function buildAiContext(data, now) {
   const last3 = snaps.slice(-3);
   const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
-  const fundTarget = data.settings?.emergencyMonths || 3;
   const anchor = anchorLiquidity(data);
-  const ledger = savingsLedger(anchor, data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
-  /* soldi sul conto adesso: fondo, Cassa e il netto del mese in corso */
+  const ledger = savingsLedger(anchor, data.cycleSnapshots, data.savingsMoves);
+  /* soldi sul conto adesso: Cassa e il netto del mese in corso */
   const tot = totalLiquidity(ledger, fin, anchor, data.goals);
-  const fund = tot ? emergencyFund(tot.totalCents, living.cents, fundTarget) : null;
+  const fund = tot ? emergencyFund(tot.totalCents, living.cents) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -96,10 +95,7 @@ export function buildAiContext(data, now) {
     spesa_mensile_tipo_fisse: euro(fin.monthlyFixedCents),
     spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
-    fondo_emergenza_obiettivo_mesi: fundTarget,
-    fondo_emergenza_nel_fondo: tot ? euro(tot.parts[0].cents) : null,
-    fondo_emergenza_mancante: tot ? euro(Math.max(0, ledger.targetCents - tot.parts[0].cents)) : null,
-    cassa_risparmi: tot ? euro(tot.parts[1].cents) : null,
+    cassa_risparmi: tot ? euro(tot.parts.find((x) => x.key === "cassa").cents) : null,
     da_destinare: ledger && ledger.pendingCents > 0
       ? { importo: euro(ledger.pendingCents), cicli: ledger.pending.map((p) => ({ mese: cycleMonthLabel(p.startDate), inizio: p.startDate, fine: p.endDate, importo: euro(p.savedCents) })) }
       : null,

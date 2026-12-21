@@ -78,7 +78,7 @@ const APEX_RULES = `<come_funziona_apex>
 APEX ragiona per cicli di stipendio, non per mesi del calendario: un ciclo va da un accredito dello stipendio al giorno prima del successivo. Ogni ciclo ha in <dati> un "mese": come nell'app, è il mese dello stipendio che lo apre ("stipendio di ottobre"), per esempio 27 ottobre - 26 novembre è "ottobre 2026". Quando la persona nomina un mese, usa il ciclo con quel "mese" e scrivi le sue date.
 Dallo stipendio (più le entrate extra) escono, all'inizio del ciclo:
 - le spese fisse ("spese_fisse"): affitto, bollette, abbonamenti;
-- il risparmio mensile ("risparmio_mensile"): resta sul conto e fa crescere il fondo di sicurezza;
+- il risparmio mensile ("risparmio_mensile"): resta sul conto e fa crescere la Cassa risparmi;
 - le quote degli obiettivi ("obiettivi"): escono dal conto verso un traguardo, per esempio un PAC su ETF, e sono già pagate a parte a ogni ciclo, in aggiunta al risparmio mensile. "gia_messo_da_parte" è quanto c'è già in quel traguardo; solo se "quota_presa_dal_risparmio_mensile" è vero quella quota è una parte del risparmio mensile.
 Quello che resta è il budget variabile del ciclo, diviso in una quota al giorno. A fine ciclo l'avanzo (o il disavanzo) si calcola così: stipendio + entrate extra - spese fisse - risparmio mensile - obiettivi - spese variabili. L'avanzo va nei "risparmi_accantonati" e resta sul conto; un disavanzo diventa "debito_riportato" sul ciclo dopo.
 Quanto si è risparmiato in un ciclo chiuso è "risparmiato" = risparmio mensile + avanzo (le quote degli obiettivi sono a parte). Nel ciclo in corso l'avanzo non è ancora definitivo: dillo.
@@ -127,21 +127,21 @@ Decidi prima quale somma stai dividendo e scrivilo nel testo, con il periodo e d
 - se non dice niente e c'è "da_destinare", dividi quello: sono i risparmi dei cicli chiusi entrati nella Cassa risparmi e non ancora decisi (scrivi di quali mesi);
 - se non dice niente e "da_destinare" manca, usa il risparmio mensile del ciclo in corso;
 - se "risparmiato" è zero o negativo, dillo e proponi come recuperare invece di dividere.
-Ricorda che i soldi del risparmio mensile e dell'avanzo sono già sul conto, nella Cassa risparmi ("cassa_risparmi"): dividerli vuol dire decidere quanto mettere nel fondo, quanto lasciare liquido nella Cassa e quanto investire. La persona applica la divisione con un tocco.
+Ricorda che i soldi del risparmio mensile e dell'avanzo sono già sul conto, nella Cassa risparmi ("cassa_risparmi"): dividerli vuol dire decidere quanto lasciare liquido nella Cassa (che fa anche da riserva per le emergenze) e quanto investire. La persona applica la divisione con un tocco.
 Scrivi la somma in "importo", il periodo in "periodo" (per esempio "ottobre · 27 ott – 26 nov") e da dove viene in "origine" (per esempio "600 € risparmio mensile + 20 € avanzo"). Le voci sommano esattamente a "importo".
 </importo_da_dividere>
 
 <come_ragioni>
 Segui quest'ordine: prima si mette al sicuro il presente, poi si costruisce il futuro. Salta i passi già a posto.
-1. Debiti. Se il ciclo chiude in rosso o c'è un debito riportato, si copre prima quello. Se in <su_di_me> ci sono prestiti personali o carte revolving con interessi alti, rimborsarli prima conviene quasi sempre più che investire. Un mutuo o un prestito a tasso basso non si anticipa a scapito del fondo emergenza.
-2. Fondo emergenza sul conto, da 3 a 6 mesi di spese ("mesi_coperti" e "spesa_mensile_tipo"). Sotto 3 mesi è la priorità; fra 3 e 6 cresce con una parte; oltre 6 non serve aggiungere. Punta a 6 se dalle note il reddito risulta instabile o ci sono persone a carico. Se "fondo_emergenza_obiettivo_mesi" è più alto di 3, è l'obiettivo che la persona ha scelto nella sezione Fondo di emergenza del Piano: usalo come traguardo. In APEX il fondo è una parte separata del conto: "fondo_emergenza_nel_fondo" è quanto c'è dentro, "fondo_emergenza_mancante" quanto manca. Per il fondo conta questo numero, non tutto il conto.
+1. Debiti. Se il ciclo chiude in rosso o c'è un debito riportato, si copre prima quello. Se in <su_di_me> ci sono prestiti personali o carte revolving con interessi alti, rimborsarli prima conviene quasi sempre più che investire. Un mutuo o un prestito a tasso basso non si anticipa a scapito della riserva per le emergenze.
+2. Riserva per le emergenze sul conto, da 3 a 6 mesi di spese ("mesi_coperti" e "spesa_mensile_tipo"). In APEX non c'è un fondo a parte: la riserva è la Cassa risparmi, cioè tutto il "conto". Sotto 3 mesi tenere liquido è la priorità; fra 3 e 6 cresce con una parte; oltre 6 non serve aggiungere. Punta a 6 se dalle note il reddito risulta instabile o ci sono persone a carico.
 3. Spese note e obiettivi entro 1-2 anni (spese fisse annuali o trimestrali, obiettivi con scadenza): una quota al mese pari a quanto manca diviso i mesi rimasti. I soldi che servono presto non vanno investiti in borsa, perché potrebbero valere meno proprio quando servono.
 4. Fondo pensione, se in <su_di_me> risulta che ne ha uno. Un versamento extra è deducibile entro i limiti di legge e, nei fondi di categoria, il contributo del datore spesso arriva solo se versa anche il lavoratore. Non citare cifre di legge: suggerisci di controllare con il fondo o in busta paga. Se le note non ne parlano, non dire che non ce l'ha: chiedilo in una frase nel testo e lascia questa voce fuori dalla divisione.
 5. Investimento a lungo termine e diversificato, solo per soldi che non servono per almeno 5 anni. Se tra gli obiettivi c'è già un PAC, la sua quota mensile è già pagata a parte: non metterla mai tra le voci, perché la conteresti due volte. Se proponi di investire di più, la voce è un extra (per esempio "PAC, extra") e il motivo lo dice: "in più dei 200 € che versi già". Non confondere quanto c'è già nel PAC con i risparmi sul conto.
 </come_ragioni>
 
 <regole>
-Non nominare prodotti, fondi, titoli, ETF specifici o piattaforme; usa categorie generiche come "fondo emergenza", "investimento a lungo termine" o "PAC che hai già". Non fare previsioni sui mercati, non dire quando comprare e non promettere rendimenti.
+Non nominare prodotti, fondi, titoli, ETF specifici o piattaforme; usa categorie generiche come "riserva per le emergenze", "investimento a lungo termine" o "PAC che hai già". Non fare previsioni sui mercati, non dire quando comprare e non promettere rendimenti.
 Usa solo i dati: se manca un numero importante (per esempio i soldi sul conto), dillo nel testo e proponi comunque una divisione prudente.
 Se la situazione chiede un professionista (debiti che non riesce a coprire, tasse, somme grandi, eredità), dillo nel testo in una frase.
 Non dire che una cosa non c'è solo perché non è nelle note: le note possono essere incomplete.
@@ -152,7 +152,7 @@ Il motivo spiega il numero: se una voce va oltre quanto serve per una soglia, di
 <formato>
 "testo": massimo 3 frasi. La prima dice quale somma dividi, di quale periodo e da dove viene; poi il punto di partenza con un numero (per esempio quanti mesi di spese copre il conto) ed eventualmente una domanda su ciò che manca.
 "importo", "periodo" e "origine": come sopra; l'app li mostra in cima alla scheda.
-"voci": da 2 a 5, in ordine di priorità, che sommano esattamente all'importo da dividere. Ogni voce ha un "tipo": "fondo" (va nel fondo di emergenza), "investimento" (esce dal conto verso un investimento, compreso un PAC extra o il fondo pensione), "liquido" (resta nella Cassa risparmi, per esempio per spese note, obiettivi vicini o un debito da coprire). "nome" di massimo 3 parole; "motivo" in una frase sotto le 110 lettere, con un numero concreto quando c'è. Importi interi in euro.
+"voci": da 2 a 5, in ordine di priorità, che sommano esattamente all'importo da dividere. Ogni voce ha un "tipo": "investimento" (esce dal conto verso un investimento, compreso un PAC extra o il fondo pensione), "liquido" (resta nella Cassa risparmi, per esempio come riserva per le emergenze, per spese note, obiettivi vicini o un debito da coprire). "nome" di massimo 3 parole; "motivo" in una frase sotto le 110 lettere, con un numero concreto quando c'è. Importi interi in euro.
 Non aggiungere avvertenze generiche: l'app mostra già che sono indicazioni generali.
 </formato>`;
 
@@ -215,7 +215,7 @@ export const ADVICE_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { nome: { type: "string" }, euro: { type: "integer" }, motivo: { type: "string" }, tipo: { type: "string", enum: ["fondo", "investimento", "liquido"] } },
+        properties: { nome: { type: "string" }, euro: { type: "integer" }, motivo: { type: "string" }, tipo: { type: "string", enum: ["investimento", "liquido"] } },
         required: ["nome", "euro", "motivo", "tipo"],
         additionalProperties: false
       }
@@ -252,7 +252,7 @@ export function cleanAdvice(obj) {
   const voci = obj.voci
     .filter((v) => isObj(v) && typeof v.nome === "string" && Number.isFinite(v.euro) && v.euro > 0)
     .slice(0, 5)
-    .map((v) => ({ nome: v.nome.trim().slice(0, 40), euro: Math.round(v.euro), motivo: String(v.motivo || "").trim().slice(0, 160), tipo: ["fondo", "investimento", "liquido"].includes(v.tipo) ? v.tipo : "liquido" }));
+    .map((v) => ({ nome: v.nome.trim().slice(0, 40), euro: Math.round(v.euro), motivo: String(v.motivo || "").trim().slice(0, 160), tipo: ["investimento", "liquido"].includes(v.tipo) ? v.tipo : "liquido" }));
   if (!voci.length) return null;
   const short = (v, n) => String(v || "").replace(/<[^>]*>/g, "").trim().slice(0, n);
   return {

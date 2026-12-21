@@ -1,18 +1,16 @@
 /**
- * Cassa risparmi e fondo di emergenza. Modulo puro: riceve dati, non salva nulla.
+ * Cassa risparmi. Modulo puro: riceve dati, non salva nulla.
  *
- * I soldi sul conto (scritti una volta in `settings.liquidity`) si dividono in due:
- *   - fondo di emergenza: all'inizio la parte dei soldi scritti che sta nell'obiettivo;
- *   - Cassa risparmi: il resto, più i risparmi di ogni ciclo chiuso dopo quella data
- *     (risparmio mensile tenuto + avanzo).
- * Ogni mese la persona decide che cosa fare dei risparmi entrati nella Cassa (`savingsMoves`):
- *   - "destina" (`cycles`: i cicli di cui decide i risparmi): una parte va nel fondo, una parte si investe (esce dal conto), il resto resta in Cassa;
- *   - "spesa": una spesa grossa pagata dai risparmi (es. vacanza), che non tocca il budget del ciclo.
- *     Prende dalla Cassa; dal fondo solo la parte `fromFundCents`, confermata dalla persona.
- *   - "sposta": soldi spostati a mano tra Cassa, fondo e obiettivi (`from`, `to`: "cassa" | "fondo" | "goal:<id>").
- *     Qui contano solo i lati Cassa e fondo; il saldo dell'obiettivo lo aggiorna lo store, insieme al movimento.
- * Un ciclo chiuso in rosso toglie prima dalla Cassa, poi dal fondo.
- * Fondo + Cassa = soldi sul conto stimati.
+ * I soldi sul conto (scritti una volta in `settings.liquidity`) sono tutti nella Cassa risparmi,
+ * insieme ai risparmi di ogni ciclo chiuso dopo quella data (risparmio mensile tenuto + avanzo).
+ * Dalla v23 non c'è più un fondo di emergenza a parte: quello che c'era è confluito nella Cassa.
+ * Movimenti della Cassa (`savingsMoves`):
+ *   - "destina" (`cycles`: i cicli di cui decide i risparmi): una parte si investe (esce dal conto), il resto resta in Cassa.
+ *     Il vecchio `fundCents` (soldi messi nel fondo) oggi resta nella Cassa;
+ *   - "spesa": una spesa grossa pagata dai risparmi (es. vacanza), che non tocca il budget del ciclo;
+ *   - "sposta": soldi spostati a mano tra Cassa e obiettivi (`from`, `to`: "cassa" | "goal:<id>").
+ *     Qui conta solo il lato Cassa; il saldo dell'obiettivo lo aggiorna lo store, insieme al movimento.
+ * Un ciclo chiuso in rosso toglie dalla Cassa.
  */
 
 /** Movimenti della Cassa fatti dopo che la persona ha scritto i soldi sul conto. */
@@ -31,75 +29,54 @@ export const cycleSavedCents = (s) => (s.balanceCents || 0) + (s.monthlySavingCe
  * @param {{cents:number,date:string}|null} liquidity
  * @param {Array} snapshots cicli chiusi
  * @param {Array} moves `savingsMoves`
- * @param {number} livingCostCents spesa di un mese tipo
- * @param {number} targetMonths obiettivo del fondo in mesi
- * @returns {null|{ fundCents, cassaCents, contoCents, investedCents, spentCents, targetCents, missingCents, full,
+ * @returns {null|{ cassaCents, contoCents, investedCents, spentCents,
  *   pending: Array<{ startDate, endDate, savedCents }>, pendingCents, history: Array }}
  */
-export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targetMonths) {
+export function savingsLedger(liquidity, snapshots, moves) {
   if (!liquidity || !Number.isFinite(liquidity.cents)) return null;
-  const targetCents = livingCostCents > 0 ? targetMonths * livingCostCents : 0;
-  const base = Math.max(0, liquidity.cents);
-  /* il fondo scritto a mano, se c'è; altrimenti la parte dei soldi scritti che sta nell'obiettivo */
-  let fund = Number.isFinite(liquidity.fundCents) ? Math.min(Math.max(0, liquidity.fundCents), base)
-    : targetCents > 0 ? Math.min(base, targetCents) : 0;
-  let cassa = base - fund;
+  let cassa = Math.max(0, liquidity.cents);
   let invested = 0;
   let spent = 0;
   const history = [];
-  const decided = new Set(movesAfter(liquidity, moves).filter((m) => m.kind === "destina").flatMap((m) => m.cycles || []));
+  const after = movesAfter(liquidity, moves);
+  const decided = new Set(after.filter((m) => m.kind === "destina").flatMap((m) => m.cycles || []));
 
   /* eventi in ordine di data: un ciclo chiuso conta il giorno dopo la sua fine (quando arriva lo stipendio) */
   const events = [
     ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s })),
-    ...movesAfter(liquidity, moves).map((m) => ({ date: m.date, order: 1, move: m }))
+    ...after.map((m) => ({ date: m.date, order: 1, move: m }))
   ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
-
-  const takeOut = (cents) => {
-    const fromCassa = Math.min(cassa, cents);
-    cassa -= fromCassa;
-    const fromFund = Math.min(fund, cents - fromCassa);
-    fund -= fromFund;
-    return { fromCassa, fromFund };
-  };
 
   for (const e of events) {
     if (e.snap) {
       const saved = cycleSavedCents(e.snap);
       if (saved >= 0) {
         cassa += saved;
-        history.push({ date: e.date, kind: "entrata", startDate: e.snap.startDate, cassaCents: saved, fundCents: 0 });
+        history.push({ date: e.date, kind: "entrata", startDate: e.snap.startDate, cassaCents: saved });
       } else {
-        const t = takeOut(-saved);
-        history.push({ date: e.date, kind: "rosso", startDate: e.snap.startDate, cassaCents: -t.fromCassa, fundCents: -t.fromFund });
+        const out = Math.min(cassa, -saved);
+        cassa -= out;
+        history.push({ date: e.date, kind: "rosso", startDate: e.snap.startDate, cassaCents: -out });
       }
       continue;
     }
     const m = e.move;
     if (m.kind === "destina") {
-      const toFund = Math.min(m.fundCents || 0, cassa);
-      cassa -= toFund;
-      fund += toFund;
       const toInvest = Math.min(m.investCents || 0, cassa);
       cassa -= toInvest;
       invested += toInvest;
-      history.push({ date: m.date, kind: "destina", id: m.id, cycles: m.cycles || [], cassaCents: -(toFund + toInvest), fundCents: toFund, investCents: toInvest });
+      history.push({ date: m.date, kind: "destina", id: m.id, cycles: m.cycles || [], cassaCents: -toInvest, investCents: toInvest });
     } else if (m.kind === "spesa") {
-      const amount = m.amountCents || 0;
-      const fromFundAllowed = Math.min(m.fromFundCents || 0, fund);
-      const fromCassa = Math.min(cassa, amount - fromFundAllowed);
-      cassa -= fromCassa;
-      fund -= fromFundAllowed;
-      spent += fromCassa + fromFundAllowed;
-      history.push({ date: m.date, kind: "spesa", id: m.id, note: m.note || "", cassaCents: -fromCassa, fundCents: -fromFundAllowed });
+      const out = Math.min(cassa, m.amountCents || 0);
+      cassa -= out;
+      spent += out;
+      history.push({ date: m.date, kind: "spesa", id: m.id, note: m.note || "", cassaCents: -out });
     } else if (m.kind === "sposta") {
       let amount = m.amountCents || 0;
       if (m.from === "cassa") { amount = Math.min(amount, cassa); cassa -= amount; }
-      else if (m.from === "fondo") { amount = Math.min(amount, fund); fund -= amount; }
       if (m.to === "cassa") cassa += amount;
-      else if (m.to === "fondo") fund += amount;
-      const side = (k) => (m.from === k ? -amount : m.to === k ? amount : 0);
-      history.push({ date: m.date, kind: "sposta", id: m.id, from: m.from, to: m.to, cassaCents: side("cassa"), fundCents: side("fondo") });
+      const delta = m.from === "cassa" ? -amount : m.to === "cassa" ? amount : 0;
+      history.push({ date: m.date, kind: "sposta", id: m.id, from: m.from, to: m.to, cassaCents: delta });
     }
   }
 
@@ -115,24 +92,9 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
   }
 
   return {
-    fundCents: fund, cassaCents: cassa, contoCents: fund + cassa, investedCents: invested, spentCents: spent,
-    targetCents, missingCents: Math.max(0, targetCents - fund), full: targetCents > 0 && fund >= targetCents,
+    cassaCents: cassa, contoCents: cassa, investedCents: invested, spentCents: spent,
     pending, pendingCents: pending.reduce((a, p) => a + p.savedCents, 0), history
   };
-}
-
-/**
- * Proposta di base, senza assistente: prima si riempie il fondo, il resto resta in Cassa.
- * L'investimento lo propone l'assistente o lo sceglie la persona.
- */
-export function baseProposal(ledger, amountCents) {
-  const fundCents = Math.min(amountCents, ledger.missingCents, ledger.cassaCents);
-  return { fundCents, investCents: 0, keepCents: amountCents - fundCents };
-}
-
-/** Quanto di una spesa dai risparmi verrebbe preso dal fondo, perché la Cassa non basta. */
-export function spendFromFund(ledger, amountCents) {
-  return Math.max(0, Math.min(ledger.fundCents, amountCents - ledger.cassaCents));
 }
 
 /** Movimento della Cassa ben formato, o null. */
@@ -146,10 +108,10 @@ export function cleanMove(m, isDate, isCents) {
   }
   if (m.kind === "spesa") {
     if (!isCents(m.amountCents)) return null;
-    return { id: m.id, kind: "spesa", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, amountCents: m.amountCents, fromFundCents: Math.min(c(m.fromFundCents), m.amountCents), note: String(m.note || "").slice(0, 40) };
+    return { id: m.id, kind: "spesa", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, amountCents: m.amountCents, note: String(m.note || "").slice(0, 40) };
   }
   if (m.kind === "sposta") {
-    const ok = (e) => e === "cassa" || e === "fondo" || (typeof e === "string" && /^goal:[\w-]{1,60}$/.test(e));
+    const ok = (e) => e === "cassa" || (typeof e === "string" && /^goal:[\w-]{1,60}$/.test(e));
     if (!isCents(m.amountCents) || !ok(m.from) || !ok(m.to) || m.from === m.to) return null;
     return { id: m.id, kind: "sposta", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, from: m.from, to: m.to, amountCents: m.amountCents, note: String(m.note || "").slice(0, 40) };
   }

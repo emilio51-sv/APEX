@@ -9,7 +9,7 @@ import { Store } from "../js/data/store.js";
 import { NOW } from "./fixtures.js";
 
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i], get length() { return m.size; } }; };
-const LIQ = { totalCents: 500000, parts: [{ key: "fondo", cents: 300000 }, { key: "cassa", cents: 150000 }, { key: "ciclo", cents: 50000 }] };
+const LIQ = { totalCents: 500000, parts: [{ key: "cassa", cents: 450000 }, { key: "ciclo", cents: 50000 }] };
 const GOALS = [
   { id: "g1", name: "PAC ETF", kind: "investimento", currentCents: 240000, monthlyCents: 20000 },
   { id: "g2", name: "Vacanza", kind: "obiettivo", currentCents: 60000, targetCents: 120000, monthlyCents: 10000, fromSaving: true }
@@ -24,12 +24,12 @@ describe("Patrimonio", () => {
     ];
     const nw = netWorth({ liquidity: LIQ, ledger: { investedCents: 10000 }, goals: GOALS, accounts });
     const by = Object.fromEntries(nw.classes.map((c) => [c.key, c.cents]));
-    assert.equal(by.liq, 200000);
-    assert.equal(by.prot, 360000);
+    assert.equal(by.liq, 500000);
+    assert.equal(by.prot, 60000);
     assert.equal(by.inv, 240000 + 10000 + 800000);
     assert.equal(by.altro, 8000);
     assert.equal(by.debt, 40000);
-    assert.equal(nw.assetsCents, 200000 + 360000 + 1050000 + 8000);
+    assert.equal(nw.assetsCents, 500000 + 60000 + 1050000 + 8000);
     assert.equal(nw.netCents, nw.assetsCents - 40000);
     assert.equal(nw.known, true);
   });
@@ -38,22 +38,23 @@ describe("Patrimonio", () => {
     assert.equal(netWorth({ liquidity: null, ledger: null, goals: [], accounts: [] }).known, false);
   });
 
-  test("si sposta solo tra Cassa, fondo e obiettivi, e mai più di quanto c'è", () => {
+  test("si sposta solo tra Cassa e obiettivi, e mai più di quanto c'è", () => {
     const eps = moveEndpoints(LIQ, GOALS);
-    assert.deepEqual(eps.map((e) => e.ref), ["cassa", "fondo", "goal:g2"]);
+    assert.deepEqual(eps.map((e) => e.ref), ["cassa", "goal:g2"]);
     assert.equal(checkMove(eps, "cassa", "goal:g2", 100000), null);
-    assert.match(checkMove(eps, "cassa", "goal:g2", 160000), /solo 1\.500,00\s€/);
+    assert.match(checkMove(eps, "cassa", "goal:g2", 460000), /solo 4\.500,00\s€/);
+    assert.ok(checkMove(eps, "cassa", "fondo", 100));
     assert.ok(checkMove(eps, "cassa", "cassa", 100));
     assert.ok(checkMove(eps, "cassa", "goal:g1", 100));
   });
 
-  test("lo spostamento cambia Cassa e fondo nel registro", () => {
-    const liq = { cents: 400000, date: "2026-11-01", fundCents: 300000 };
-    const moves = [{ id: "m1", kind: "sposta", date: "2026-12-02", from: "cassa", to: "fondo", amountCents: 50000 }, { id: "m2", kind: "sposta", date: "2026-12-03", from: "fondo", to: "goal:g2", amountCents: 20000 }];
-    const l = savingsLedger(liq, [], moves, 100000, 3);
-    assert.equal(l.cassaCents, 50000);
-    assert.equal(l.fundCents, 330000);
-    assert.equal(cleanMove({ ...moves[0], to: "cassa" }, isDateString, isValidCents), null);
+  test("lo spostamento cambia la Cassa nel registro", () => {
+    const liq = { cents: 400000, date: "2026-11-01" };
+    const moves = [{ id: "m1", kind: "sposta", date: "2026-12-02", from: "goal:g2", to: "cassa", amountCents: 50000 }, { id: "m2", kind: "sposta", date: "2026-12-03", from: "cassa", to: "goal:g2", amountCents: 20000 }];
+    const l = savingsLedger(liq, [], moves);
+    assert.equal(l.cassaCents, 430000);
+    assert.equal(cleanMove({ ...moves[0], to: "goal:g2" }, isDateString, isValidCents), null);
+    assert.equal(cleanMove({ ...moves[0], to: "fondo" }, isDateString, isValidCents), null);
     assert.equal(cleanMove({ ...moves[0], to: "goal:<x>" }, isDateString, isValidCents), null);
     assert.equal(cleanMove(moves[1], isDateString, isValidCents).to, "goal:g2");
   });
@@ -75,7 +76,7 @@ describe("Patrimonio", () => {
 describe("Schema v22", () => {
   test("i piani esistenti diventano obiettivi o investimenti, palette Bicolore, nessun conto", () => {
     const { data } = migrate({ version: 21, settings: { payrollPayments: [] }, goals: [{ id: "g", name: "PAC", currentCents: 0, monthlyCents: 0, targetCents: 0 }, { id: "h", name: "Auto nuova" }], categories: [{ id: "x", nome: "Casa", key: "custom", icon: "casa", tone: 3, hidden: true }, { id: "y", nome: "Y", key: "custom", icon: "<b>", tone: 99 }] }, NOW);
-    assert.equal(data.version, 22);
+    assert.equal(data.version, 23);
     assert.deepEqual(data.goals.map((g) => g.kind), ["investimento", "obiettivo"]);
     assert.equal(data.settings.palette, "bicolore");
     assert.deepEqual(data.accounts, []);

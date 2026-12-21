@@ -388,15 +388,9 @@
           <div id="lq-body"></div>
         </article>
 
-        <article class="glass card ef-card" id="sub-fondo" aria-labelledby="ef-title">
-          <div class="card-h"><span class="card-h-start"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-4" aria-label="Spiegazione: Fondo di emergenza">i</button></span><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
-          <p class="card-note" id="pnote-4" hidden>I soldi per vivere qualche mese senza stipendio. Stanno sul conto, pronti da usare.</p>
-          <div id="ef-body"></div>
-        </article>
-
         <article class="glass card cassa-card" id="sub-cassa" aria-labelledby="cassa-title">
           <div class="card-h"><span class="card-h-start"><h2 id="cassa-title">Cassa risparmi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span></div>
-          <p class="card-note" id="pnote-5" hidden>Qui arrivano i risparmi di ogni ciclo chiuso. Tu decidi quanto va nel fondo, quanto resta liquido e quanto investire.</p>
+          <p class="card-note" id="pnote-5" hidden>Qui stanno i soldi messi da parte e arrivano i risparmi di ogni ciclo chiuso. Restano liquidi, pronti per spese grosse o imprevisti; tu decidi quanto investire o mettere in un obiettivo.</p>
           <div id="cassa-body"></div>
         </article>
       </section>
@@ -622,7 +616,7 @@
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form id="form-move" novalidate>
-      <p class="field-h" style="margin-top:0">Tra Cassa risparmi, fondo di emergenza e i tuoi obiettivi. Il totale non cambia: cambia solo a cosa sono destinati.</p>
+      <p class="field-h" style="margin-top:0">Tra la Cassa risparmi e i tuoi obiettivi. Il totale non cambia: cambia solo a cosa sono destinati.</p>
       <div class="field"><label class="label" for="mv-from">Da</label><select id="mv-from"></select></div>
       <div class="field"><label class="label" for="mv-to">A</label><select id="mv-to"></select></div>
       <div class="mv-new hidden" id="mv-new">
@@ -869,8 +863,6 @@
     <form id="form-liquidity" novalidate>
       <div class="field"><label class="label" for="liq-input">Risparmi sul conto oggi (€)</label><input type="text" id="liq-input" inputmode="decimal" placeholder="5.000" autocomplete="off" aria-describedby="liq-help"></div>
       <p class="field-h" id="liq-help">Quello che hai da parte su conto corrente e deposito, senza lo stipendio di questo mese ancora da spendere: quello l'app lo conta da sola con le tue spese ed entrate. Niente investimenti né fondo pensione. Poi la cifra si aggiorna da sola a ogni stipendio.</p>
-      <div class="field"><label class="label" for="liq-fund">Di cui nel fondo di emergenza (€)</label><input type="text" id="liq-fund" inputmode="decimal" autocomplete="off" aria-describedby="liq-fund-help"></div>
-      <p class="field-h" id="liq-fund-help">La parte che tieni da parte per le emergenze. Il resto va nella Cassa risparmi. Se lo lasci vuoto, l'app mette nel fondo fino all'obiettivo.</p>
       <p class="hint money" id="liq-hint" aria-live="polite"></p>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-liq">Togli</button>
@@ -883,16 +875,13 @@
   <section id="modal-destina" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-destina-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-destina-title">Dividi i risparmi</h2>
+      <h2 class="sheet-title" id="modal-destina-title">Decidi i risparmi</h2>
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form id="form-destina" novalidate>
       <p class="ds-total"><span id="ds-amount" class="money">0 €</span><small id="ds-origin"></small></p>
       <div id="ds-ai" class="ds-ai hidden"></div>
-      <div class="grid-2">
-        <div class="field"><label class="label" for="ds-fund">Al fondo (€)</label><input type="text" id="ds-fund" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        <div class="field"><label class="label" for="ds-invest">Da investire (€)</label><input type="text" id="ds-invest" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      </div>
+      <div class="field"><label class="label" for="ds-invest">Da investire (€)</label><input type="text" id="ds-invest" inputmode="decimal" autocomplete="off" placeholder="0"></div>
       <p class="field-h">Quello che investi esce dal conto: poi aggiorna il tuo PAC o l'obiettivo giusto. Il resto rimane liquido nella Cassa, pronto per spese grosse o imprevisti.</p>
       <p class="hint money" id="ds-hint" aria-live="polite"></p>
       <div class="btn-row"><button type="submit" class="btn btn-primary" id="ds-save">Applica</button></div>
@@ -914,31 +903,7 @@
       </div>
       <div class="field"><label class="label" for="sc-note">Descrizione</label><input type="text" id="sc-note" maxlength="40" autocomplete="off" placeholder="Vacanza"></div>
       <p class="hint money" id="sc-hint" aria-live="polite"></p>
-      <label class="sc-fund hidden" id="sc-fund-row"><input type="checkbox" id="sc-fund-ok"><span id="sc-fund-text"></span></label>
       <div class="btn-row"><button type="submit" class="btn btn-primary" id="sc-save">Registra</button></div>
-    </form>
-  </section>
-
-  <!-- ================= FOGLIO OBIETTIVO DEL FONDO ================= -->
-  <section id="modal-fondo" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-fondo-title">
-    <div class="handle" aria-hidden="true"></div>
-    <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-fondo-title">Obiettivo del fondo</h2>
-      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </header>
-    <form id="form-fondo" novalidate>
-      <fieldset class="field" style="border:0;padding:0;margin:0">
-        <legend class="label">Quanti mesi di spese vuoi coprire</legend>
-        <div class="seg ef-seg" style="--n:4" id="ef-months">
-          <label><input type="radio" name="ef-months" value="3"><span>3 mesi</span></label>
-          <label><input type="radio" name="ef-months" value="4"><span>4 mesi</span></label>
-          <label><input type="radio" name="ef-months" value="5"><span>5 mesi</span></label>
-          <label><input type="radio" name="ef-months" value="6"><span>6 mesi</span></label>
-        </div>
-      </fieldset>
-      <p class="field-h">Di solito si consigliano 3 mesi con uno stipendio fisso e 6 se il reddito cambia da un mese all'altro o se qualcuno dipende da te.</p>
-      <p class="hint money" id="ef-hint" aria-live="polite"></p>
-      <div class="btn-row"><button type="submit" class="btn btn-primary">Salva</button></div>
     </form>
   </section>
 
