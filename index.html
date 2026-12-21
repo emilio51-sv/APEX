@@ -38,6 +38,7 @@
   <link rel="apple-touch-startup-image" href="icons/avvio/420x912@3-chiaro.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
   <link rel="apple-touch-startup-image" href="icons/avvio/420x912@3-scuro.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Tema applicato prima del primo disegno, per evitare lampi di colore -->
   <script>
@@ -60,7 +61,7 @@
   <style>
     /* colore di fondo prima che arrivi app.css: mai un fotogramma bianco */
     html { background: #D8D9DC; } :root[data-theme="dark"] { background: #060607; }
-    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px -apple-system, system-ui, sans-serif; }
+    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px Manrope, -apple-system, system-ui, sans-serif; }
     :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
     :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; }
     :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; }

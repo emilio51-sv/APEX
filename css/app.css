@@ -1,12 +1,20 @@
 /* APEX · Capsula (iOS 27, vetro liquido su mercurio) — token, materiale vetro, componenti. */
 
 /* =========================================================
+   CARATTERE · Manrope (variabile, pesi 200–800, licenza in fonts/OFL.txt)
+   I file stanno nell'app e nella cache offline: nessuna richiesta a server esterni.
+   ========================================================= */
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+/* =========================================================
    TOKEN
    ========================================================= */
 :root {
   --ts: 1; /* scala del testo dalla dimensione scelta in Impostazioni › Schermo e luminosità (vedi ui/textsize.js) */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --spring: linear(0, .06, .22 5%, .6 11%, .9 17%, 1.04 23%, 1.08 28%, 1.06 35%, 1 45%, .99 55%, 1);
   --g: .45; /* intensità del vetro */
@@ -79,7 +87,8 @@
 /* =========================================================
    BASE
    ========================================================= */
-*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+  word-spacing: .08em; /* lo spazio di Manrope è stretto: qui, e non su body, perché em segua ogni dimensione */ }
 html { background: var(--bg); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: transparent; font-size: calc(16px * var(--ts)); line-height: 1.35;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-x: hidden; }
@@ -272,6 +281,9 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .kpi .k { font-size: calc(12.5px * var(--ts)); color: var(--ink3); font-weight: 500; }
 .kpi .v { font-size: calc(17px * var(--ts)); font-weight: 600; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi .h { font-size: calc(12.5px * var(--ts)); color: var(--ink2); }
+/* testo grande: una riga per voce, così gli importi non si troncano mai */
+.big-text .kpis { grid-template-columns: 1fr; }
+.big-text .kpi { grid-template-columns: 1fr auto; align-items: baseline; }
 
 .row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: .5px solid var(--line); }
 .row:first-child { border-top: 0; }
@@ -551,7 +563,7 @@ html.sheet-lock body { overflow: hidden; overscroll-behavior: none; }
 .form-error:empty { display: none; }
 
 /* Registra: importo, anteprima, categorie, tastierino */
-.amt { font-family: var(--round); font-weight: 600; font-size: 50px; letter-spacing: -.035em; text-align: center; line-height: 1.1; margin: 2px 0 0; }
+.amt { font-weight: 600; font-size: 50px; letter-spacing: -.035em; text-align: center; line-height: 1.1; margin: 2px 0 0; }
 .amt.zero { color: var(--ink3); }
 .amt.is-error { animation: shake .4s; color: var(--over); }
 .amt.is-income:not(.zero) { color: var(--ok); }
@@ -581,7 +593,7 @@ html.sheet-lock body { overflow: hidden; overscroll-behavior: none; }
 .chip input:checked + span { background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
 .chip input:focus-visible + span { outline: 2.5px solid var(--acc-t); outline-offset: 2px; }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.keys button { height: 50px; border-radius: 25px; background: var(--field); font-family: var(--round); font-size: calc(24px * var(--ts)); font-weight: 500; display: grid; place-items: center; transition: transform .25s var(--spring), background .15s; }
+.keys button { height: 50px; border-radius: 25px; background: var(--field); font-size: calc(24px * var(--ts)); font-weight: 500; display: grid; place-items: center; transition: transform .25s var(--spring), background .15s; }
 .keys button:active { transform: scale(.94); background: var(--line); }
 .keys svg { width: 26px; height: 26px; }
 .tx-extra { display: grid; grid-template-columns: 1fr 1fr 48px; gap: 8px; align-items: end; }
@@ -711,16 +723,19 @@ body.is-masked .money { filter: blur(9px); }
 
 /* =========================================================
    CIFRE · stesso carattere del saldo del ciclo, peso sottile
-   Tutti gli importi usano --font (non la variante arrotondata), cifre tabulari e allineate,
+   Tutti gli importi usano --font, cifre tabulari e allineate,
    peso Light/ExtraLight. Le cifre dentro una frase restano Regular, distinte dal testo con il colore.
    ========================================================= */
 :root { --num-display: 200; --num: 300; --num-inline: 400; }
 .money, .amt, .keys button, .plot .ax, .drip { font-family: var(--font); font-variant-numeric: tabular-nums lining-nums; }
 
 /* grandi: come il saldo del ciclo */
-.big, .amt { font-weight: var(--num-display); letter-spacing: -.045em; }
+.big, .amt { font-weight: var(--num-display); letter-spacing: -.03em; }
 .big .dec, .big .cur { font-weight: var(--num); }
 .sum-hero .big, .saved-big, .saving-big, .ch-v, .today-v { font-weight: var(--num); letter-spacing: -.035em; }
+
+/* cifre grandi e da sole: proporzionali, così un 1 iniziale resta allineato al margine */
+.big, .amt, .saved-big, .saving-big { font-variant-numeric: proportional-nums lining-nums; }
 
 /* valori a sé (righe, liste, indicatori, tastierino) */
 .kpi .v, .row > b, .saved-split b, .sum-pair b, .item-amt, .hg-h b, .cat-line b, #cat-total, .drip, .keys button { font-weight: var(--num); letter-spacing: -.01em; }
@@ -732,9 +747,9 @@ body.is-masked .money { filter: blur(9px); }
 
 /* =========================================================
    TESTI · tipografia editoriale, coerente con le cifre sottili
-   Stesso carattere di sistema (SF Pro su iPhone), pesi più leggeri e gerarchia data da
+   Stesso carattere delle cifre (Manrope), pesi più leggeri e gerarchia data da
    dimensione, colore e spaziatura invece che dal grassetto. Etichette piccole in maiuscoletto
-   spaziato. Nessun font scaricato: l'app resta leggera e offline.
+   spaziato.
    ========================================================= */
 :root { --w-title: 300; --w-head: 500; --w-ui: 500; --w-text: 400; --track-caps: .08em; }
 body { text-rendering: optimizeLegibility; font-kerning: normal; }
@@ -885,7 +900,7 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 @media (prefers-reduced-transparency: reduce) { .hero::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--tint) / .85); } }
 
 /* decimali in alto, cifre più strette */
-.hero .big { align-items: flex-start; letter-spacing: -.06em; }
+.hero .big { align-items: flex-start; letter-spacing: -.035em; }
 .hero .big .dec, .hero .big .cur { font-size: .36em; margin-top: .14em; }
 .today-v { align-items: flex-start; }
 .today-v .dec, .today-v .cur { margin-top: .12em; }
@@ -1067,7 +1082,7 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-tx div { flex: 1; min-width: 0; }
 .ai-tx div b { display: block; font-size: calc(16px * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-tx div small { font-size: calc(13.5px * var(--ts)); color: var(--ink3); }
-.ai-tx .money { font-family: var(--round); font-size: calc(20px * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+.ai-tx .money { font-size: calc(20px * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
 .ai-tx .money.pos { color: var(--ok); }
 .ai-acts { display: flex; gap: 8px; margin-top: 2px; }
 .ai-acts .btn { min-height: 48px; border-radius: 24px; font-size: calc(16px * var(--ts)); flex: 1; }
@@ -1247,7 +1262,7 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .sheet .ai-settings .ai-credit-form { flex-direction: row; align-items: flex-end; gap: 10px; }
 
 /* ================= LIQUIDITÀ TOTALE (Piano) ================= */
-.lq-big { margin: 2px 0 0; font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lq-big { margin: 2px 0 0; font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.03em; line-height: 1; font-variant-numeric: proportional-nums lining-nums; }
 .lq-bar { display: flex; gap: 4px; height: 12px; margin-top: 18px; }
 .lq-bar i { flex-basis: 0; min-width: 12px; border-radius: 999px; background: var(--acc); transition: flex-grow .7s var(--ease); }
 .lq-bar i[data-k="cassa"], .lq-rows [data-k="cassa"] dt i { background: color-mix(in srgb, var(--acc) 52%, transparent); }
@@ -1558,7 +1573,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
    PATRIMONIO
    ========================================================= */
 .pt-card { padding-bottom: 18px; }
-.pt-big { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
+.pt-big { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.03em; line-height: 1; margin: 6px 0 6px; font-variant-numeric: proportional-nums lining-nums; }
 .pt-sub { font-size: calc(13px * var(--ts)); color: var(--ink3); margin: 0; }
 .pt-empty { color: var(--ink2); font-size: calc(14px * var(--ts)); line-height: 1.5; margin: 8px 0 14px; }
 .pt-bar, .pt-mini-bar { display: flex; gap: 4px; height: 12px; margin-top: 16px; }
@@ -1587,7 +1602,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 
 /* Piano › dove va il risparmio */
 .pt-flow-total { display: grid; margin: 2px 0 8px; }
-.pt-flow-total b { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.pt-flow-total b { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin-bottom: 6px; font-variant-numeric: proportional-nums lining-nums; }
 .pt-flow-total small { color: var(--ink3); font-size: calc(12.5px * var(--ts)); }
 .pt-flow { list-style: none; margin: 0; padding: 0; }
 .pt-flow li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t v" "to v"; gap: 0 12px; padding: 10px 0; border-top: .5px solid var(--line); }

@@ -104,6 +104,8 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 
 /* ---------- collegamento dei moduli ---------- */
 initTextSize(() => renderAll());
+/* la data in alto si abbrevia misurando la larghezza: la rimisuro quando Manrope è pronto */
+if (document.fonts) document.fonts.ready.then(updateHeaderDate);
 ctx.pool = createPool($("#pool"));
 initToast();
 initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings"), $("#modal-destina"), $("#modal-spesa-cassa"), $("#modal-move"), $("#modal-account"), $("#modal-category")]);

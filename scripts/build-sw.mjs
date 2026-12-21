@@ -12,7 +12,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Cartelle e file che compongono l'app pubblicata. */
-const DIRS = ["css", "js", "icons"];
+const DIRS = ["css", "js", "fonts", "icons"];
 /** Le schermate d'avvio servono solo a iOS quando si aggiunge l'app alla Home: niente cache offline. */
 const SKIP = ["icons/avvio"];
 const FILES = ["index.html", "manifest.json"];

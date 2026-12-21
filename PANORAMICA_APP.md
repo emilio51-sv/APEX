@@ -54,7 +54,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Rosso solo per le azioni:** la tinta colora tasto Registra, tab attiva e pulsanti; i link testuali (`.link-btn`, `.tile-link`, `.sv-link`, «Imposta») sono neutri con ›.
 - **Token:** colori in `:root` e ridefiniti in `:root[data-theme="dark"]`. Accento `--acc` (Rubino `#DD2E43` di base) solo per azioni (tasto Registra, tab attiva); stati semantici separati `--ok`, `--warn`, `--over`, sempre con icona e parola.
 - **Palette «Gioielli brillanti» e finitura metallizzata:** le tinte Classiche sono Rubino, Tormalina, Ametista, Zaffiro e Smeraldo (chiavi salvate invariate: `rosso`, `rosa`, `viola`, `blu`, `turchese`); le categorie usano toni gioiello con il bianco sopra ad almeno 4,5:1 e almeno 3:1 sul fondo scuro. Tasto +, pulsanti pieni, pallini delle tinte, trattino della tab attiva e icone delle categorie sono piastrine di metallo anodizzato nella loro tinta (sezione «FINITURA METALLIZZATA» in fondo ad `app.css`): banda scura al centro per il simbolo bianco, riflessi ai bordi.
-- **Tipografia:** font di sistema (SF Pro, SF Pro Rounded per il tastierino), cifre tabulari ovunque.
+- **Tipografia:** Manrope variabile (pesi 200–800) per testi e cifre; cifre tabulari in liste e tabelle, proporzionali nei totali grandi. I file sono in `fonts/` (licenza OFL) e nella cache offline; se non si caricano resta il font di sistema.
 - **Barra in basso:** una capsula di vetro con 4 sezioni (`Oggi`, `Movimenti`, `Piano`, `Menu`) e il tasto `+` Registra al centro, in rilievo nella tinta. Un trattino nella tinta segna la sezione attiva; un filo di luce gira lento sul bordo della capsula e del `+` (fermo con «riduci movimento»). La voce Menu mostra la foto profilo o le iniziali.
 - **Fogli:** flottanti e staccati dai bordi, angoli da 34 px, trascinabili verso il basso.
 
@@ -156,6 +156,7 @@ Facoltativo e **spento di base**: Menu › Trade Republic. Un Cloudflare Worker 
 
 ```
 index.html            struttura HTML, script del tema nel <head>, <script type="module" src="js/app.js">
+fonts/                Manrope (woff2 latino e latino esteso) e licenza
 css/app.css           token Liquid Glass v4, materiale vetro, componenti
 js/app.js             avvio: crea lo Store, collega le schermate, navigazione, service worker
 js/core/              calcolo PURO: nessun DOM, nessuno storage, la data è sempre un argomento
