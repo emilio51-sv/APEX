@@ -1585,7 +1585,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 
 /* Piano › dove va il risparmio */
 .pt-flow-total { display: grid; margin: 2px 0 8px; }
-.pt-flow-total b { font-size: calc(26px * var(--ts)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.pt-flow-total b { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .pt-flow-total small { color: var(--ink3); font-size: calc(12.5px * var(--ts)); }
 .pt-flow { list-style: none; margin: 0; padding: 0; }
 .pt-flow li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t v" "to v"; gap: 0 12px; padding: 10px 0; border-top: .5px solid var(--line); }
