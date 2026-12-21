@@ -29,10 +29,10 @@ export function renderLimits() {
     const sub = lim
       ? `<span class="lim" data-s="${st}">${STATE_ICONS[st]}${formatValuta(spent[c.id] || 0)} di ${formatValuta(lim)}</span>`
       : (spent[c.id] ? `Nessun limite · spesi ${formatValuta(spent[c.id])}` : "Nessun limite");
-    return `<div class="item" role="button" tabindex="0" data-limit="${escapeHtml(c.id)}" style="--c:${catColor(c)}" aria-label="${escapeHtml(c.nome)}: ${lim ? `limite ${formatValuta(lim)}` : "nessun limite"}. Modifica">
+    return `<div class="item" role="button" tabindex="0" data-limit="${escapeHtml(c.id)}" style="--c:${catColor(c)}">
       <span class="ic">${catIcon(c)}</span>
       <span class="item-meta"><span class="item-title">${escapeHtml(c.nome)}</span><span class="item-sub money">${sub}</span></span>
-      <span class="item-amt money">${lim ? formatValuta(lim) : `<span class="muted">Imposta</span>`}</span></div>`;
+      <span class="item-amt money">${lim ? formatValuta(lim) : `<span class="muted">Imposta</span>`}<span class="sr-only"> ${lim ? "limite, modifica" : "un limite"}</span></span></div>`;
   }).join("");
   const more = showAllLimits || hidden > 0
     ? `<button type="button" class="link-btn limits-more" aria-expanded="${showAllLimits}">${showAllLimits ? "Mostra meno" : `Tutte le ${categories.length} categorie`}</button>`

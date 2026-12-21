@@ -32,8 +32,7 @@ export function createTxElement(tx, { withDate = true } = {}) {
   el.innerHTML = `
         <span class="ic">${isInc ? ICONS.income : catIcon(cat)}</span>
         <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${withDate ? `${kind} · ${dateFormatted}` : kind}</span></span>
-        <span class="item-amt money ${isInc ? "pos" : ""}">${isInc ? "+" : "−"}${formatValuta(tx.amountCents)}</span>`;
-  el.setAttribute("aria-label", `${title}, ${isInc ? "entrata" : auto ? "spesa fissa automatica" : "uscita"} di ${formatValuta(tx.amountCents)}, ${dateFormatted}. Modifica`);
+        <span class="item-amt money ${isInc ? "pos" : ""}">${isInc ? "+" : "−"}${formatValuta(tx.amountCents)}<span class="sr-only">${withDate ? "" : `, ${dateFormatted}`}, modifica</span></span>`;
   el.addEventListener("click", () => ctx.actions.openTxModal(tx));
   return el;
 }
