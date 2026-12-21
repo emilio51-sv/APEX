@@ -1546,7 +1546,9 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
    ========================================================= */
 .tabs { gap: 10px; align-items: center; }
 .tabbar { grid-template-columns: repeat(4, 1fr); width: min(318px, calc(100% - 78px)); }
-.tabbar::before { -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+/* il filo di luce corre su tutto il contorno della capsula, sopra e sotto, non solo sulla metà superiore */
+.tabbar::before { top: -1px; bottom: -1px; height: auto; border-radius: 34px; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 .tab-mark { width: calc((100% - 10px) / 4); }
 .tabs > .fab { margin-top: 0; width: 62px; height: 62px; border-radius: 31px; flex: none; }
@@ -1556,7 +1558,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
    PATRIMONIO
    ========================================================= */
 .pt-card { padding-bottom: 18px; }
-.pt-big { font-size: calc(40px * var(--ts)); font-weight: 650; letter-spacing: -.02em; line-height: 1.05; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.pt-big { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
 .pt-sub { font-size: calc(13px * var(--ts)); color: var(--ink3); margin: 0; }
 .pt-empty { color: var(--ink2); font-size: calc(14px * var(--ts)); line-height: 1.5; margin: 8px 0 14px; }
 .pt-bar, .pt-mini-bar { display: flex; gap: 4px; height: 12px; margin-top: 16px; }
@@ -1585,7 +1587,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 
 /* Piano › dove va il risparmio */
 .pt-flow-total { display: grid; margin: 2px 0 8px; }
-.pt-flow-total b { font-size: calc(26px * var(--ts)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.pt-flow-total b { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .pt-flow-total small { color: var(--ink3); font-size: calc(12.5px * var(--ts)); }
 .pt-flow { list-style: none; margin: 0; padding: 0; }
 .pt-flow li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t v" "to v"; gap: 0 12px; padding: 10px 0; border-top: .5px solid var(--line); }
