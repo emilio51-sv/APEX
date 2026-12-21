@@ -57,7 +57,7 @@ function monthsLine(fin) {
   const tot0 = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals);
   /* mesi coperti: tutti i soldi sul conto adesso, con le spese e le entrate di questo mese */
   const fund = emergencyFund(tot0 ? tot0.totalCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents);
-  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi nuovi` : "Cassa risparmi"}</button>`;
+  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `<span class="money">${whole(lg.pendingCents)}</span> di risparmi nuovi` : "Cassa risparmi"}</button>`;
   const tot = tot0;
   const lq = tot ? `<button type="button" class="sv-link" data-lq>Liquidità totale circa <span class="money">${whole(tot.totalCents)}</span></button>` : "";
   if (!fund) {
