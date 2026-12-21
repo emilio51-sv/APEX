@@ -178,7 +178,8 @@ test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {
   for (const id of ["cfg-quick-mode","cfg-backup-reminder"]) {
     const el = page.locator("#"+id);
     const row = el.locator("xpath=ancestor::div[contains(@class,'setting')][1]");
-    await row.scrollIntoViewIfNeeded();
+    /* al centro: in fondo allo schermo la riga può stare sotto la barra in basso */
+    await row.evaluate((e) => e.scrollIntoView({ block: "center" }));
     const b0 = await el.isChecked();
     const small = await row.locator("small").boundingBox();
     await page.touchscreen.tap(small.x + 5, small.y + small.height/2);

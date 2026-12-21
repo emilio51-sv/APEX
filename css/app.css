@@ -1643,3 +1643,5 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 .cat-row { width: 100%; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .pt-bar i, .pt-mini-bar i { transition: none; } }
 .cat-icons input:not(:checked) + .ic { background: var(--field) !important; box-shadow: inset 0 0 0 .5px var(--line) !important; color: var(--ink) !important; }
+/* il focus da tastiera non finisce mai sotto la barra in basso (WCAG 2.4.11) */
+html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
