@@ -1655,3 +1655,19 @@ html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 .cs-due .cs-due-h b { letter-spacing: -.03em; }
 .pace b.money, .sv-line b, .sv-link .money, .day-h .day-tot, .item-amt small {
   font-weight: var(--num-inline); font-variant-numeric: tabular-nums lining-nums; }
+
+/* =========================================================
+   TASTO DELL'ASSISTENTE · anello iridescente
+   Il vetro di sempre con un filo nella tinta (pieno, chiaro, scuro) che gira piano tutto attorno,
+   come la luce della barra in basso. Con «riduci movimento» l'anello resta fermo.
+   ========================================================= */
+@property --ai-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.top-actions .ai-top { position: relative; }
+.top-actions .ai-top::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--ai-r), var(--acc), color-mix(in srgb, var(--acc) 30%, #fff), color-mix(in srgb, var(--acc) 60%, #000), var(--acc));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: aiRing 6s linear infinite; }
+.top-actions .ai-top svg { position: relative; color: var(--acc-t); }
+@keyframes aiRing { to { --ai-r: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .top-actions .ai-top::before { animation: none; } }
