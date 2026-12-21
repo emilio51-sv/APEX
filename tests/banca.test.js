@@ -115,7 +115,7 @@ describe("controllo spese da Trade Republic", () => {
 
   test("migrazione: spento di base e ripulito", () => {
     const { data: d } = migrate({ version: 19, settings: {}, transactions: [] }, new Date(2026, 11, 17));
-    assert.equal(SCHEMA_VERSION, 21);
+    assert.ok(SCHEMA_VERSION >= 21);
     assert.equal(d.settings.bank.enabled, false);
     assert.deepEqual(cleanBank({ enabled: "sì", txs: [{ d: "2026-12-01", c: 5, o: true, extra: 1 }, { d: 3 }], dismissed: [7, "k"] }),
       { enabled: false, since: null, connected: false, validUntil: null, lastFetch: null, readAt: null, txs: [{ d: "2026-12-01", c: 5, o: true }], dismissed: ["k"] });

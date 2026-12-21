@@ -9,6 +9,8 @@
  *   - "destina" (`cycles`: i cicli di cui decide i risparmi): una parte va nel fondo, una parte si investe (esce dal conto), il resto resta in Cassa;
  *   - "spesa": una spesa grossa pagata dai risparmi (es. vacanza), che non tocca il budget del ciclo.
  *     Prende dalla Cassa; dal fondo solo la parte `fromFundCents`, confermata dalla persona.
+ *   - "sposta": soldi spostati a mano tra Cassa, fondo e obiettivi (`from`, `to`: "cassa" | "fondo" | "goal:<id>").
+ *     Qui contano solo i lati Cassa e fondo; il saldo dell'obiettivo lo aggiorna lo store, insieme al movimento.
  * Un ciclo chiuso in rosso toglie prima dalla Cassa, poi dal fondo.
  * Fondo + Cassa = soldi sul conto stimati.
  */
@@ -90,6 +92,14 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
       fund -= fromFundAllowed;
       spent += fromCassa + fromFundAllowed;
       history.push({ date: m.date, kind: "spesa", id: m.id, note: m.note || "", cassaCents: -fromCassa, fundCents: -fromFundAllowed });
+    } else if (m.kind === "sposta") {
+      let amount = m.amountCents || 0;
+      if (m.from === "cassa") { amount = Math.min(amount, cassa); cassa -= amount; }
+      else if (m.from === "fondo") { amount = Math.min(amount, fund); fund -= amount; }
+      if (m.to === "cassa") cassa += amount;
+      else if (m.to === "fondo") fund += amount;
+      const side = (k) => (m.from === k ? -amount : m.to === k ? amount : 0);
+      history.push({ date: m.date, kind: "sposta", id: m.id, from: m.from, to: m.to, cassaCents: side("cassa"), fundCents: side("fondo") });
     }
   }
 
@@ -137,6 +147,11 @@ export function cleanMove(m, isDate, isCents) {
   if (m.kind === "spesa") {
     if (!isCents(m.amountCents)) return null;
     return { id: m.id, kind: "spesa", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, amountCents: m.amountCents, fromFundCents: Math.min(c(m.fromFundCents), m.amountCents), note: String(m.note || "").slice(0, 40) };
+  }
+  if (m.kind === "sposta") {
+    const ok = (e) => e === "cassa" || e === "fondo" || (typeof e === "string" && /^goal:[\w-]{1,60}$/.test(e));
+    if (!isCents(m.amountCents) || !ok(m.from) || !ok(m.to) || m.from === m.to) return null;
+    return { id: m.id, kind: "sposta", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, from: m.from, to: m.to, amountCents: m.amountCents, note: String(m.note || "").slice(0, 40) };
   }
   return null;
 }

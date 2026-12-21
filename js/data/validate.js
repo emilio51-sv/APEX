@@ -86,6 +86,7 @@ export function checkGoal(g, i = 0) {
   }
   out.deadline = isDateString(g.deadline) ? g.deadline : null;
   out.fromSaving = g.fromSaving === true;
+  out.kind = g.kind === "investimento" ? "investimento" : "obiettivo";
   if (!isDateString(out.creditedCycle)) delete out.creditedCycle;
   return { value: out };
 }
