@@ -91,16 +91,16 @@ test("una spesa registrata resta dopo il riavvio", async ({ page }) => {
   await expect(page.locator("#view-movimenti")).toContainText("Pranzo di prova");
 });
 
-test("in grande la quota di oggi, sotto il saldo del ciclo; una spesa grossa non manda in rosso la quota di oggi", async ({ page }) => {
+test("in grande il saldo del ciclo, sotto la quota di oggi; una spesa grossa non manda in rosso la quota di oggi", async ({ page }) => {
   await page.goto("./manifest.json");
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.locator("#hero-eyebrow")).toHaveText("Puoi spendere oggi");
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
   /* ciclo 27 nov – 27 dic: dalla v21 finisce il 27 del mese */
-  await expect(page.locator("#hero-num")).toContainText("24,92");
-  await expect(page.locator("#today-k")).toHaveText("Saldo del ciclo");
-  await expect(page.locator("#today-v")).toContainText("1.382");
+  await expect(page.locator("#hero-num")).toContainText("1.382");
+  await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
+  await expect(page.locator("#today-v")).toContainText("24,92");
 
   await page.locator("#btn-open-modal").click();
   const sheet = page.locator("#modal-add");
@@ -109,10 +109,10 @@ test("in grande la quota di oggi, sotto il saldo del ciclo; una spesa grossa non
   await sheet.locator("#btn-save-tx").click();
   await expect(sheet).not.toHaveClass(/open/);
 
-  await expect(page.locator("#today-v")).toContainText("1.222");
-  await expect(page.locator("#hero-eyebrow")).toHaveText("Da domani, al giorno");
-  await expect(page.locator("#hero-num")).toContainText("42,15");
-  await expect(page.locator("#hero-sub")).toContainText("Quota di oggi superata di 135,08");
+  await expect(page.locator("#hero-num")).toContainText("1.222");
+  await expect(page.locator("#today-k")).toHaveText("Da domani, al giorno");
+  await expect(page.locator("#today-v")).toContainText("42,15");
+  await expect(page.locator("#today-s")).toContainText("Quota di oggi superata di 135,08");
   await expect(page.locator("#hero")).toHaveAttribute("data-s", "warn");
 });
 

@@ -6,8 +6,8 @@
  * che lo contiene, titolo e testo. Un bersaglio nascosto (es. nessun ciclo chiuso) viene saltato.
  */
 export const TOUR_STEPS = [
-  { tab: "oggi", target: "#hero", title: "Quota di oggi e saldo del ciclo",
-    text: "La cifra grande è quanto puoi spendere oggi: il saldo del ciclo diviso per i giorni che mancano allo stipendio. Sotto trovi il saldo del ciclo. Se una spesa grossa supera la quota di oggi, l'eccedenza viene spalmata sui giorni che restano." },
+  { tab: "oggi", target: "#hero", title: "Saldo del ciclo e quota di oggi",
+    text: "La cifra grande è il saldo del ciclo: quanto puoi ancora spendere fino al prossimo stipendio, con spese fisse, risparmio e obiettivi già tolti. Sotto trovi quanto puoi spendere oggi, cioè il saldo diviso per i giorni che restano. Se una spesa grossa supera la quota di oggi, l'eccedenza viene spalmata sui giorni che restano." },
   { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
     text: "L'occhio accanto al saldo sfoca tutte le cifre dell'app con un tocco, utile quando hai qualcuno accanto." },
   { tab: "oggi", target: "#hourglass", title: "Budget del ciclo",
