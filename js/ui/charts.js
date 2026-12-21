@@ -169,16 +169,24 @@ export function drawDonut(el, slices, label) {
   const total = slices.reduce((t, s) => t + s.cents, 0);
   if (!el || total <= 0) return;
   const R = 84, W = 15;
-  /* spazio tra due capsule: le punte tonde sporgono di W/2 per lato, più un respiro */
-  const gap = slices.length > 1 ? (W + 7) / R : 0;
+  if (slices.length === 1) {
+    el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" fill="none" stroke="${slices[0].color}" stroke-width="${W}"/></svg>`;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", label);
+    return;
+  }
+  /* Ogni capsula occupa il suo arco più le due punte tonde (W/2 per lato) e un respiro prima della
+     successiva. Punte e respiri si tolgono dal giro prima di dividere il resto in proporzione:
+     così anche uno spicchio piccolissimo resta un puntino al suo posto e non si accavalla ai vicini. */
+  const cap = W / 2 / R, breath = 7 / R;
+  const free = Math.max(0, Math.PI * 2 - slices.length * (2 * cap + breath));
   const pt = (a) => `${(100 + R * Math.cos(a)).toFixed(2)} ${(100 + R * Math.sin(a)).toFixed(2)}`;
-  let at = -Math.PI / 2;
+  let at = -Math.PI / 2 + breath / 2;
   const arcs = slices.map((s) => {
-    const da = (s.cents / total) * Math.PI * 2;
-    const a0 = at + gap / 2, a1 = Math.max(a0 + 0.0001, at + da - gap / 2);
-    at += da;
-    if (slices.length === 1) return `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${s.color}" stroke-width="${W}"/>`;
-    return `<path d="M${pt(a0)}A${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1)}" fill="none" stroke="${s.color}" stroke-width="${W}" stroke-linecap="round"/>`;
+    const sweep = Math.max(0.0001, (s.cents / total) * free);
+    const a0 = at + cap, a1 = a0 + sweep;
+    at = a1 + cap + breath;
+    return `<path d="M${pt(a0)}A${R} ${R} 0 ${sweep > Math.PI ? 1 : 0} 1 ${pt(a1)}" fill="none" stroke="${s.color}" stroke-width="${W}" stroke-linecap="round"/>`;
   });
   el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="donut-track" cx="100" cy="100" r="${R}" fill="none" stroke-width="${W}"/>${arcs.join("")}</svg>`;
   el.setAttribute("role", "img");
