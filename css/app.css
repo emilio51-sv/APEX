@@ -1643,3 +1643,15 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 .cat-icons input:not(:checked) + .ic { background: var(--field) !important; box-shadow: inset 0 0 0 .5px var(--line) !important; color: var(--ink) !important; }
 /* il focus da tastiera non finisce mai sotto la barra in basso (WCAG 2.4.11) */
 html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+
+/* =========================================================
+   CIFRE · revisione di tutta l'app
+   Ogni importo usa lo stesso carattere sottile del saldo del ciclo: Light per i valori a sé
+   (righe, liste, totali), Regular per le cifre dentro una frase o molto piccole. Mai grassetto.
+   ========================================================= */
+.donut-c b, .dls .dl-v, .pt-cls summary .pt-cls-v b, .pt-item .money, .cs-due .cs-due-h b, .pt-flow li > b, .fc-eq b.tot {
+  font-weight: var(--num); letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
+.donut-c b { letter-spacing: -.03em; }
+.cs-due .cs-due-h b { letter-spacing: -.03em; }
+.pace b.money, .sv-line b, .sv-link .money, .day-h .day-tot, .item-amt small {
+  font-weight: var(--num-inline); font-variant-numeric: tabular-nums lining-nums; }
