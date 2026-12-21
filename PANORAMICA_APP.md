@@ -38,7 +38,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 4. **Precisione in Centesimi:** Tutti gli importi sono memorizzati come numeri interi (`amountCents`) per evitare errori di virgola mobile; la conversione in euro avviene solo in fase di rendering con `formatValuta()`, che produce sempre il formato `1.234,56 €` con separatore delle migliaia e segno meno tipografico (`−`). Gli importi digitati passano da `parseEuroToCents()`, che accetta `1.234,56`, `1234.56` e `25`.
 5. **Date Locali Rigorose:** Date memorizzate sempre in formato `YYYY-MM-DD` calcolate con `getFullYear()`, `getMonth()` e `getDate()` locali (MAI usare `toISOString()` che restituisce UTC e sbaglia fuso orario attorno a mezzanotte).
 6. **Ottimizzazioni iOS / Safari:**
-   - Meta tag: `viewport-fit=cover`. Zoom disattivato per scelta (`user-scalable=no` e blocco dei gesti in `app.js`): la dimensione del testo segue comunque Impostazioni › Dimensioni testo.
+   - Meta tag: `viewport-fit=cover`. Il pizzico per ingrandire è libero anche nei fogli (WCAG 1.4.4), il doppio tocco no; la dimensione del testo segue Impostazioni › Dimensioni testo.
    - Font-size input $\ge 16\text{px}$ per impedire lo zoom automatico di Safari.
    - `-webkit-tap-highlight-color: transparent`.
    - Supporto safe-area: `env(safe-area-inset-top)` e `env(safe-area-inset-bottom)`.

@@ -131,9 +131,8 @@ initBackup();
 initSalaryPrompt();
 $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
-/* niente zoom: doppio tocco e pizzico (Safari ignora user-scalable, quindi blocco i gesti) */
+/* il pizzico per ingrandire è libero (WCAG 1.4.4); il doppio tocco no, per non zoomare battendo veloce sul tastierino */
 document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
-["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
 
 /* interruttori: tutta la riga è toccabile, non solo la levetta (su iPhone il tocco sul testo andava a vuoto) */
 document.addEventListener("click", (e) => {

@@ -17,7 +17,10 @@ function canScroll(el, stop) {
   }
   return false;
 }
+/* Pizzico, o pagina già ingrandita: il gesto resta al browser, altrimenti non ci si potrebbe spostare. */
+const isZooming = (e) => (e.touches && e.touches.length > 1) || (window.visualViewport ? window.visualViewport.scale > 1.01 : false);
 function blockTouch(e) {
+  if (isZooming(e)) return;
   const sheet = e.target.closest && e.target.closest(".sheet.open");
   if (!sheet || !canScroll(e.target, sheet)) e.preventDefault();
 }
@@ -68,6 +71,7 @@ function enableSheetDrag(sheet) {
     h.addEventListener("pointerdown", (event) => {
       if (event.target.closest(".sheet-close, button, a, input")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (!event.isPrimary) return;
       dragging = true; startY = event.clientY; currentY = 0;
       sheet.classList.add("dragging");
       h.setPointerCapture(event.pointerId);
