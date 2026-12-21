@@ -281,14 +281,13 @@ export function renderCategories(fin) {
       : st === "over" ? `${STATE_ICONS.over}oltre il limite di ${formatValuta(v - lim)}`
       : st === "warn" ? `${STATE_ICONS.warn}restano ${formatValuta(lim - v)}`
       : `${pct(v)}% · limite ${formatValuta(lim)}`;
-    const aria = `${escapeHtml(c.nome)}: ${formatValuta(v)}, ${pct(v)}% delle spese${lim ? `, limite ${formatValuta(lim)}${st === "over" ? ", superato" : st === "warn" ? ", quasi raggiunto" : ""}` : ""}, apri i movimenti`;
-    return `<li class="dl"${st ? ` data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" aria-label="${aria}">
+    return `<li><div class="dl"${st ? ` data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}">
         <span class="dl-ic ic" style="--c:${catColor(c)}" aria-hidden="true">${catIcon(c)}</span>
-        <span class="dl-t" aria-hidden="true"><b>${escapeHtml(c.nome)}</b><small>${note}</small></span>
-        <span class="dl-v money" aria-hidden="true">${formatValuta(v)}</span></li>`;
+        <span class="dl-t"><b>${escapeHtml(c.nome)}</b><small>${note}</small></span>
+        <span class="dl-v money">${formatValuta(v)}<span class="sr-only">, apri i movimenti</span></span></div></li>`;
   };
   const others = rest.length
-    ? `<li class="dl is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="dl-ic ic" style="--c:var(--ink3)" aria-hidden="true">${ICONS.varie}</span><span class="dl-t" aria-hidden="true"><b>Altre ${rest.length}</b><small>${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span><span class="dl-v money" aria-hidden="true">${formatValuta(restCents)}</span></li>`
+    ? `<li class="dl is-rest"><span class="dl-ic ic" style="--c:var(--ink3)" aria-hidden="true">${ICONS.varie}</span><span class="dl-t"><b>Altre ${rest.length}</b><small>${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span><span class="dl-v money">${formatValuta(restCents)}</span></li>`
     : "";
   const more = grouped || state.showAllCats
     ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${Boolean(state.showAllCats)}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie"}</button>`

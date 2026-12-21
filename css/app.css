@@ -93,7 +93,7 @@ html { background: var(--bg); text-size-adjust: 100%; -webkit-text-size-adjust: 
 body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: transparent; font-size: calc(16px * var(--ts)); line-height: 1.35;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-x: hidden; }
 h1, h2, h3, p { margin: 0; }
-/* niente zoom col doppio tocco: il tocco resta immediato; la dimensione del testo di iOS vale comunque */
+/* niente zoom col doppio tocco: il tocco resta immediato; il pizzico per ingrandire funziona ovunque */
 html, body, button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -382,7 +382,7 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .ch-v { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin: 2px 0 0; }
 .ch-s { font-size: calc(13.5px * var(--ts)); color: var(--ink2); margin: 2px 0 10px; min-height: 18px; }
 .ch-s b { color: var(--ink); font-weight: 600; } .ch-s b.neg { color: var(--over); }
-.plot { touch-action: pan-y; user-select: none; -webkit-user-select: none; min-height: 150px; }
+.plot { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; min-height: 150px; }
 .plot svg { display: block; overflow: visible; }
 .plot .grid { stroke: var(--line); stroke-width: 1; }
 .plot .ax { font-size: calc(11px * var(--ts)); fill: var(--ink3); font-weight: 500; font-family: var(--font); }
@@ -541,7 +541,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
    ========================================================= */
 .scrim { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .35s; }
 :root[data-theme="dark"] .scrim { background: rgba(0,0,0,.45); }
-.scrim.open { opacity: 1; pointer-events: auto; touch-action: none; }
+.scrim.open { opacity: 1; pointer-events: auto; touch-action: pinch-zoom; }
 /* con un foglio aperto la pagina sotto resta ferma (anche il rimbalzo di iOS) */
 html.sheet-lock { overflow: hidden; overscroll-behavior: none; }
 html.sheet-lock body { overflow: hidden; overscroll-behavior: none; }
@@ -552,7 +552,7 @@ html.sheet-lock body { overflow: hidden; overscroll-behavior: none; }
 .sheet.open { transform: none; visibility: visible; transition: transform .5s var(--spring), visibility 0s; }
 .sheet.dragging { transition: none; }
 .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
-.sheet-head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; touch-action: none; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; touch-action: pinch-zoom; }
 .sheet-title { font-size: calc(17px * var(--ts)); font-weight: 600; }
 .sheet-close { position: relative; width: 36px; height: 36px; border-radius: 18px; background: var(--field); display: grid; place-items: center; }
 .sheet-close::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
@@ -659,7 +659,7 @@ html.big-text .backup-nav .btn:last-child, html.big-text .tour-nav .btn:last-chi
 html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 #btn-help.pulse .ic { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent); animation: help-pulse 2.2s var(--ease) infinite; }
 @keyframes help-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--acc) 0%, transparent); } }
-.tour { position: fixed; inset: 0; z-index: 110; touch-action: none; opacity: 0; transition: opacity .22s; }
+.tour { position: fixed; inset: 0; z-index: 110; touch-action: pinch-zoom; opacity: 0; transition: opacity .22s; }
 .tour.on { opacity: 1; }
 .tour[hidden] { display: none; }
 .tour-spot { position: fixed; border-radius: 22px; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(0,0,0,.55); outline: 2px solid rgba(255,255,255,.9); outline-offset: 0;

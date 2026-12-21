@@ -225,3 +225,36 @@ test("Categorie: ne creo una e la trovo quando registro una spesa", async ({ pag
   await page.locator("#btn-open-modal").click();
   await expect(page.locator("#category-chips-list")).toContainText("Casa");
 });
+
+test("accessibilità: il pizzico ingrandisce anche con un foglio aperto", async ({ page }) => {
+  await page.goto("./");
+  const cdp = await page.context().newCDPSession(page);
+  const scale = () => page.evaluate(() => window.visualViewport.scale);
+  /* due dita simmetriche attorno al centro, da una distanza all'altra */
+  const pinch = async (from, to) => {
+    const fingers = (d) => [{ x: 190 - d, y: 400, id: 0 }, { x: 190 + d, y: 400, id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers(from) });
+    for (let i = 1; i <= 10; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(from + ((to - from) * i) / 10) });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+
+  await pinch(40, 140);
+  await expect.poll(scale).toBeGreaterThan(1.3);
+  await pinch(150, 20);
+  await expect.poll(scale).toBeLessThan(1.05);
+
+  await page.locator("#btn-open-modal").click();
+  await expect(page.locator("#modal-add")).toHaveClass(/open/);
+  await pinch(40, 140);
+  await expect.poll(scale).toBeGreaterThan(1.3);
+});
+
+test("accessibilità: le righe si annunciano con il testo che si vede", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
+  await page.goto("./");
+  await closeSummary(page);
+  await expect(page.getByRole("button", { name: /^FM, profilo e menu$/ })).toBeVisible();
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti").getByRole("button", { name: /Caffè.*€.*modifica/ }).first()).toBeVisible();
+});

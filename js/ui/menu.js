@@ -47,6 +47,9 @@ export function renderImpostazioniView() {
 
 export function renderProfilePhoto() {
   const photo = ctx.store.data.settings.profilePhoto;
+  /* il nome per i lettori di schermo comincia con ciò che si vede: le iniziali, se non c'è la foto */
+  $("#btn-avatar").setAttribute("aria-label", photo ? "Profilo e menu" : "FM, profilo e menu");
+  $("#menu-avatar").setAttribute("aria-label", photo ? "Cambia foto profilo" : "FM, cambia foto profilo");
   [$("#menu-avatar"), $("#header-avatar")].filter(Boolean).forEach((el) => {
     if (photo) el.innerHTML = `<img src="${photo}" alt="">`;
     else el.textContent = "FM";
