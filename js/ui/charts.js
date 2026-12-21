@@ -121,8 +121,8 @@ export function drawBars(els, fin, quotaCents = null) {
     if (current && i === today && quotaCents > 0) b += `<rect class="quota" x="${x - 1}" y="${Y(quotaCents)}" width="${bw + 2}" height="${base - Y(quotaCents)}" rx="${(bw + 2) / 2}"/>`;
     if (v > 0) {
       const h = Math.max(3, base - Y(v));
-      b += `<rect class="bar-r${current && i === today ? " today" : ""}" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(3, bw / 2)}"/>`;
-      if (plan > 0 && v > plan) b += `<rect class="hatch" x="${x}" y="${base - h}" width="${bw}" height="${Y(plan) - (base - h)}" rx="${Math.min(3, bw / 2)}"/>`;
+      b += `<rect class="bar-r${current && i === today ? " today" : ""}" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${bw / 2}"/>`;
+      if (plan > 0 && v > plan) b += `<rect class="hatch" x="${x}" y="${base - h}" width="${bw}" height="${Y(plan) - (base - h)}" rx="${bw / 2}"/>`;
     }
   }
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spesa giornaliera del ciclo, media prevista ${formatValuta(Math.round(plan))} al giorno">
@@ -159,8 +159,8 @@ export function drawBars(els, fin, quotaCents = null) {
 }
 
 /**
- * Ciambella delle categorie con finitura "gioielli": spicchi pieni separati da un filo, poi in CSS
- * un riflesso metallico (luce in alto a sinistra, ombra in basso) uguale a quello delle icone.
+ * Ciambella delle categorie a capsule: ogni spicchio è un arco con le punte tonde, staccato dai vicini,
+ * su un anello di fondo. Piatta, senza riflessi.
  * @param {Element} el
  * @param {Array<{ cents: number, color: string }>} slices
  * @param {string} label descrizione completa per VoiceOver
@@ -168,15 +168,19 @@ export function drawBars(els, fin, quotaCents = null) {
 export function drawDonut(el, slices, label) {
   const total = slices.reduce((t, s) => t + s.cents, 0);
   if (!el || total <= 0) return;
-  const gap = slices.length > 1 ? 0.6 : 0; /* gradi di filo tra uno spicchio e l'altro */
-  let at = 0;
-  const stops = slices.map((s) => {
-    const deg = (s.cents / total) * 360;
-    const a = at, b = at + deg;
-    at = b;
-    return `${s.color} ${(a + gap / 2).toFixed(2)}deg ${Math.max(a + gap / 2, b - gap / 2).toFixed(2)}deg, transparent ${Math.max(a + gap / 2, b - gap / 2).toFixed(2)}deg ${b.toFixed(2)}deg`;
+  const R = 84, W = 15;
+  /* spazio tra due capsule: le punte tonde sporgono di W/2 per lato, più un respiro */
+  const gap = slices.length > 1 ? (W + 7) / R : 0;
+  const pt = (a) => `${(100 + R * Math.cos(a)).toFixed(2)} ${(100 + R * Math.sin(a)).toFixed(2)}`;
+  let at = -Math.PI / 2;
+  const arcs = slices.map((s) => {
+    const da = (s.cents / total) * Math.PI * 2;
+    const a0 = at + gap / 2, a1 = Math.max(a0 + 0.0001, at + da - gap / 2);
+    at += da;
+    if (slices.length === 1) return `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${s.color}" stroke-width="${W}"/>`;
+    return `<path d="M${pt(a0)}A${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1)}" fill="none" stroke="${s.color}" stroke-width="${W}" stroke-linecap="round"/>`;
   });
-  el.style.setProperty("--slices", `conic-gradient(from -90deg, ${stops.join(", ")})`);
+  el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="donut-track" cx="100" cy="100" r="${R}" fill="none" stroke-width="${W}"/>${arcs.join("")}</svg>`;
   el.setAttribute("role", "img");
   el.setAttribute("aria-label", label);
 }

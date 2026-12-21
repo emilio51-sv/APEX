@@ -83,36 +83,35 @@ function renderHero(q, fin, now) {
   /* stato del ciclo solo per VoiceOver: il saldo si legge già dalla cifra */
   const cs = cycleState(fin);
 
-  /* cifra grande: quello che puoi spendere oggi (la domanda di ogni giorno); il saldo del ciclo sta nella riga sotto */
+  /* cifra grande: il saldo del ciclo, quanto resta da spendere fino allo stipendio; la quota di oggi sta nella riga sotto */
   const days = fin.daysRemaining;
   const tomorrow = q.tomorrowCents !== null ? q.tomorrowCents : null;
-  const k = $("#hero-eyebrow"), sub = $("#hero-sub");
-  let bigCents;
+  $("#hero-eyebrow").textContent = "Saldo del ciclo";
+  setHeroAmount(fin.availableCents);
+  $("#hero-sub").innerHTML = fin.availableCents < 0
+    ? "Sotto zero: il disavanzo passa al prossimo ciclo"
+    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
+
+  /* riga secondaria: quanto puoi spendere oggi */
+  const k = $("#today-k"), v = $("#today-v"), sub = $("#today-s");
+  let dayCents;
   if (q.quotaCents === 0) {
     k.textContent = "Puoi spendere oggi";
-    bigCents = 0;
+    dayCents = 0;
     sub.innerHTML = `Il disponibile del ciclo è esaurito${q.spentTodayCents ? ` · spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>` : ""}`;
   } else if (overToday) {
     k.textContent = tomorrow !== null ? "Da domani, al giorno" : "Quota di oggi superata";
-    bigCents = tomorrow !== null ? tomorrow : -q.remainingCents;
+    dayCents = tomorrow !== null ? tomorrow : -q.remainingCents;
     sub.innerHTML = tomorrow !== null
       ? `Quota di oggi superata di <b class="money">${formatValuta(-q.remainingCents)}</b>`
       : `spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span> su una quota di <b class="money">${formatValuta(q.quotaCents)}</b>`;
   } else {
     k.textContent = "Puoi spendere oggi";
-    bigCents = q.remainingCents;
+    dayCents = q.remainingCents;
     sub.innerHTML = `di <b class="money">${formatValuta(q.quotaCents)}</b> · già spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>`;
   }
-  setHeroAmount(bigCents);
-  $("#hero-num").classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && tomorrow === null);
-
-  /* riga secondaria: saldo del ciclo */
-  $("#today-k").textContent = "Saldo del ciclo";
-  $("#today-v").innerHTML = bigHTML(fin.availableCents);
-  $("#today-v").classList.toggle("over-txt", fin.availableCents < 0);
-  $("#today-s").innerHTML = fin.availableCents < 0
-    ? "Sotto zero: il disavanzo passa al prossimo ciclo"
-    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
+  v.innerHTML = bigHTML(dayCents);
+  v.classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && tomorrow === null);
 
   const r = clamp(q.ratio, 0, 1);
   /* barra unica: quanto del budget del ciclo è già speso, con la tacca di dove dovresti essere oggi */

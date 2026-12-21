@@ -1,4 +1,4 @@
-/** Icone SVG e colori delle categorie: palette Bicolore (dalla tinta) o Classica (toni gioiello). */
+/** Icone SVG e colori delle categorie: palette Tonale (dalla tinta) o Classica (toni gioiello). */
 export const ICONS = {
   carburante: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17"/><path d="M13 10h4a2 2 0 0 1 2 2v8a2 2 0 0 0 4 0V9l-3-3"/><path d="M3 22h10M7 7h2"/></svg>`,
   auto: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11 2 11.5 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>`,
@@ -65,19 +65,20 @@ export function ensureGlyph(hex, min = 3) {
 }
 
 /**
- * Bicolore: dodici toni nati dalla tinta dell'app e dal suo complementare (tonalità +180°),
- * alternati e variati in chiarezza. Cambiando tinta, cambiano tutti insieme.
+ * Tonale (proposta «Capsule arrotondate»): dodici toni della sola tinta dell'app, dal profondo al
+ * medio, con la tonalità spostata al massimo di 30° e saturazioni diverse per distinguerli. Il simbolo bianco sopra si legge
+ * sempre (ensureGlyph). Cambiando tinta cambiano tutti insieme. Il valore salvato resta "bicolore".
  */
 export function bicolorePalette(accHex) {
-  const [h] = rgbToHsl(hexToRgb(accHex));
-  const acc = accHex.toUpperCase();
-  const comp = hslToHex(h + 180, 0.55, 0.3);
-  const raw = [
-    acc, comp, mix(ensureGlyph(acc), "#000000", 0.4), hslToHex(h + 180, 0.5, 0.42),
-    hslToHex(h + 22, 0.62, 0.42), hslToHex(h + 202, 0.45, 0.24), mix(acc, "#FFFFFF", 0.3), mix(comp, "#FFFFFF", 0.3),
-    hslToHex(h - 22, 0.6, 0.36), hslToHex(h + 158, 0.5, 0.34), mix(acc, "#000000", 0.55), hslToHex(h, 0.18, 0.45)
+  const [h, s0] = rgbToHsl(hexToRgb(accHex));
+  const s = Math.max(0.14, Math.min(0.82, s0));
+  /* [spostamento di tonalità, saturazione relativa, chiarezza]: si alternano scuro e chiaro, così due categorie vicine non si confondono */
+  const steps = [
+    [0, 1, 0.46], [0, 1, 0.24], [-22, 0.9, 0.5], [18, 0.8, 0.34],
+    [0, 0.45, 0.38], [-12, 1, 0.3], [26, 0.85, 0.46], [0, 0.25, 0.3],
+    [-30, 0.8, 0.4], [10, 0.6, 0.2], [30, 0.7, 0.28], [0, 0.12, 0.45]
   ];
-  return raw.map((c) => ensureGlyph(c));
+  return steps.map(([dh, ds, l]) => ensureGlyph(hslToHex(h + dh, s * ds, l)));
 }
 
 /** Stato corrente dei colori: lo aggiorna applyTheme() quando cambiano tinta o palette. */

@@ -35,13 +35,22 @@ export function patrimonioNumbers(data = ctx.store.data, now = new Date()) {
   return { fin, ledger, total, nw };
 }
 
-/** Colori delle classi: i primi toni della palette in uso (Bicolore segue la tinta), i debiti in grigio. */
+/**
+ * Colori delle classi. Con i toni della tinta: quattro gradi della tinta che si leggono in chiaro e in scuro
+ * (pieno, verso l'inchiostro, velato, verso il grigio). Con i Classici: i primi toni della palette. Debiti in grigio.
+ */
 function classColors() {
+  if (document.documentElement.dataset.palette !== "gioielli") {
+    return {
+      liq: "var(--acc)", inv: "color-mix(in srgb, var(--acc) 48%, var(--ink))",
+      prot: "color-mix(in srgb, var(--acc) 42%, transparent)", altro: "color-mix(in srgb, var(--acc) 30%, var(--ink3))", debt: "var(--ink3)"
+    };
+  }
   const t = paletteTones();
   return { liq: t[0], prot: t[1], inv: t[2], altro: t[3], debt: "var(--ink3)" };
 }
 
-/** Barra segmentata per classe (solo attività), con finitura metallica in CSS. */
+/** Barra a capsule per classe (solo attività). */
 export function classBar(nw) {
   const col = classColors();
   const parts = nw.classes.filter((c) => c.key !== "debt" && c.cents > 0);
