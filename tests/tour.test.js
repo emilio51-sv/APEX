@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { TOUR_STEPS, placeTip, spotRect, nextVisible } from "../js/ui/tour-steps.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
+const TABS = ["oggi", "movimenti", "patrimonio", "fisse", "impostazioni"];
 
 describe("guida interattiva", () => {
   test("ogni passo punta a un elemento che esiste, in una scheda valida", () => {

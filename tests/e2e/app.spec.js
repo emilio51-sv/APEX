@@ -91,16 +91,16 @@ test("una spesa registrata resta dopo il riavvio", async ({ page }) => {
   await expect(page.locator("#view-movimenti")).toContainText("Pranzo di prova");
 });
 
-test("in grande il saldo del ciclo; una spesa grossa non manda in rosso la quota di oggi", async ({ page }) => {
+test("in grande la quota di oggi, sotto il saldo del ciclo; una spesa grossa non manda in rosso la quota di oggi", async ({ page }) => {
   await page.goto("./manifest.json");
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
-  await expect(page.locator("#hero-num")).toContainText("1.382");
-  await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Puoi spendere oggi");
   /* ciclo 27 nov – 27 dic: dalla v21 finisce il 27 del mese */
-  await expect(page.locator("#today-v")).toContainText("24,92");
+  await expect(page.locator("#hero-num")).toContainText("24,92");
+  await expect(page.locator("#today-k")).toHaveText("Saldo del ciclo");
+  await expect(page.locator("#today-v")).toContainText("1.382");
 
   await page.locator("#btn-open-modal").click();
   const sheet = page.locator("#modal-add");
@@ -109,17 +109,17 @@ test("in grande il saldo del ciclo; una spesa grossa non manda in rosso la quota
   await sheet.locator("#btn-save-tx").click();
   await expect(sheet).not.toHaveClass(/open/);
 
-  await expect(page.locator("#hero-num")).toContainText("1.222");
-  await expect(page.locator("#today-k")).toHaveText("Da domani, al giorno");
-  await expect(page.locator("#today-v")).toContainText("42,15");
-  await expect(page.locator("#today-s")).toContainText("Quota di oggi superata di 135,08");
+  await expect(page.locator("#today-v")).toContainText("1.222");
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Da domani, al giorno");
+  await expect(page.locator("#hero-num")).toContainText("42,15");
+  await expect(page.locator("#hero-sub")).toContainText("Quota di oggi superata di 135,08");
   await expect(page.locator("#hero")).toHaveAttribute("data-s", "warn");
 });
 
 test("un backup di una versione vecchia si importa ancora", async ({ page }) => {
   await page.goto("./");
   page.on("dialog", (d) => d.accept());
-  await page.locator("#utility-profile").click();
+  await page.locator("#btn-avatar").click();
   await expect(page.locator("#view-impostazioni")).toBeVisible();
   await page.locator("#import-json-input").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(richData())) });
   await page.waitForEvent("load");
@@ -174,7 +174,7 @@ test("promemoria attivo: la notifica serale scrive il ritmo del ciclo", async ({
 
 test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {
   await page.goto("./");
-  await page.locator('.dock-slot[data-tab="impostazioni"]').click();
+  await page.locator("#btn-avatar").click();
   for (const id of ["cfg-quick-mode","cfg-backup-reminder"]) {
     const el = page.locator("#"+id);
     const row = el.locator("xpath=ancestor::div[contains(@class,'setting')][1]");
@@ -190,4 +190,37 @@ test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {
     await page.touchscreen.tap(sw.x + sw.width/2, sw.y + sw.height/2);
     await expect(el).toBeChecked({ checked: !b0 });
   }
+});
+
+test("Patrimonio: sposto soldi dalla Cassa in un fondo nuovo, poi annullo", async ({ page }) => {
+  /* dati già migrati: la v17 riscriverebbe i soldi sul conto partendo dal vecchio patrimonio */
+  const data = migrate(richData(), NOW).data;
+  data.settings.liquidity = { cents: 500000, date: "2026-11-01", fundCents: 300000 };
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(data)]);
+  await page.goto("./");
+  await closeSummary(page);
+  await page.locator('.dock-slot[data-tab="patrimonio"]').click();
+  await expect(page.locator("#pt-summary .pt-big")).toBeVisible();
+  await page.locator("#btn-pt-move").click();
+  await page.locator("#mv-from").selectOption("cassa");
+  await page.locator("#mv-to").selectOption("new");
+  await page.locator("#mv-new-name").fill("Vacanza");
+  await page.locator("#mv-amount").fill("400");
+  await page.locator("#mv-save").click();
+  await expect(page.locator("#modal-move")).not.toHaveClass(/open/);
+  await expectIdb(page, (d) => d.goals.some((g) => g.name === "Vacanza" && g.currentCents === 40000) && d.savingsMoves.some((m) => m.kind === "sposta"));
+  await page.locator("#btn-toast-undo").click();
+  await expectIdb(page, (d) => !d.goals.some((g) => g.name === "Vacanza") && !d.savingsMoves.some((m) => m.kind === "sposta"));
+});
+
+test("Categorie: ne creo una e la trovo quando registro una spesa", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#btn-avatar").click();
+  await page.locator("#btn-new-category").click();
+  await page.locator("#cat-name").fill("Casa");
+  await page.locator("#form-category button[type=submit]").click();
+  await expect(page.locator("#menu-cat-list")).toContainText("Casa");
+  await page.locator("#btn-open-modal").click();
+  await expect(page.locator("#category-chips-list")).toContainText("Casa");
 });

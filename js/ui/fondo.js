@@ -18,7 +18,6 @@ import { savingsLedger, baseProposal, spendFromFund } from "../core/cassa.js";
 import { cycleMonthLabel } from "../core/assistant.js";
 import { readAiAccess } from "../data/assistant-access.js";
 import { openLiquidity } from "./kpi.js";
-import { showSub } from "./fisse.js";
 
 const whole = (c) => formatValuta(Math.round(c / 100) * 100).replace(/,\d+/, "");
 const num = (m) => (m < 10 ? Math.round(m * 10) / 10 : Math.round(m)).toLocaleString("it-IT");
@@ -63,6 +62,11 @@ function historyRow(h) {
   if (h.kind === "destina") {
     const parts = [h.fundCents ? `${whole(h.fundCents)} al fondo` : "", h.investCents ? `${whole(h.investCents)} investiti` : ""].filter(Boolean);
     return `<li><span>Risparmi divisi<small>${d} · ${parts.join(", ") || "tenuti tutti liquidi"}</small>${undo}</span><b class="money">${h.cassaCents ? `−${whole(-h.cassaCents)}` : "="}</b></li>`;
+  }
+  if (h.kind === "sposta") {
+    const name = (ref) => (ref === "cassa" ? "Cassa" : ref === "fondo" ? "fondo" : escapeHtml((ctx.store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name));
+    const delta = h.cassaCents || h.fundCents;
+    return `<li><span>Spostati da ${name(h.from)} a ${name(h.to)}<small>${d}</small>${undo}</span><b class="money">${delta > 0 ? "+" : delta < 0 ? "−" : ""}${whole(Math.abs(delta))}</b></li>`;
   }
   const total = -(h.cassaCents + h.fundCents);
   return `<li><span>${escapeHtml(h.note || "Spesa dai risparmi")}<small>${d}${h.fundCents ? ` · ${whole(-h.fundCents)} dal fondo` : ""}</small>${undo}</span><b class="money">−${whole(total)}</b></li>`;
@@ -269,7 +273,7 @@ function saveSpesa(e) {
 }
 
 function undoMove(id) {
-  ctx.store.remove("savingsMoves", id);
+  if (!ctx.store.undoMove(id)) ctx.store.remove("savingsMoves", id);
   ctx.actions.renderAll();
 }
 
@@ -301,10 +305,10 @@ function saveFondo(e) {
   ctx.actions.showToast(`Obiettivo del fondo: ${months} mesi di spese`);
 }
 
-/** Porta a Cassa e fondo nel Piano (dal riquadro "I tuoi risparmi" in Oggi). */
+/** Porta a Cassa e fondo, in Patrimonio. */
 export function goToFondo() {
-  ctx.actions.switchTab("fisse");
-  showSub("sub-cassa");
+  ctx.actions.switchTab("patrimonio");
+  setTimeout(() => $("#sub-cassa").scrollIntoView({ block: "start", behavior: "smooth" }), 60);
 }
 
 /** Domanda all'assistente sui risparmi da dividere. */

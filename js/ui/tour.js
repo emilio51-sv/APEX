@@ -8,7 +8,6 @@ import { ctx } from "./context.js";
 import { anySheetOpen, closeAllModals } from "./sheets.js";
 import { TOUR_STEPS, placeTip, spotRect, nextVisible } from "./tour-steps.js";
 import { getPayrollPayments } from "../core/cycle.js";
-import { setPlanPart } from "./fisse.js";
 
 let index = -1;
 let startTab = "oggi";
@@ -89,7 +88,6 @@ export function startTour() {
   opener = document.activeElement;
   startTab = ctx.state.activeTab;
   /* le tappe del Piano stanno nella parte "Il mese" */
-  setPlanPart("mese");
   const tour = $("#tour");
   tour.hidden = false;
   $("#app").inert = true;

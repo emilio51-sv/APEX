@@ -4,7 +4,7 @@
  */
 import { $, escapeHtml, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, STATE_ICONS, catColor } from "./icons.js";
+import { ICONS, STATE_ICONS, catColor, catIcon } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { renderBackupCard } from "./backup.js";
@@ -16,7 +16,7 @@ import {
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { enterMosaic } from "./motion.js";
-import { drawBalance } from "./charts.js";
+import { drawDonut } from "./charts.js";
 import { computeForecast, forecastHistory } from "../core/forecast.js";
 import { renderForecast } from "./forecast.js";
 import { upcomingDues, isAutoPosted } from "../core/recurring.js";
@@ -83,33 +83,36 @@ function renderHero(q, fin, now) {
   /* stato del ciclo solo per VoiceOver: il saldo si legge già dalla cifra */
   const cs = cycleState(fin);
 
-  /* cifra grande: saldo del ciclo */
-  setHeroAmount(fin.availableCents);
+  /* cifra grande: quello che puoi spendere oggi (la domanda di ogni giorno); il saldo del ciclo sta nella riga sotto */
   const days = fin.daysRemaining;
-  $("#hero-sub").innerHTML = fin.availableCents < 0
-    ? "Sotto zero: il disavanzo passa al prossimo ciclo"
-    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
-
-  /* riga secondaria: quota di oggi (la cifra si tinge di stato quando la quota è superata) */
-  $("#today-v").classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && q.tomorrowCents === null);
   const tomorrow = q.tomorrowCents !== null ? q.tomorrowCents : null;
-  const k = $("#today-k"), v = $("#today-v"), sub = $("#today-s");
+  const k = $("#hero-eyebrow"), sub = $("#hero-sub");
+  let bigCents;
   if (q.quotaCents === 0) {
     k.textContent = "Puoi spendere oggi";
-    v.innerHTML = bigHTML(0);
+    bigCents = 0;
     sub.innerHTML = `Il disponibile del ciclo è esaurito${q.spentTodayCents ? ` · spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>` : ""}`;
   } else if (overToday) {
     k.textContent = tomorrow !== null ? "Da domani, al giorno" : "Quota di oggi superata";
-    v.innerHTML = bigHTML(tomorrow !== null ? tomorrow : -q.remainingCents);
-    /* se il titolo dice già «Quota di oggi superata», la riga sotto spiega di quanto rispetto alla quota, senza ripetersi */
+    bigCents = tomorrow !== null ? tomorrow : -q.remainingCents;
     sub.innerHTML = tomorrow !== null
       ? `Quota di oggi superata di <b class="money">${formatValuta(-q.remainingCents)}</b>`
       : `spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span> su una quota di <b class="money">${formatValuta(q.quotaCents)}</b>`;
   } else {
     k.textContent = "Puoi spendere oggi";
-    v.innerHTML = bigHTML(q.remainingCents);
+    bigCents = q.remainingCents;
     sub.innerHTML = `di <b class="money">${formatValuta(q.quotaCents)}</b> · già spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>`;
   }
+  setHeroAmount(bigCents);
+  $("#hero-num").classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && tomorrow === null);
+
+  /* riga secondaria: saldo del ciclo */
+  $("#today-k").textContent = "Saldo del ciclo";
+  $("#today-v").innerHTML = bigHTML(fin.availableCents);
+  $("#today-v").classList.toggle("over-txt", fin.availableCents < 0);
+  $("#today-s").innerHTML = fin.availableCents < 0
+    ? "Sotto zero: il disavanzo passa al prossimo ciclo"
+    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
 
   const r = clamp(q.ratio, 0, 1);
   /* barra unica: quanto del budget del ciclo è già speso, con la tacca di dove dovresti essere oggi */
@@ -184,8 +187,6 @@ export function renderHome() {
   saveNightlySummary(fin, q, now);
 
   const fc = computeForecast(fin, forecastHistory(store.data, fin.cycle), now);
-  drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin, fc);
-
   renderForecast(fin, fc);
 
   /* stessi segni del Piano: + quello che entra, − quello che esce prima delle spese di ogni giorno */
@@ -209,7 +210,7 @@ export function renderHome() {
 
   renderUpcoming(now);
   renderCategories(fin);
-  renderRecentList(getRecentTransactions(store.data.transactions, 5));
+  renderRecentList(getRecentTransactions(store.data.transactions, 3));
   enterMosaic($("#view-oggi .mosaic"));
 }
 
@@ -238,17 +239,17 @@ function renderUpcoming(now) {
   const card = $("#upcoming-card");
   card.classList.toggle("hidden", !today.length && !tomorrow.length);
   const cat = (id) => data.categories.find((c) => c.id === id) || { key: "varie" };
-  const row = (name, catId, amount, sub) => `<div class="item" style="--c:${catColor(cat(catId).key)}"><span class="ic">${ICONS[cat(catId).key] || ICONS.varie}</span><span class="item-meta"><span class="item-title">${escapeHtml(name)}</span><span class="item-sub">${sub}</span></span><span class="item-amt money">−${formatValuta(amount)}</span></div>`;
+  const row = (name, catId, amount, sub) => `<div class="item" style="--c:${catColor(cat(catId))}"><span class="ic">${catIcon(cat(catId))}</span><span class="item-meta"><span class="item-title">${escapeHtml(name)}</span><span class="item-sub">${sub}</span></span><span class="item-amt money">−${formatValuta(amount)}</span></div>`;
   card.innerHTML = (tomorrow.length ? `<p class="eyebrow">Domani in automatico</p>${tomorrow.map(({ recurring: r }) => row(r.name, r.categoryId, r.amountCents, "spesa fissa · già accantonata")).join("")}` : "")
     + (today.length ? `<p class="eyebrow">Registrate oggi in automatico</p>${today.map((t) => row(t.note, t.categoryId, t.amountCents, "non riduce la quota di oggi")).join("")}` : "");
 }
 
 /* ---------- categorie ---------- */
 /**
- * Righe con barre bianche. Prima le categorie oltre o vicino al limite, poi le altre per importo.
- * Senza limite la barra è relativa alla categoria più alta; con un limite la barra arriva al limite,
- * una tacca lo segna e lo sforamento è tratteggiato. Lo stato è scritto con icona e parole, mai solo col colore.
- * Chiuse si vedono le prime quattro più "Altre"; "Tutte le categorie" mostra anche quelle a zero.
+ * Ciambella con finitura metallica e legenda. Prima le categorie oltre o vicino al limite, poi le altre per importo.
+ * Ogni voce dice quota e importo; lo stato del limite è scritto con icona e parole, mai solo col colore.
+ * Oltre sei categorie le più piccole si raccolgono in "Altre"; "Tutte le categorie" le mostra tutte.
+ * Un tocco su una voce apre Movimenti filtrati su quella categoria.
  */
 export function renderCategories(fin) {
   const { store, state } = ctx;
@@ -262,40 +263,42 @@ export function renderCategories(fin) {
     return;
   }
   const weight = { over: 0, warn: 1 };
-  const all = rows.map((r) => {
+  const spent = rows.filter((r) => r.cents > 0).map((r) => {
     const lim = r.category.limitCents > 0 ? r.category.limitCents : null;
-    return { ...r, lim, st: lim && r.cents > 0 ? limitStatus(r.cents, lim) : null };
-  }).sort((a, b) => (weight[a.st] ?? 2) - (weight[b.st] ?? 2) || b.cents - a.cents);
-  const spent = all.filter((r) => r.cents > 0);
-  const pct = (v) => Math.round((v / total) * 100);
-  const grouped = spent.length > 5;
-  const shown = state.showAllCats ? all : grouped ? spent.slice(0, 4) : spent;
-  const rest = state.showAllCats || !grouped ? [] : spent.slice(4);
+    return { ...r, lim, st: lim ? limitStatus(r.cents, lim) : null };
+  });
+  const bySize = [...spent].sort((a, b) => b.cents - a.cents);
+  const grouped = !state.showAllCats && bySize.length > 6;
+  const main = grouped ? bySize.slice(0, 5) : bySize;
+  const rest = grouped ? bySize.slice(5) : [];
   const restCents = rest.reduce((t, r) => t + r.cents, 0);
+  const pct = (v) => Math.round((v / total) * 100);
+  const slices = main.map((r) => ({ cents: r.cents, color: catColor(r.category) }));
+  if (restCents) slices.push({ cents: restCents, color: "var(--ink3)" });
+  const legend = [...main].sort((a, b) => (weight[a.st] ?? 2) - (weight[b.st] ?? 2) || b.cents - a.cents);
 
   const row = ({ category: c, cents: v, lim, st }) => {
-    /* una regola sola: senza limite la barra è la quota sul totale speso (46% = barra al 46%), con limite è la strada verso il limite */
-    const base = lim ? Math.max(lim, v) : total;
-    const fill = (Math.min(v, lim || v) / base) * 100;
-    const over = lim && v > lim ? ((v - lim) / base) * 100 : 0;
-    const note = !lim ? (v ? `${pct(v)}% delle spese` : "nessuna spesa")
+    const note = !lim ? `${pct(v)}%`
       : st === "over" ? `${STATE_ICONS.over}oltre il limite di ${formatValuta(v - lim)}`
-      : st === "warn" ? `${STATE_ICONS.warn}restano ${formatValuta(lim - v)} su ${formatValuta(lim)}`
-      : `restano ${formatValuta(lim - v)} su ${formatValuta(lim)}`;
-    const aria = `${escapeHtml(c.nome)}: ${formatValuta(v)}${v ? `, ${pct(v)}% delle spese` : ""}${lim ? `, limite ${formatValuta(lim)}${st === "over" ? ", superato" : st === "warn" ? ", quasi raggiunto" : ""}` : ""}, apri i movimenti`;
-    return `<div class="cr${v ? "" : " is-zero"}"${st ? ` data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" aria-label="${aria}">
-        <span class="cr-ic" style="--c:${catColor(c.key)}" aria-hidden="true">${ICONS[c.key] || ICONS.varie}</span>
-        <span class="cr-main" aria-hidden="true"><span class="cr-l"><b>${escapeHtml(c.nome)}</b><span class="money">${formatValuta(v)}</span></span>
-        <span class="cr-bar"><i style="width:${fill}%"></i>${over ? `<i class="ov" style="left:${fill}%;width:${over}%"></i>` : ""}${lim ? `<em style="left:${(lim / base) * 100}%"></em>` : ""}</span>
-        <small class="cr-n">${note}</small></span></div>`;
+      : st === "warn" ? `${STATE_ICONS.warn}restano ${formatValuta(lim - v)}`
+      : `${pct(v)}% · limite ${formatValuta(lim)}`;
+    const aria = `${escapeHtml(c.nome)}: ${formatValuta(v)}, ${pct(v)}% delle spese${lim ? `, limite ${formatValuta(lim)}${st === "over" ? ", superato" : st === "warn" ? ", quasi raggiunto" : ""}` : ""}, apri i movimenti`;
+    return `<li class="dl"${st ? ` data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" aria-label="${aria}">
+        <span class="dl-ic ic" style="--c:${catColor(c)}" aria-hidden="true">${catIcon(c)}</span>
+        <span class="dl-t" aria-hidden="true"><b>${escapeHtml(c.nome)}</b><small>${note}</small></span>
+        <span class="dl-v money" aria-hidden="true">${formatValuta(v)}</span></li>`;
   };
   const others = rest.length
-    ? `<div class="cr is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="cr-ic" style="--c:${catColor("varie")}" aria-hidden="true">${ICONS.varie}</span><span class="cr-main" aria-hidden="true"><span class="cr-l"><b>Altre ${rest.length} categorie</b><span class="money">${formatValuta(restCents)}</span></span><span class="cr-bar"><i style="width:${(restCents / total) * 100}%"></i></span><small class="cr-n">${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span></div>`
+    ? `<li class="dl is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="dl-ic ic" style="--c:var(--ink3)" aria-hidden="true">${ICONS.varie}</span><span class="dl-t" aria-hidden="true"><b>Altre ${rest.length}</b><small>${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span><span class="dl-v money" aria-hidden="true">${formatValuta(restCents)}</span></li>`
     : "";
-  const more = all.length > shown.length || state.showAllCats
-    ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${state.showAllCats}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie e i limiti"}</button>`
+  const more = grouped || state.showAllCats
+    ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${Boolean(state.showAllCats)}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie"}</button>`
     : "";
-  $("#rings-scroll-list").innerHTML = `<div class="crs">${shown.map(row).join("")}${others}</div>${more}`;
+  const top = bySize[0];
+  $("#rings-scroll-list").innerHTML = `<div class="donut-wrap"><div class="donut" id="cat-donut"></div>`
+    + `<div class="donut-c" aria-hidden="true"><small>Speso</small><b class="money">${formatValuta(total)}</b><small>${top ? `di più: ${escapeHtml(top.category.nome)}` : ""}</small></div></div>`
+    + `<ul class="dls">${legend.map(row).join("")}${others}</ul>${more}`;
+  drawDonut($("#cat-donut"), slices, `Spese del ciclo per categoria, totale ${formatValuta(total)}: ${bySize.map((r) => `${r.category.nome} ${pct(r.cents)}%`).join(", ")}`);
 }
 
 /* ---------- ultimi movimenti ---------- */
@@ -322,6 +325,8 @@ export function initHome() {
     state.monthOffset = 0;
     actions.switchTab("movimenti");
   });
+  $("#oggi-pt").addEventListener("click", () => actions.switchTab("patrimonio"));
+  $("#btn-all-mov").addEventListener("click", () => { state.monthOffset = 0; actions.switchTab("movimenti"); });
   $("#btn-comp").addEventListener("click", (e) => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
     e.currentTarget.setAttribute("aria-expanded", String(open));

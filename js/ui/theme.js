@@ -5,7 +5,7 @@
  */
 import { $, $$ } from "./dom.js";
 import { ctx } from "./context.js";
-import { EYE_ICON, EYE_OFF_ICON } from "./icons.js";
+import { EYE_ICON, EYE_OFF_ICON, setPalette } from "./icons.js";
 
 /**
  * Sfondo di ogni tinta nei due temi (barra di stato) e colore del filo d'accento nel mercurio (0–1).
@@ -44,6 +44,12 @@ export const TINT_NAMES = {
   volt: "Volt",
   laser: "Laser"
 };
+/** Accento di ogni tinta (come in app.css, tema chiaro): da qui nasce la palette Bicolore di icone e grafici. */
+export const TINT_ACCENTS = {
+  rosso: "#DD2E43", rosa: "#D72D7B", viola: "#8F50F0", blu: "#376CEF", turchese: "#258368",
+  oro: "#8C6A1C", champagne: "#8A5E4A", titanio: "#2C2E33", notte: "#22336B", ossidiana: "#1F4E4A",
+  ciano: "#00C8F5", fucsia: "#F01FC8", volt: "#D4FF00", laser: "#2F55FF"
+};
 export const tintOf = (settings) => (TINT_COLORS[settings.tint] ? settings.tint : "rosso");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -61,6 +67,10 @@ export function applyTheme() {
   if (meta) meta.content = TINT_COLORS[tint][theme];
   $$('input[name="cfg-theme"]').forEach((r) => { r.checked = r.value === pref; });
   $$('input[name="cfg-tint"]').forEach((r) => { r.checked = r.value === tint; });
+  const palette = ctx.store.data.settings.palette === "gioielli" ? "gioielli" : "bicolore";
+  setPalette(palette, TINT_ACCENTS[tint]);
+  root.dataset.palette = palette;
+  $$('input[name="cfg-palette"]').forEach((r) => { r.checked = r.value === palette; });
   const now = $("#tint-current");
   if (now) now.textContent = TINT_NAMES[tint];
 }
@@ -93,5 +103,11 @@ export function initTheme() {
   $$('input[name="cfg-tint"]').forEach((r) => r.addEventListener("change", () => {
     ctx.store.setSetting("tint", r.value);
     applyTheme();
+    ctx.actions.renderAll(); /* icone e grafici seguono la tinta */
+  }));
+  $$('input[name="cfg-palette"]').forEach((r) => r.addEventListener("change", () => {
+    ctx.store.setSetting("palette", r.value);
+    applyTheme();
+    ctx.actions.renderAll();
   }));
 }

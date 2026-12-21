@@ -1,7 +1,7 @@
 /** Righe riutilizzate in più schermate: movimento, piano di accumulo, spesa fissa. */
 import { escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, INCOME_COLOR, REPEAT_ICON, STATE_ICONS, catColor } from "./icons.js";
+import { ICONS, INCOME_COLOR, REPEAT_ICON, STATE_ICONS, catColor, catIcon } from "./icons.js";
 import { goalPlan } from "../core/goals.js";
 import { formatValuta } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
@@ -25,12 +25,12 @@ export function createTxElement(tx, { withDate = true } = {}) {
   const cat = findCategory(tx.categoryId) || FALLBACK_CATEGORY;
   const isInc = tx.type === "income";
   const dateFormatted = shortDate(parseLocalDateString(tx.date));
-  el.style.setProperty("--c", isInc ? INCOME_COLOR : catColor(cat.key));
+  el.style.setProperty("--c", isInc ? INCOME_COLOR : catColor(cat));
   const title = tx.note || (isInc ? "Entrata extra" : cat.nome);
   const auto = isAutoPosted(tx);
   const kind = isInc ? "Entrata extra" : auto ? `<span class="auto-tag">${REPEAT_ICON}Fissa automatica</span>` : escapeHtml(cat.nome);
   el.innerHTML = `
-        <span class="ic">${isInc ? ICONS.income : (ICONS[cat.key] || ICONS.varie)}</span>
+        <span class="ic">${isInc ? ICONS.income : catIcon(cat)}</span>
         <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${withDate ? `${kind} · ${dateFormatted}` : kind}</span></span>
         <span class="item-amt money ${isInc ? "pos" : ""}">${isInc ? "+" : "−"}${formatValuta(tx.amountCents)}</span>`;
   el.setAttribute("aria-label", `${title}, ${isInc ? "entrata" : auto ? "spesa fissa automatica" : "uscita"} di ${formatValuta(tx.amountCents)}, ${dateFormatted}. Modifica`);
@@ -92,9 +92,9 @@ function recurringSub(r) {
 export function recurringElement(r) {
   const el = rowElement("item");
   const cat = findCategory(r.categoryId) || { key: "varie" };
-  el.style.setProperty("--c", catColor(cat.key));
+  el.style.setProperty("--c", catColor(cat));
   el.innerHTML = `
-          <span class="ic">${ICONS[cat.key] || ICONS.varie}</span>
+          <span class="ic">${catIcon(cat)}</span>
           <span class="item-meta"><span class="item-title">${escapeHtml(r.name)}</span><span class="item-sub">${recurringSub(r)}</span></span>
           <span class="item-amt money">${formatValuta(r.amountCents)}${r.frequency !== "monthly" ? `<small>${formatValuta(monthlyShare(r))}/mese</small>` : ""}</span>`;
   el.addEventListener("click", () => ctx.actions.openRecurringModal(r));

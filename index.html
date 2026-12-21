@@ -205,11 +205,11 @@
           <div class="pay-nav"><button type="button" class="btn btn-ink" id="pay-yes">Sì</button><button type="button" class="btn btn-field" id="pay-other">Altro importo</button></div>
         </article>
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
+          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Puoi spendere oggi</p><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
           <h1 class="big money" id="hero-num"></h1>
           <p class="sub" id="hero-sub"></p>
           <div class="today" id="hero-today">
-            <div class="today-r"><p class="today-k" id="today-k">Puoi spendere oggi</p><p class="today-v money" id="today-v"></p></div>
+            <div class="today-r"><p class="today-k" id="today-k">Saldo del ciclo</p><p class="today-v money" id="today-v"></p></div>
             <p class="today-s" id="today-s"></p>
           </div>
           <div class="hg" id="hourglass">
@@ -239,36 +239,28 @@
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
-          <article class="glass card tile w2">
-            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2></span><span>tocca e scorri</span></div>
-            <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
-            <div class="plot money" id="lc"></div>
-            <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
-            <div class="fc-foot">
-              <button type="button" class="tile-link" id="btn-fc-how" aria-haspopup="dialog">Come è calcolata la stima<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-            </div>
-          </article>
 
           <article class="glass card tile w2 t-cats" id="section-spese-categoria">
-            <div class="tile-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
+            <div class="tile-h"><h2>Spese per categoria</h2><small class="money sr-only" id="cat-total"></small></div>
             <div id="rings-scroll-list"></div>
           </article>
 
 
+
+          <article class="glass card tile w2">
+            <div class="card-h"><h2>Ultimi movimenti</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
+            <div id="recent-transactions-list"></div>
+            <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
+          </article>
           <article class="glass card tile w2 t-sv" id="savings-card" aria-labelledby="sv-title">
-            <div class="tile-h"><h2 id="sv-title">I tuoi risparmi</h2></div>
+            <div class="tile-h"><h2 id="sv-title">Patrimonio</h2><button type="button" class="link-btn" id="oggi-pt">Apri</button></div>
             <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
-            <p class="tile-n" id="saved-note">messi da parte finora</p>
+            <p class="tile-n" id="saved-note">netto, tra conto, fondi e investimenti</p>
+            <div class="pt-mini-bar" id="oggi-pt-bar" aria-hidden="true"></div>
             <div class="sv-lines">
               <p class="sv-line" id="sv-rate"></p>
               <p class="sv-line" id="sv-months"></p>
             </div>
-          </article>
-
-          <article class="glass card tile w2">
-            <div class="card-h"><h2>Ultimi movimenti</h2><small id="badge-totale-movimenti">0</small></div>
-            <div id="recent-transactions-list"></div>
-            <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
           </article>
           <article class="glass card backup-card w2 hidden" id="backup-card" aria-labelledby="backup-card-title">
             <div class="backup-h"><span class="ic" style="--c:#236EEF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
@@ -337,13 +329,14 @@
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
         <h1 class="title-l">Piano</h1>
-        <div class="seg plan-seg" role="radiogroup" aria-label="Cosa vuoi vedere" style="--n:2">
-          <label><input type="radio" name="plan-part" value="mese" checked><span>Il mese</span></label>
-          <label><input type="radio" name="plan-part" value="risparmi"><span>I risparmi</span></label>
-        </div>
 
-        <div class="plan-part" id="plan-mese">
         <article class="glass card" id="plan-summary" aria-label="Come si divide lo stipendio"></article>
+
+        <article class="glass card plan-flow" id="plan-flow" aria-labelledby="plan-flow-title" style="margin-top:12px">
+          <div class="card-h"><h2 id="plan-flow-title">Dove va il risparmio</h2><button type="button" class="link-btn" id="btn-flow-pt">Patrimonio</button></div>
+          <div id="plan-flow-body"></div>
+          <div class="fc-foot"><button type="button" class="tile-link" id="btn-fc-how" aria-haspopup="dialog">Come è calcolato l’avanzo previsto<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        </article>
 
         <details class="glass card stip-card" id="sub-stipendio" style="margin-top:12px">
           <summary class="stip-sum"><span class="setting-copy"><b>Stipendio e ciclo</b><small id="stip-sum-sub">Registra lo stipendio quando arriva</small></span><span class="link-btn stip-open" aria-hidden="true">Registra</span></summary>
@@ -377,26 +370,35 @@
           <p class="card-note" id="pnote-3" hidden>Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
           <div id="limits-list"></div>
         </article>
-        </div>
 
-        <div class="plan-part" id="plan-risparmi" hidden>
+      </section>
+
+      <!-- ================= PATRIMONIO ================= -->
+      <section id="view-patrimonio" class="view hidden" aria-label="Patrimonio">
+        <h1 class="title-l">Patrimonio</h1>
+        <article class="glass card pt-card" id="pt-summary" aria-labelledby="pt-title"></article>
+        <div class="pt-actions">
+          <button type="button" class="btn btn-soft" id="btn-pt-move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Sposta soldi</button>
+          <button type="button" class="btn" id="btn-pt-account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Aggiungi conto</button>
+        </div>
+        <div id="pt-classes"></div>
+        <h2 class="pt-h" id="pt-conto-title">Sul conto</h2>
         <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
           <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
           <div id="lq-body"></div>
         </article>
 
-        <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
+        <article class="glass card ef-card" id="sub-fondo" aria-labelledby="ef-title">
           <div class="card-h"><span class="card-h-start"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-4" aria-label="Spiegazione: Fondo di emergenza">i</button></span><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
           <p class="card-note" id="pnote-4" hidden>I soldi per vivere qualche mese senza stipendio. Stanno sul conto, pronti da usare.</p>
           <div id="ef-body"></div>
         </article>
 
-        <article class="glass card cassa-card" id="sub-cassa" style="margin-top:12px" aria-labelledby="cassa-title">
+        <article class="glass card cassa-card" id="sub-cassa" aria-labelledby="cassa-title">
           <div class="card-h"><span class="card-h-start"><h2 id="cassa-title">Cassa risparmi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span></div>
           <p class="card-note" id="pnote-5" hidden>Qui arrivano i risparmi di ogni ciclo chiuso. Tu decidi quanto va nel fondo, quanto resta liquido e quanto investire.</p>
           <div id="cassa-body"></div>
         </article>
-        </div>
       </section>
 
       <!-- ================= MENU ================= -->
@@ -448,10 +450,21 @@
               </fieldset>
               </div>
             </details>
+            <div class="row-title" id="palette-label" style="margin-top:12px">Colori di icone e grafici</div>
+            <div class="seg" role="radiogroup" aria-labelledby="palette-label" aria-describedby="palette-note" style="margin:10px 0 4px;--n:2">
+              <label><input type="radio" name="cfg-palette" value="bicolore"><span>Bicolore</span></label>
+              <label><input type="radio" name="cfg-palette" value="gioielli"><span>Classici</span></label>
+            </div>
+            <p class="hint" id="palette-note" style="text-align:left;margin:0 0 6px">Bicolore nasce dalla tinta e dal suo complementare: cambiando tinta cambiano insieme.</p>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
               <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
             </div>
+          </article>
+
+          <article class="glass card" id="menu-categorie" aria-labelledby="cat-menu-title">
+            <div class="card-h"><h2 id="cat-menu-title">Categorie</h2><button type="button" class="link-btn" id="btn-new-category">Nuova</button></div>
+            <div id="menu-cat-list" role="list"></div>
           </article>
 
           <article class="glass card" id="menu-promemoria">
@@ -542,10 +555,11 @@
       <span class="tab-mark" aria-hidden="true"></span>
       <button type="button" class="tab dock-slot" data-tab="oggi" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>Oggi</button>
       <button type="button" class="tab dock-slot" data-tab="movimenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Movimenti</button>
-      <span class="fab-slot"><button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+      <button type="button" class="tab dock-slot" data-tab="patrimonio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3.5 20h17"/></svg>Patrimonio</button>
       <button type="button" class="tab dock-slot" data-tab="fisse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Piano</button>
-      <button type="button" class="tab dock-slot" data-tab="impostazioni" id="utility-profile" aria-label="Menu e profilo"><span class="tab-av" id="utility-avatar" aria-hidden="true">FM</span>Menu</button>
     </div>
+    <!-- Staccato: il + vive fuori dalla capsula, sempre nello stesso punto sotto il pollice -->
+    <button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </nav>
 
   <!-- ================= GUIDA INTERATTIVA ================= -->
@@ -597,6 +611,77 @@
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-tx">Elimina</button>
         <button type="submit" class="btn btn-primary" id="btn-save-tx" disabled>Inserisci l’importo</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ================= PATRIMONIO: SPOSTA SOLDI ================= -->
+  <section id="modal-move" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-move-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-move-title">Sposta soldi</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-move" novalidate>
+      <p class="field-h" style="margin-top:0">Tra Cassa risparmi, fondo di emergenza e i tuoi obiettivi. Il totale non cambia: cambia solo a cosa sono destinati.</p>
+      <div class="field"><label class="label" for="mv-from">Da</label><select id="mv-from"></select></div>
+      <div class="field"><label class="label" for="mv-to">A</label><select id="mv-to"></select></div>
+      <div class="mv-new hidden" id="mv-new">
+        <div class="grid-2">
+          <div class="field"><label class="label" for="mv-new-name">Nome del fondo</label><input type="text" id="mv-new-name" maxlength="30" autocomplete="off" placeholder="Vacanza"></div>
+          <div class="field"><label class="label" for="mv-new-target">Obiettivo (€)</label><input type="text" id="mv-new-target" inputmode="decimal" autocomplete="off" placeholder="Facoltativo"></div>
+        </div>
+      </div>
+      <div class="field"><label class="label" for="mv-amount">Importo (€)</label><input type="text" id="mv-amount" inputmode="decimal" autocomplete="off" placeholder="500"></div>
+      <p class="hint money" id="mv-hint" aria-live="polite"></p>
+      <div class="btn-row"><button type="submit" class="btn btn-primary" id="mv-save">Sposta</button></div>
+    </form>
+  </section>
+
+  <!-- ================= PATRIMONIO: CONTO SCRITTO A MANO ================= -->
+  <section id="modal-account" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-account-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-account-title">Nuovo conto</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-account" novalidate>
+      <input type="hidden" id="ac-id" value="">
+      <div class="field"><label class="label" for="ac-kind">Tipo</label><select id="ac-kind"></select></div>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="ac-name">Nome</label><input type="text" id="ac-name" maxlength="30" autocomplete="off" placeholder="Conto titoli"></div>
+        <div class="field"><label class="label" for="ac-amount" id="ac-amount-label">Saldo (€)</label><input type="text" id="ac-amount" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <p class="hint" id="ac-hint" aria-live="polite">APEX non si collega a questo conto: aggiorna il saldo quando cambia.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft-danger hidden" id="ac-delete">Elimina</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= CATEGORIA ================= -->
+  <section id="modal-category" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-category-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-category-title">Nuova categoria</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-category" novalidate>
+      <input type="hidden" id="cat-id" value="">
+      <div class="cat-preview" aria-hidden="true"><span class="ic" id="cat-preview-ic"></span><b id="cat-preview-name">Categoria</b></div>
+      <div class="field"><label class="label" for="cat-name">Nome</label><input type="text" id="cat-name" maxlength="24" autocomplete="off" placeholder="Casa"></div>
+      <fieldset class="cat-pick"><legend class="label">Icona</legend><div class="cat-icons" id="cat-icons"></div></fieldset>
+      <fieldset class="cat-pick"><legend class="label">Colore</legend><div class="cat-tones" id="cat-tones"></div></fieldset>
+      <div class="setting" id="cat-hidden-row">
+        <div class="setting-copy"><label for="cat-hidden">Nascondi quando registri</label><small>Resta nei movimenti passati e nei grafici</small></div>
+        <span class="switch"><input type="checkbox" id="cat-hidden" role="switch"><span></span></span>
+      </div>
+      <div class="cat-del hidden" id="cat-del">
+        <div class="field"><label class="label" for="cat-move">Se la elimini, i suoi movimenti vanno in</label><select id="cat-move"></select></div>
+        <button type="button" class="btn btn-soft-danger btn-block" id="cat-delete">Elimina categoria</button>
+      </div>
+      <p class="form-error" id="cat-error" role="alert"></p>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">Salva</button></div>
     </form>
   </section>
 
@@ -710,6 +795,11 @@
     <form id="form-goal" novalidate>
       <input type="hidden" id="goal-edit-id" value="">
       <div class="field"><label class="label" for="goal-name">Nome</label><input type="text" id="goal-name" placeholder="Es. Vacanza o PAC ETF" required autocomplete="off"></div>
+      <div class="seg" role="radiogroup" aria-label="Che cos'è" style="--n:2;margin-top:10px">
+        <label><input type="radio" name="goal-kind" value="obiettivo" checked><span>Obiettivo</span></label>
+        <label><input type="radio" name="goal-kind" value="investimento"><span>Investimento</span></label>
+      </div>
+      <p class="hint" style="text-align:left;margin-top:4px">In Patrimonio gli obiettivi stanno tra i fondi protetti, gli investimenti a parte.</p>
       <div class="grid-2">
         <div class="field"><label class="label" for="goal-monthly">Quota a ciclo (€)</label><input type="text" id="goal-monthly" inputmode="decimal" placeholder="200" required autocomplete="off"></div>
         <div class="field"><label class="label" for="goal-current">Già accantonati (€)</label><input type="text" id="goal-current" inputmode="decimal" placeholder="0" autocomplete="off"></div>
