@@ -1,4 +1,4 @@
-/** Icone SVG e colori delle categorie (toni gioiello: bianco sopra ad almeno 4,5:1, almeno 3:1 sul fondo scuro). */
+/** Icone SVG e colori delle categorie: palette Bicolore (dalla tinta) o Classica (toni gioiello). */
 export const ICONS = {
   carburante: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17"/><path d="M13 10h4a2 2 0 0 1 2 2v8a2 2 0 0 0 4 0V9l-3-3"/><path d="M3 22h10M7 7h2"/></svg>`,
   auto: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11 2 11.5 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>`,
@@ -8,6 +8,18 @@ export const ICONS = {
   salute: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
   lavoro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
   varie: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+  casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
+  spesa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 2-1.5L21.5 8H6"/></svg>`,
+  ristorante: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2"/><path d="M17 22V2c-2.5 1.5-4 4-4 8h4"/></svg>`,
+  viaggi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+  regali: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`,
+  animali: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c-2.8 0-5 3.2-5 5.5 0 1.7 1.3 2.5 2.8 2.5 1 0 1.5-.5 2.2-.5s1.2.5 2.2.5c1.5 0 2.8-.8 2.8-2.5 0-2.3-2.2-5.5-5-5.5z"/></svg>`,
+  istruzione: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6"/></svg>`,
+  sport: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>`,
+  bambini: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>`,
+  bollette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  telefono: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>`,
+  bellezza: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 4-6 6.5-6 10a6 6 0 0 0 12 0c0-3.5-3-6-6-10z"/></svg>`,
   income: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M17 17H7V7"/></svg>`,
   saving: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>`,
   goal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>`
@@ -16,11 +28,76 @@ export const CAT_COLORS = {
   carburante: "#A46722", auto: "#236EEF", svago: "#D62D7E", shopping: "#924DF0",
   abbonamenti: "#257F93", salute: "#258463", lavoro: "#6E5FF0", varie: "#6B6E76"
 };
-export const catColor = (key) => CAT_COLORS[key] || CAT_COLORS.varie;
-const lum = (n) => {
+/** Icone che si possono scegliere per una categoria, nell'ordine del foglio. */
+export const CATEGORY_ICONS = ["casa", "spesa", "ristorante", "viaggi", "regali", "animali", "istruzione", "sport", "bambini", "bollette", "telefono", "bellezza",
+  "carburante", "auto", "svago", "shopping", "abbonamenti", "salute", "lavoro", "varie"];
+/** Tono di base delle categorie di sempre (posto nella tavolozza da 12). */
+const DEFAULT_TONES = { carburante: 0, auto: 1, svago: 3, shopping: 2, abbonamenti: 5, salute: 4, lavoro: 7, varie: 11 };
+/** Toni pieni "Classici": i primi otto sono quelli di sempre. */
+const JEWELS = ["#A46722", "#236EEF", "#924DF0", "#D62D7E", "#258463", "#257F93", "#C2412D", "#6E5FF0", "#8C6A1C", "#2F55B8", "#9A3F8F", "#6B6E76"];
+
+const hexToRgb = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgbToHex = (r, g, b) => `#${[r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+function rgbToHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function hslToHex(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+const mix = (hex, to, t) => { const a = hexToRgb(hex), b = hexToRgb(to); return rgbToHex(...a.map((v, i) => v + (b[i] - v) * t)); };
+
+/**
+ * Scurisce un colore (passi del 5%) finché il simbolo bianco sopra si legge almeno 3:1
+ * (WCAG 1.4.11, elementi grafici). Il fondo scuro dell'app resta comunque distinguibile.
+ */
+export function ensureGlyph(hex, min = 3) {
+  let c = hex;
+  for (let i = 0; i < 30 && 1.05 / (lum(parseInt(c.slice(1), 16)) + 0.05) < min; i++) c = mix(c, "#000000", 0.05);
+  return c;
+}
+
+/**
+ * Bicolore: dodici toni nati dalla tinta dell'app e dal suo complementare (tonalità +180°),
+ * alternati e variati in chiarezza. Cambiando tinta, cambiano tutti insieme.
+ */
+export function bicolorePalette(accHex) {
+  const [h] = rgbToHsl(hexToRgb(accHex));
+  const acc = accHex.toUpperCase();
+  const comp = hslToHex(h + 180, 0.55, 0.3);
+  const raw = [
+    acc, comp, mix(ensureGlyph(acc), "#000000", 0.4), hslToHex(h + 180, 0.5, 0.42),
+    hslToHex(h + 22, 0.62, 0.42), hslToHex(h + 202, 0.45, 0.24), mix(acc, "#FFFFFF", 0.3), mix(comp, "#FFFFFF", 0.3),
+    hslToHex(h - 22, 0.6, 0.36), hslToHex(h + 158, 0.5, 0.34), mix(acc, "#000000", 0.55), hslToHex(h, 0.18, 0.45)
+  ];
+  return raw.map((c) => ensureGlyph(c));
+}
+
+/** Stato corrente dei colori: lo aggiorna applyTheme() quando cambiano tinta o palette. */
+const pal = { mode: "bicolore", tones: bicolorePalette("#DD2E43") };
+export function setPalette(mode, accHex) {
+  pal.mode = mode === "gioielli" ? "gioielli" : "bicolore";
+  pal.tones = pal.mode === "gioielli" ? JEWELS.slice() : bicolorePalette(accHex);
+}
+/** I dodici toni della palette in uso (per la scelta del colore di una categoria). */
+export const paletteTones = () => pal.tones.slice();
+
+const toneOf = (cat) => (Number.isInteger(cat && cat.tone) ? cat.tone : DEFAULT_TONES[cat && cat.key] ?? 7);
+/** Colore di una categoria (oggetto categoria o chiave di quelle di sempre). */
+export const catColor = (cat) => pal.tones[toneOf(typeof cat === "string" ? { key: cat } : cat) % pal.tones.length];
+/** Icona di una categoria: quella scelta, altrimenti quella della sua chiave. */
+export const catIcon = (cat) => (cat && ICONS[cat.icon]) || (cat && ICONS[cat.key]) || ICONS.varie;
+function lum(n) {
   const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-};
+}
 const DARK_L = 0.0033; /* luminanza di #0A0A0C */
 /** Testo leggibile sopra un colore pieno: bianco o quasi nero, quello con il contrasto più alto. */
 export function inkOn(hex) {

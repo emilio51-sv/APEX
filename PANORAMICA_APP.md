@@ -195,11 +195,14 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 - `sw.js`: Service worker con cache versionata di tutti i file e pulizia automatica delle vecchie cache.
 - `.nojekyll`: File vuoto che impedisce a GitHub Pages di ignorare file di sistema.
 
-## Navigazione (dopo la revisione)
-- **Oggi**: quota con le due barre, prossimi addebiti, saldo del ciclo con ritmo e stima, categorie con limiti, conto esplicito del ciclo (entrate − fisse − risparmio − obiettivi = spendibile), ultimi 5 movimenti.
-- **Movimenti**: ciclo selezionato con grafico della spesa giornaliera, archivio "Cicli passati" (tocca per riaprire il riepilogo), ricerca, filtri ed esporta CSV.
-- **Piano**: riepilogo, stipendio e ciclo, risparmio mensile (con i risparmi accantonati), spese fisse, obiettivi, limiti per categoria.
-- **Menu** (barra in basso): solo preferenze: aspetto, modalità rapida, promemoria, backup, azzeramento.
+## Navigazione (schema v22: Patrimonio, categorie, Staccato, Bicolore)
+- **Barra "Staccato"**: capsula con Oggi, Movimenti, Patrimonio, Piano; il + è un tasto tondo a parte, sulla destra. Il **Menu** si apre dalla foto profilo in alto (un secondo tocco torna a Oggi).
+- **Oggi**: in grande quanto puoi spendere oggi, sotto il saldo del ciclo e la barra del budget (con "Budget del ciclo" si apre la composizione). Poi prossimi addebiti, ciambella delle spese per categoria (finitura gioielli, legenda con quota e importo, avvisi dei limiti con icona e parole, tocco → Movimenti filtrati), ultimi 3 movimenti con "Tutti", card Patrimonio (netto, barra per classe, mesi coperti). Il grafico "Andamento del ciclo" non c'è più: la stima resta nel Piano.
+- **Movimenti**: invariata.
+- **Patrimonio** (`ui/patrimonio.js`, `core/patrimonio.js`): patrimonio netto, barra per classe (Conti e liquidità, Fondi protetti, Investimenti, Altro, Debiti), classi apribili con le voci. "Sposta soldi" tra Cassa, fondo di emergenza e obiettivi, anche verso un fondo nuovo (es. vacanza), annullabile (`savingsMoves` con `kind: "sposta"`). "Aggiungi conto" per conto titoli, crypto, buoni, crediti, carte e prestiti scritti a mano (`accounts`). Sotto, le card di sempre spostate dal Piano: Liquidità totale, Fondo di emergenza, Cassa risparmi. Gli investimenti valgono il versato o il valore scritto: niente prezzi di mercato.
+- **Piano**: riepilogo, "Dove va il risparmio" (quote degli obiettivi, risparmio mensile e avanzo previsto, con la classe del Patrimonio in cui finiscono), stipendio e ciclo, spese fisse, PAC e obiettivi (ora con tipo Obiettivo o Investimento), limiti per categoria.
+- **Menu**: aspetto (tema, tinta, colori Bicolore o Classici), modalità rapida, **Categorie** (crea, rinomina, icona, colore, nascondi, elimina spostando i movimenti), promemoria, Trade Republic, assistente, guida, backup.
+- **Colori** (`ui/icons.js`): Bicolore = dodici toni dalla tinta e dal suo complementare (+180°), scuriti finché il simbolo bianco resta ad almeno 3:1; Classici = i toni gioiello di sempre. Icone, ciambella e barre usano gli stessi toni.
 
 ## Modifiche a cicli chiusi (`core/closed.js`)
 Movimenti e stipendi si possono inserire, modificare o eliminare anche con una data passata. Se toccano un ciclo già chiuso, le fotografie dei cicli (`cycleSnapshots`) si ricalcolano sui movimenti attuali mantenendo le regole di allora (quota delle spese fisse, accantonamento, risparmio mensile); il riporto (risparmi o debito) sui cicli successivi si aggiorna. Uno stipendio con data passata può dividere un ciclo chiuso in due: il nuovo ciclo eredita le regole di quello che lo conteneva. Prima di salvare, il foglio della spesa e il riquadro dello stipendio mostrano cosa cambia; dopo, l'avviso lo ripete (con Annulla per le spese).

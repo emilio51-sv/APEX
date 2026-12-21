@@ -34,7 +34,7 @@ describe("migrazioni", () => {
     /* unica differenza voluta: le entrate extra perdono la categoria */
     assert.deepEqual(data.transactions, before.transactions.map(({ categoryId, ...t }) => (t.type === "income" ? t : { ...t, categoryId })));
     assert.deepEqual(data.recurring.map(({ autoPost, startDate, postedThrough, ...r }) => r), before.recurring);
-    assert.deepEqual(data.goals.map(({ deadline, fromSaving, ...g }) => g), before.goals);
+    assert.deepEqual(data.goals.map(({ deadline, fromSaving, kind, ...g }) => g), before.goals);
     assert.deepEqual(data.settings.payrollPayments, before.settings.payrollPayments);
     /* stessi calcoli a parità di fine ciclo (dalla v21 il ciclo aperto finisce il 27) */
     const a = computeFinancials({ ...before, settings: { ...before.settings, cycleEndDay: 27 } }, NOW), b = computeFinancials(data, NOW);

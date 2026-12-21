@@ -14,9 +14,9 @@ import { parseAmountInput } from "../data/validate.js";
 import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { goToFondo } from "./fondo.js";
+import { patrimonioNumbers, classBar } from "./patrimonio.js";
 import { savingsLedger } from "../core/cassa.js";
 import { totalLiquidity, anchorLiquidity } from "../core/liquidita.js";
-import { showSub } from "./fisse.js";
 import { savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 
 const pct = (r) => `${Math.round(r * 100)}%`;
@@ -71,9 +71,15 @@ function monthsLine(fin) {
 }
 
 export function renderKpiTiles(fin) {
+  /* in Oggi: il patrimonio netto, se è noto; altrimenti quanto hai messo da parte finora */
+  const { nw } = patrimonioNumbers(ctx.store.data);
   const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
-  setAmount($("#saved-total"), s.totalCents);
-  $("#saved-note").textContent = s.cycles ? `messi da parte in ${s.cycles} ${s.cycles === 1 ? "mese" : "mesi"}` : "crescono a ogni stipendio";
+  setAmount($("#saved-total"), nw.known ? nw.netCents : s.totalCents);
+  $("#saved-note").textContent = nw.known ? "netto, tra conto, fondi e investimenti"
+    : s.cycles ? `messi da parte in ${s.cycles} ${s.cycles === 1 ? "mese" : "mesi"}` : "crescono a ogni stipendio";
+  const bar = $("#oggi-pt-bar");
+  bar.innerHTML = nw.known ? classBar(nw) : "";
+  bar.classList.toggle("hidden", !nw.known);
   rateLine(fin);
   monthsLine(fin);
 }
@@ -121,7 +127,7 @@ export function initKpi() {
   $("#savings-card").addEventListener("click", (e) => {
     if (e.target.closest("[data-liq]")) openLiquidity();
     else if (e.target.closest("[data-fondo]")) goToFondo();
-    else if (e.target.closest("[data-lq]")) { ctx.actions.switchTab("fisse"); showSub("sub-liquidita"); }
+    else if (e.target.closest("[data-lq]") || e.target.closest("[data-pt]")) ctx.actions.switchTab("patrimonio");
   });
   $("#form-liquidity").addEventListener("submit", saveLiquidity);
   $("#btn-delete-liq").addEventListener("click", () => { $("#liq-input").value = ""; $("#form-liquidity").requestSubmit(); });

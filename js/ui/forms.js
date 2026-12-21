@@ -1,7 +1,7 @@
 /** Fogli di inserimento: movimento (con voce), spesa fissa, piano di accumulo. */
 import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, BACKSPACE_ICON, catColor } from "./icons.js";
+import { ICONS, BACKSPACE_ICON, catColor, catIcon } from "./icons.js";
 import { todayQuota, previewHero, rippleHero, heroStatus } from "./home.js";
 import { limitNotice, spentByCategory } from "./limits.js";
 import { notifyLogged } from "./reminder.js";
@@ -157,6 +157,7 @@ function syncTxTitle() {
  * riempire i campi di un movimento nuovo (per esempio una spesa proposta dall'assistente).
  */
 export function openTxModal(tx = null, { asNew = false } = {}) {
+  renderCategoryChips();
   clearAmountError();
   const delBtn = $("#btn-delete-tx");
   if (tx) {
@@ -307,13 +308,15 @@ function orderCategoryChips() {
   const order = categoriesByUse([...labels.keys()], ctx.store.data.transactions, new Date());
   order.forEach((id) => container.appendChild(labels.get(id)));
   container.scrollLeft = 0;
-  return labels.get(order[0])?.querySelector("input") || null;
+  const firstShown = order.find((id) => !labels.get(id).hidden) || order[0];
+  return labels.get(firstShown)?.querySelector("input") || null;
 }
 
 function checkCategory(id) {
   const rad = $$('input[name="tx-category"]').find((r) => r.value === id);
   if (!rad) return;
   rad.checked = true;
+  rad.closest(".chip").hidden = false; /* una categoria nascosta riappare se il movimento la usa */
   rad.closest(".chip").scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
@@ -328,8 +331,8 @@ function renderFrequent(show) {
   $("#tx-freq-list").innerHTML = frequent.map((f, i) => {
     const cat = cats.find((c) => c.id === f.categoryId);
     const name = f.note || (cat ? cat.nome : "Spesa");
-    return `<button type="button" class="fq" data-i="${i}" aria-pressed="false" style="--c:${catColor(cat?.key || "varie")}" aria-label="${escapeHtml(name)}, ${escapeHtml(formatValuta(f.amountCents))}">`
-      + `<span class="ic" aria-hidden="true">${ICONS[cat?.key] || ICONS.varie}</span><span>${escapeHtml(name)}</span><b class="money">${escapeHtml(shortAmount(f.amountCents))} €</b></button>`;
+    return `<button type="button" class="fq" data-i="${i}" aria-pressed="false" style="--c:${catColor(cat || "varie")}" aria-label="${escapeHtml(name)}, ${escapeHtml(formatValuta(f.amountCents))}">`
+      + `<span class="ic" aria-hidden="true">${catIcon(cat)}</span><span>${escapeHtml(name)}</span><b class="money">${escapeHtml(shortAmount(f.amountCents))} €</b></button>`;
   }).join("");
   $("#tx-freq-list").scrollLeft = 0;
 }
@@ -345,22 +348,27 @@ function pickFrequent(i) {
   updateTx();
 }
 
-/** Categorie nel foglio movimento e nel filtro di "Movimenti". */
-function initCategoryChips() {
+/** Categorie nel foglio movimento e nel filtro di "Movimenti"; si ridisegnano quando cambiano categorie o colori. */
+export function renderCategoryChips() {
   const container = $("#category-chips-list");
   const filterSelect = $("#select-category-filter");
+  const keep = filterSelect.value;
   container.innerHTML = "";
-  ctx.store.data.categories.forEach((cat, index) => {
+  filterSelect.querySelectorAll('option:not([value="all"])').forEach((o) => o.remove());
+  const first = (ctx.store.data.categories.find((c) => !c.hidden) || ctx.store.data.categories[0] || {}).id;
+  ctx.store.data.categories.forEach((cat) => {
     const label = document.createElement("label");
     label.className = "chip";
-    label.style.setProperty("--c", catColor(cat.key));
-    label.innerHTML = `<input type="radio" name="tx-category" value="${escapeHtml(cat.id)}" ${index === 0 ? "checked" : ""}><span><span class="ic">${ICONS[cat.key] || ICONS.varie}</span>${escapeHtml(cat.nome)}</span>`;
+    label.hidden = Boolean(cat.hidden);
+    label.style.setProperty("--c", catColor(cat));
+    label.innerHTML = `<input type="radio" name="tx-category" value="${escapeHtml(cat.id)}" ${cat.id === first ? "checked" : ""}><span><span class="ic">${catIcon(cat)}</span>${escapeHtml(cat.nome)}</span>`;
     container.appendChild(label);
     const opt = document.createElement("option");
     opt.value = cat.id;
     opt.textContent = cat.nome;
     filterSelect.appendChild(opt);
   });
+  filterSelect.value = [...filterSelect.options].some((o) => o.value === keep) ? keep : "all";
 }
 
 /* =========================================================
@@ -459,6 +467,7 @@ export function openGoalModal(goal = null) {
     $("#goal-target").value = goal.targetCents ? centsToInput(goal.targetCents) : "";
     $("#goal-deadline").value = goal.deadline || "";
     $("#goal-from-saving").checked = goal.fromSaving === true;
+    document.querySelector(`input[name="goal-kind"][value="${goal.kind === "investimento" ? "investimento" : "obiettivo"}"]`).checked = true;
     delBtn.classList.remove("hidden");
   } else {
     $("#modal-goal-title").textContent = "Nuovo piano di accumulo";
@@ -469,6 +478,7 @@ export function openGoalModal(goal = null) {
     $("#goal-target").value = "";
     $("#goal-deadline").value = "";
     $("#goal-from-saving").checked = (ctx.store.data.settings.monthlySavingCents || 0) > 0;
+    document.querySelector('input[name="goal-kind"][value="obiettivo"]').checked = true;
     delBtn.classList.add("hidden");
   }
   updateGoalSuggest();
@@ -520,6 +530,7 @@ function submitGoal(e) {
     targetCents: target.cents,
     deadline: isDateString($("#goal-deadline").value) ? $("#goal-deadline").value : null,
     fromSaving: $("#goal-from-saving").checked,
+    kind: document.querySelector('input[name="goal-kind"]:checked')?.value === "investimento" ? "investimento" : "obiettivo",
     /* il saldo scritto è quello di oggi: la quota del ciclo in corso è già dentro */
     creditedCycle: getPayrollCycle(store.data.settings, store.now()).startStr
   });
@@ -538,13 +549,13 @@ function deleteGoal() {
 }
 
 export function initForms() {
-  initCategoryChips();
+  renderCategoryChips();
   onSheetsClosed(stopVoice);
 
   initKeypad();
   onSheetsClosed(() => previewHero(null));
   $$('input[name="tx-type"]').forEach((r) => r.addEventListener("change", () => { syncTxTitle(); updateTx(); }));
-  $$('input[name="tx-category"]').forEach((r) => r.addEventListener("change", () => { catTouched = true; updateTx(); }));
+  $("#category-chips-list").addEventListener("change", (e) => { if (e.target.name === "tx-category") { catTouched = true; updateTx(); } });
   $("#tx-freq-list").addEventListener("click", (e) => { const b = e.target.closest(".fq"); if (b) pickFrequent(Number(b.dataset.i)); });
   $("#tx-note").addEventListener("input", () => {
     if (catTouched || $("#tx-edit-id").value) return;

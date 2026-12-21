@@ -10,8 +10,7 @@ import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
 import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
-import { renderFondo, renderCassa } from "./fondo.js";
-import { renderLiquidita } from "./liquidita.js";
+import { renderPlanFlow } from "./patrimonio.js";
 
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
@@ -111,9 +110,7 @@ export function renderFisseView() {
   const { store } = ctx;
   renderPlanSummary();
   renderSalary();
-  renderLiquidita();
-  renderCassa();
-  renderFondo();
+  renderPlanFlow();
   const recList = $("#recurring-list");
   recList.innerHTML = "";
   const recs = store.data.recurring || [];
@@ -129,35 +126,24 @@ export function renderFisseView() {
   renderLimits();
 }
 
-/** Mostra una delle due parti del Piano: "mese" (lo stipendio e le sue regole) o "risparmi" (i soldi da parte). */
-export function setPlanPart(part) {
-  const input = document.querySelector(`input[name="plan-part"][value="${part}"]`);
-  if (input) input.checked = true;
-  $("#plan-mese").hidden = part !== "mese";
-  $("#plan-risparmi").hidden = part !== "risparmi";
-}
-
-/** Porta in vista una sezione del Piano, aprendo la parte che la contiene. */
+/** Porta in vista una sezione del Piano o del Patrimonio, aprendo la scheda che la contiene. */
 export function showSub(id) {
   const el = $(`#${id}`);
   if (!el) return;
-  setPlanPart(el.closest("#plan-risparmi") ? "risparmi" : "mese");
+  const tab = el.closest("#view-patrimonio") ? "patrimonio" : "fisse";
+  if (ctx.state.activeTab !== tab) ctx.actions.switchTab(tab);
   if (el.tagName === "DETAILS") el.open = true;
   setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
 }
 
 export function initFisse() {
-  /* le spiegazioni del Piano stanno dietro una "i": chi apre l'app ogni giorno vede solo i numeri */
-  $("#view-fisse").addEventListener("click", (e) => {
+  /* le spiegazioni stanno dietro una "i": chi apre l'app ogni giorno vede solo i numeri */
+  ["#view-fisse", "#view-patrimonio"].forEach((v) => $(v).addEventListener("click", (e) => {
     const btn = e.target.closest(".info-btn");
     if (!btn) return;
     const note = document.getElementById(btn.getAttribute("aria-controls"));
     note.hidden = !note.hidden;
     btn.setAttribute("aria-expanded", String(!note.hidden));
-  });
-  document.querySelectorAll('input[name="plan-part"]').forEach((r) => r.addEventListener("change", () => {
-    setPlanPart(r.value);
-    window.scrollTo({ top: 0 });
   }));
   $("#plan-summary").addEventListener("click", (e) => {
     const go = e.target.closest("[data-plan]");

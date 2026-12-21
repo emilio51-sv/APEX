@@ -26,11 +26,14 @@
  *  19    Cassa risparmi: `savingsMoves` [{ id, kind: "destina"|"spesa", date, ... }] (vedi core/cassa.js)
  *  20    `settings.bank`: controllo delle spese da Trade Republic (vedi core/banca.js), spento di base
  *  21    `settings.cycleEndDay`: giorno del mese in cui finisce il ciclo (1–31, di base 27); lo stipendio è atteso il giorno dopo
+ *  22    Patrimonio e categorie: `accounts` [{ id, name, kind, cents, date }] (conti scritti a mano, vedi core/patrimonio.js);
+ *        `goals[].kind` "obiettivo"|"investimento"; `settings.palette` "bicolore"|"gioielli"; categorie personalizzate
+ *        (`categories[].icon`, `tone`, `hidden`); `savingsMoves` con `kind: "sposta"` (soldi tra Cassa, fondo e obiettivi)
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
 import { DEFAULT_BANK } from "../core/banca.js";
 
-export const SCHEMA_VERSION = 21;
+export const SCHEMA_VERSION = 22;
 export const STORAGE_KEY = "apex2_master_v1";
 export const LEGACY_KEYS = ["apex2_data_v2", "apex2_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -45,6 +48,8 @@ export const TINTS = [
   "ciano", "fucsia", "volt", "laser"
 ];
 export const TX_TYPES = ["expense", "income"];
+/** Colori di icone e grafici: Bicolore nasce dalla tinta, Gioielli sono i toni pieni di sempre. */
+export const PALETTES = ["bicolore", "gioielli"];
 
 export const DEFAULT_CATEGORIES = [
   { id: "carburante", nome: "Benzina", key: "carburante" },
@@ -62,7 +67,7 @@ export const DEFAULT_SETTINGS = {
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
   reminder: { enabled: false, hour: 21, endpoint: null, always: false }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
   backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, emergencyMonths: 3,
-  bank: { ...DEFAULT_BANK, txs: [], dismissed: [] }
+  bank: { ...DEFAULT_BANK, txs: [], dismissed: [] }, palette: "bicolore"
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
@@ -88,6 +93,7 @@ export function createInitialData() {
     cycleSnapshots: [],
     netWorth: [],
     savingsMoves: [],
+    accounts: [],
     quarantine: []
   };
 }

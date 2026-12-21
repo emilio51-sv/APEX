@@ -157,3 +157,26 @@ export function drawBars(els, fin, quotaCents = null) {
     setHead(i);
   }, () => { sel.setAttribute("opacity", 0); setHead(null); });
 }
+
+/**
+ * Ciambella delle categorie con finitura "gioielli": spicchi pieni separati da un filo, poi in CSS
+ * un riflesso metallico (luce in alto a sinistra, ombra in basso) uguale a quello delle icone.
+ * @param {Element} el
+ * @param {Array<{ cents: number, color: string }>} slices
+ * @param {string} label descrizione completa per VoiceOver
+ */
+export function drawDonut(el, slices, label) {
+  const total = slices.reduce((t, s) => t + s.cents, 0);
+  if (!el || total <= 0) return;
+  const gap = slices.length > 1 ? 0.6 : 0; /* gradi di filo tra uno spicchio e l'altro */
+  let at = 0;
+  const stops = slices.map((s) => {
+    const deg = (s.cents / total) * 360;
+    const a = at, b = at + deg;
+    at = b;
+    return `${s.color} ${(a + gap / 2).toFixed(2)}deg ${Math.max(a + gap / 2, b - gap / 2).toFixed(2)}deg, transparent ${Math.max(a + gap / 2, b - gap / 2).toFixed(2)}deg ${b.toFixed(2)}deg`;
+  });
+  el.style.setProperty("--slices", `conic-gradient(from -90deg, ${stops.join(", ")})`);
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", label);
+}

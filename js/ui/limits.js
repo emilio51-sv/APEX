@@ -1,7 +1,7 @@
 /** Limiti di spesa per categoria: elenco nel Piano, foglio di modifica, avviso dopo una spesa. */
 import { $, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, STATE_ICONS, catColor } from "./icons.js";
+import { ICONS, STATE_ICONS, catColor, catIcon } from "./icons.js";
 import { openSheet, closeAllModals } from "./sheets.js";
 import { formatValuta, centsToInput } from "../core/money.js";
 import { computeFinancials, categoryBreakdown, crossedLimit, limitStatus } from "../core/budget.js";
@@ -29,8 +29,8 @@ export function renderLimits() {
     const sub = lim
       ? `<span class="lim" data-s="${st}">${STATE_ICONS[st]}${formatValuta(spent[c.id] || 0)} di ${formatValuta(lim)}</span>`
       : (spent[c.id] ? `Nessun limite · spesi ${formatValuta(spent[c.id])}` : "Nessun limite");
-    return `<div class="item" role="button" tabindex="0" data-limit="${escapeHtml(c.id)}" style="--c:${catColor(c.key)}" aria-label="${escapeHtml(c.nome)}: ${lim ? `limite ${formatValuta(lim)}` : "nessun limite"}. Modifica">
-      <span class="ic">${ICONS[c.key] || ICONS.varie}</span>
+    return `<div class="item" role="button" tabindex="0" data-limit="${escapeHtml(c.id)}" style="--c:${catColor(c)}" aria-label="${escapeHtml(c.nome)}: ${lim ? `limite ${formatValuta(lim)}` : "nessun limite"}. Modifica">
+      <span class="ic">${catIcon(c)}</span>
       <span class="item-meta"><span class="item-title">${escapeHtml(c.nome)}</span><span class="item-sub money">${sub}</span></span>
       <span class="item-amt money">${lim ? formatValuta(lim) : `<span class="muted">Imposta</span>`}</span></div>`;
   }).join("");

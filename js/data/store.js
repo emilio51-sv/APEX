@@ -122,6 +122,62 @@ export class Store {
     this.save();
   }
 
+  /* ---------- categorie personalizzate ---------- */
+  /** Aggiunge o aggiorna una categoria (nome, icona, tono, nascosta). */
+  saveCategory(cat) {
+    const i = this.data.categories.findIndex((c) => c.id === cat.id);
+    if (i >= 0) this.data.categories[i] = { ...this.data.categories[i], ...cat };
+    else this.data.categories.push({ limitCents: null, ...cat });
+    this.save();
+  }
+
+  /**
+   * Elimina una categoria spostando movimenti e spese fisse in `moveTo`. Resta sempre almeno una categoria.
+   * @returns {{ moved: number }|null}
+   */
+  removeCategory(id, moveTo) {
+    const cats = this.data.categories;
+    if (cats.length < 2 || id === moveTo || !cats.some((c) => c.id === moveTo)) return null;
+    let moved = 0;
+    for (const t of this.data.transactions) if (t.categoryId === id) { t.categoryId = moveTo; moved++; }
+    for (const r of this.data.recurring) if (r.categoryId === id) r.categoryId = moveTo;
+    this.data.categories = cats.filter((c) => c.id !== id);
+    this.save();
+    return { moved };
+  }
+
+  /* ---------- patrimonio ---------- */
+  /**
+   * Sposta soldi tra Cassa, fondo e obiettivi. Il saldo degli obiettivi cambia qui; Cassa e fondo li segue il registro.
+   * Va controllato prima con `checkMove`. @returns {object} il movimento salvato
+   */
+  moveSavings({ from, to, amountCents, note = "" }) {
+    const now = this.now();
+    const move = { id: `mv_${now.getTime().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, kind: "sposta", date: toLocalDateString(now), at: now.getTime(), from, to, amountCents, note };
+    this.shiftGoal(from, -amountCents);
+    this.shiftGoal(to, amountCents);
+    this.data.savingsMoves.push(move);
+    this.save();
+    return move;
+  }
+
+  /** Annulla uno spostamento. */
+  undoMove(id) {
+    const i = this.data.savingsMoves.findIndex((m) => m.id === id && m.kind === "sposta");
+    if (i < 0) return false;
+    const m = this.data.savingsMoves.splice(i, 1)[0];
+    this.shiftGoal(m.from, m.amountCents);
+    this.shiftGoal(m.to, -m.amountCents);
+    this.save();
+    return true;
+  }
+
+  shiftGoal(ref, cents) {
+    if (!ref.startsWith("goal:")) return;
+    const g = this.data.goals.find((x) => x.id === ref.slice(5));
+    if (g) g.currentCents = Math.max(0, (g.currentCents || 0) + cents);
+  }
+
   /* ---------- parametri ---------- */
   setSetting(key, value) { this.data.settings[key] = value; this.save(); }
 
