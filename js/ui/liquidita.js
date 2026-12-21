@@ -1,6 +1,7 @@
 /**
  * "Liquidità totale": quanti soldi ci sono sul conto (stima) e come sono divisi: prima quanto si può
- * ancora spendere nel mese (la stessa cifra di Oggi), poi la Cassa risparmi, poi la parte del mese già impegnata. PAC, obiettivi e soldi investiti
+ * ancora spendere nel mese (la stessa cifra di Oggi), poi la Cassa risparmi, poi il risparmio del mese.
+ * Le spese fisse sono già tolte a inizio ciclo. PAC, obiettivi e soldi investiti
  * stanno sotto, a parte, e non si sommano. I numeri vengono da `core/liquidita.js`.
  */
 import { $, shortDate } from "./dom.js";
@@ -18,7 +19,7 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const LABELS = {
   spendibile: ["Da spendere questo mese", "come il Saldo del ciclo in Oggi"],
   cassa: ["Cassa risparmi", "liquidi, per spese grosse e imprevisti"],
-  impegnati: ["Già impegnati", "risparmio del mese e spese fisse in arrivo"]
+  impegnati: ["Risparmio del mese", "va nella Cassa a fine ciclo"]
 };
 
 export function renderLiquidita() {
@@ -44,7 +45,7 @@ export function renderLiquidita() {
   const sub = (k, cents) => {
     if (k === "spendibile" && cents < 0) return "hai speso più del previsto: il resto lo copre la Cassa a fine ciclo";
     if (k === "spendibile" && covered) return `spese oltre le entrate del mese: ${whole(covered)} presi dalla Cassa`;
-    if (k === "impegnati" && fin.debitoCents > 0) return "risparmio del mese, spese fisse in arrivo e rientro del ciclo in rosso";
+    if (k === "impegnati" && fin.debitoCents > 0) return "con il rientro del ciclo in rosso";
     return LABELS[k][1];
   };
   const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${sub(p.key, p.cents)}</small></span></dt>`

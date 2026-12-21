@@ -5,8 +5,8 @@
  *   - Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
  *   - il ciclo in corso, diviso in due:
  *       · "spendibile": quanto si può ancora spendere davvero nel mese, cioè il Saldo del ciclo di Oggi;
- *       · "impegnati": il resto dello stipendio ancora sul conto, già destinato (risparmio del mese,
- *         spese fisse in arrivo, rientro di un ciclo in rosso). Non si spende, ma è sul conto.
+ *       · "impegnati": il risparmio del mese (e l'eventuale rientro di un ciclo in rosso), ancora sul
+ *         conto finché il ciclo non si chiude. Non si spende, ma c'è.
  *     Il debito riportato non si toglie di nuovo dal totale: il ciclo in rosso l'ha già tolto dalla Cassa.
  * Non si sommano (restano a parte, per trasparenza): PAC e obiettivi accantonati, soldi investiti
  * dalla Cassa. Non sono pronti da usare e il loro valore cambia.
@@ -16,13 +16,14 @@ import { isDateString, toLocalDateString, addDays } from "./dates.js";
 import { dueDatesBetween } from "./recurring.js";
 
 /**
- * Soldi del ciclo in corso ancora sul conto, con i movimenti veri: stipendio ed entrate extra meno le spese
- * registrate, le spese fisse arrivate alla loro data di addebito (registrate o no) e le quote di obiettivi e PAC (escono a inizio ciclo).
- * Il risparmio mensile resta dentro: è sul conto finché non lo dividi. Il debito riportato non si toglie:
- * il ciclo in rosso l'ha già tolto dalla Cassa.
+ * Soldi del ciclo in corso ancora sul conto: stipendio ed entrate extra meno le spese registrate,
+ * tutte le spese fisse del mese e le quote di obiettivi e PAC. Fisse, obiettivi e PAC si tolgono
+ * a inizio ciclo, come fa il Saldo del ciclo in Oggi: anche quelle non ancora addebitate sono già impegnate.
+ * Il risparmio mensile resta dentro: è sul conto finché il ciclo non si chiude e passa nella Cassa.
+ * Il debito riportato non si toglie: il ciclo in rosso l'ha già tolto dalla Cassa.
  */
 export const cycleCashCents = (fin) => (fin.baseIncome || 0) + (fin.extraIncomeCents || 0)
-  - (fin.variableExpensesCents || 0) - (fin.fixedChargedCents ?? fin.fixedPostedCents ?? 0) - (fin.monthlyGoalsCents || 0);
+  - (fin.variableExpensesCents || 0) - (fin.monthlyFixedCents || 0) - (fin.monthlyGoalsCents || 0);
 
 /**
  * Spese fisse ancora da pagare in questo ciclo (da domani alla fine; quelle di oggi sono già tolte): quelle con un calendario noto
