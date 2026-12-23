@@ -11,29 +11,42 @@ let sheetOpener = null;
 /* Pagina ferma sotto il foglio. Niente body fisso: su iOS in modalità app spostava la base dei fogli
    e lasciava una striscia vuota sotto. Qui: overflow nascosto e, al tocco, si lascia scorrere solo
    ciò che sta dentro un foglio e può davvero scorrere. */
-function canScroll(el, stop) {
+function canScroll(el, stop, horizontal) {
   for (let n = el; n && n !== stop.parentElement; n = n.parentElement) {
-    if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return true;
+    const st = getComputedStyle(n);
+    if (horizontal
+      ? n.scrollWidth > n.clientWidth + 1 && /(auto|scroll)/.test(st.overflowX)
+      : n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(st.overflowY)) return true;
   }
   return false;
+}
+/* Direzione del gesto: una fila che scorre in orizzontale (es. le categorie) deve restare libera. */
+let touchStart = null;
+function noteTouch(e) {
+  const t = e.touches && e.touches[0];
+  touchStart = t ? { x: t.clientX, y: t.clientY } : null;
 }
 /* Pizzico, o pagina già ingrandita: il gesto resta al browser, altrimenti non ci si potrebbe spostare. */
 const isZooming = (e) => (e.touches && e.touches.length > 1) || (window.visualViewport ? window.visualViewport.scale > 1.01 : false);
 function blockTouch(e) {
   if (isZooming(e)) return;
   const sheet = e.target.closest && e.target.closest(".sheet.open");
-  if (!sheet || !canScroll(e.target, sheet)) e.preventDefault();
+  const t = e.touches && e.touches[0];
+  const horizontal = !!(t && touchStart) && Math.abs(t.clientX - touchStart.x) > Math.abs(t.clientY - touchStart.y);
+  if (!sheet || !canScroll(e.target, sheet, horizontal)) e.preventDefault();
 }
 function lockPage() {
   const html = document.documentElement;
   if (html.classList.contains("sheet-lock")) return;
   html.classList.add("sheet-lock");
+  document.addEventListener("touchstart", noteTouch, { passive: true });
   document.addEventListener("touchmove", blockTouch, { passive: false });
 }
 function unlockPage() {
   const html = document.documentElement;
   if (!html.classList.contains("sheet-lock")) return;
   html.classList.remove("sheet-lock");
+  document.removeEventListener("touchstart", noteTouch);
   document.removeEventListener("touchmove", blockTouch);
 }
 
