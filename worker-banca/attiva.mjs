@@ -1,10 +1,14 @@
 /**
- * Pubblica il server banca e configura l'app (vedi LEGGIMI.md). Pensato per GitHub Actions
- * ("Attiva banca"), funziona anche dal computer con wrangler già collegato a Cloudflare.
+ * Pubblica il server banca e configura l'app (vedi LEGGIMI.md). Dal computer:
+ *
+ *   npm run banca
+ *
+ * legge le chiavi dal file .env (vedi .env.example). Funziona anche da GitHub Actions ("Attiva banca").
  *
  * Variabili d'ambiente:
  *   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   accesso a Cloudflare
  *   EB_PRIVATE_KEY                                il contenuto del file .pem di Enable Banking
+ *                                                 (oppure EB_PRIVATE_KEY_FILE con il nome del file)
  *   BANCA_CODICE                                  il codice di accesso che scriverai una volta nell'app
  * Si può rilanciare: riusa l'archivio e aggiorna codice, chiave e server.
  */
@@ -16,9 +20,11 @@ import { tmpdir } from "node:os";
 import { findKvId, findWorkerUrl } from "../worker/attiva-lib.mjs";
 import { patchBancaToml, patchBancaConfig, checkCodice } from "./attiva-lib.mjs";
 import { pemToPkcs8 } from "./logic.js";
+import { caricaEnv } from "../worker/env-locale.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
+caricaEnv(root);
 const KV_NAME = "APEX_BANCA";
 
 function wrangler(args, { input, cwd = here } = {}) {
@@ -35,7 +41,7 @@ const fail = (msg) => { console.log(`::error::${msg}`); process.exitCode = 1; th
 const pem = process.env.EB_PRIVATE_KEY || "";
 /* spazi e a capo incollati per sbaglio all'inizio o alla fine del codice non contano */
 const codice = (process.env.BANCA_CODICE || "").trim();
-step("Controllo dei secret");
+step("Controllo delle chiavi");
 console.log(`EB_PRIVATE_KEY: ${pem.length} caratteri, ${pem.split(/\r?\n/).length} righe · BANCA_CODICE: ${codice.length} caratteri`);
 /* solo le etichette delle righe BEGIN/END, che non sono segrete */
 console.log(`etichette nella chiave: ${(pem.match(/-----(BEGIN|END) [A-Z ]+-----/g) || ["nessuna"]).join(", ")}`);

@@ -22,7 +22,8 @@ Serve un account Cloudflare gratuito e Node.js sul Mac. Dalla cartella del repos
 npm run promemoria
 ```
 
-Si apre il browser per l'accesso a Cloudflare; poi lo script crea l'archivio, genera le chiavi, pubblica il Worker,
+Se hai compilato il file `.env` (copia di `.env.example`, git lo ignora) usa `CLOUDFLARE_API_TOKEN` e
+`CLOUDFLARE_ACCOUNT_ID` scritti lì; altrimenti si apre il browser per l'accesso a Cloudflare. Poi lo script crea l'archivio, genera le chiavi, pubblica il Worker,
 salva la chiave privata come secret e scrive in `js/config.js` l'indirizzo del server e la chiave pubblica.
 Restano da pubblicare `js/config.js`, `sw.js` e `worker/wrangler.toml` (contengono solo valori pubblici).
 La chiave privata resta in `worker/.chiavi.json`, che git ignora: non condividerla.

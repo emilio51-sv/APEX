@@ -50,5 +50,21 @@ il suo file `.pem` e un account Cloudflare gratuito.
    Se sul telefono compare "Authentication session has expired", tocca **Copia link** e apri il link dal computer:
    finisci sulla pagina di APEX, il collegamento è fatto e sul telefono basta tornare in APEX.
 
-Per cambiare codice o chiave: aggiorna il secret e rilancia "Attiva banca".
+## Dal computer, con le chiavi in locale
+
+Al posto dei secret di GitHub (passi 2 e 3) puoi tenere le chiavi solo sul tuo computer. Serve Node.js 22 o successivo.
+
+1. Nella cartella del repository: `cp .env.example .env`.
+2. Metti il file `.pem` nella stessa cartella e compila `.env`: token e Account ID di Cloudflare,
+   nome del file `.pem`, codice di accesso. Git ignora sia `.env` sia i `.pem`.
+3. `npm run banca` pubblica il server. Se cambia `js/config.js`, `sw.js` o `worker-banca/wrangler.toml`,
+   fai commit di quei file: contengono solo valori pubblici.
+
+GitHub non fa rileggere i secret già salvati: copia i valori dagli originali. Se non hai più il token di Cloudflare,
+creane uno nuovo. Prima di togliere i secret da GitHub prova `npm run banca`: senza secret "Attiva banca" non parte più.
+Tieni una copia del `.pem` e del codice in un gestore di password: `.env` esiste solo su quel computer.
+
+## Cambiare o spegnere
+
+Per cambiare codice o chiave: aggiorna `.env` e rilancia `npm run banca` (oppure aggiorna il secret e rilancia "Attiva banca").
 Per spegnere tutto: Menu › Trade Republic › Scollega, poi spegni l'interruttore.
