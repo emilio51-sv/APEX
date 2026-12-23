@@ -5,3 +5,6 @@ worker/.chiavi.json
 worker/.wrangler/
 worker-banca/.wrangler/
 *.pem
+.env
+.env.*
+!.env.example

@@ -3,7 +3,7 @@
  *
  *   npm run promemoria
  *
- * Fa login su Cloudflare (si apre il browser), crea l'archivio, genera le chiavi, pubblica il Worker,
+ * Entra in Cloudflare con le chiavi del file .env (vedi .env.example) o, se mancano, dal browser, crea l'archivio, genera le chiavi, pubblica il Worker,
  * salva la chiave privata come secret e scrive in js/config.js i due valori pubblici.
  * Si può rilanciare: riusa archivio e chiavi già creati.
  * La chiave privata resta in worker/.chiavi.json (ignorato da git) e nel secret del Worker.
@@ -14,9 +14,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { findKvId, findWorkerUrl, patchWranglerToml, patchConfig } from "./attiva-lib.mjs";
+import { caricaEnv } from "./env-locale.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
+caricaEnv(root);
 /* nome diverso da "SUBS", l'archivio delle iscrizioni dell'app pubblicata (finanze-promemoria-SUBS) */
 const KV_NAME = "APEX_SUBS";
 const SUBJECT = "https://emilio51-sv.github.io/APEX/";
@@ -37,7 +39,7 @@ function step(t) { console.log(`\n▸ ${t}`); }
 step("Accesso a Cloudflare");
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN, ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
 if (TOKEN && ACCOUNT) {
-  /* Da GitHub Actions: niente browser. Un account nuovo non ha ancora un sottodominio workers.dev: lo creo. */
+  /* Chiavi da .env o da GitHub Actions: niente browser. Un account nuovo non ha ancora un sottodominio workers.dev: lo creo. */
   const api = (method, body) => fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/subdomain`, {
     method, headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body)
   }).then((r) => r.json());

@@ -11,7 +11,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   const file = normalize(join(root, path.endsWith("/") ? path + "index.html" : path));
-  if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+  /* mai servire .env, .git o chiavi .pem: il server è raggiungibile anche dalla rete di casa */
+  const segreto = /(^|[\\/])\.|\.pem$/i.test(file.slice(root.length));
+  if (!file.startsWith(root) || segreto) { res.writeHead(403).end(); return; }
   try {
     const body = await readFile(file);
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
