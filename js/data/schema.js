@@ -31,11 +31,12 @@
  *        (`categories[].icon`, `tone`, `hidden`); `savingsMoves` con `kind: "sposta"` (soldi tra Cassa, fondo e obiettivi)
  *  23    niente più fondo di emergenza: `settings.liquidity.fundCents` ed `emergencyMonths` tolti, i soldi del fondo sono nella Cassa;
  *        gli spostamenti da o verso il fondo diventano da o verso la Cassa (e spariscono se restano tra Cassa e Cassa)
+ *  24    nuova categoria di base Palestra (id `palestra`), aggiunta anche a chi usa già l'app se non ne ha una con lo stesso nome
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
 import { DEFAULT_BANK } from "../core/banca.js";
 
-export const SCHEMA_VERSION = 23;
+export const SCHEMA_VERSION = 24;
 export const STORAGE_KEY = "apex2_master_v1";
 export const LEGACY_KEYS = ["apex2_data_v2", "apex2_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -60,6 +61,7 @@ export const DEFAULT_CATEGORIES = [
   { id: "shopping", nome: "Acquisti", key: "shopping" },
   { id: "abbonamenti", nome: "Servizi", key: "abbonamenti" },
   { id: "salute", nome: "Salute", key: "salute" },
+  { id: "palestra", nome: "Palestra", key: "palestra", icon: "sport" },
   { id: "lavoro", nome: "Lavoro", key: "lavoro" },
   { id: "varie", nome: "Varie", key: "varie" }
 ];

@@ -5,6 +5,7 @@ import { savingsLedger, cleanMove } from "../js/core/cassa.js";
 import { isDateString } from "../js/core/dates.js";
 import { isValidCents } from "../js/core/money.js";
 import { migrate } from "../js/data/migrate.js";
+import { SCHEMA_VERSION } from "../js/data/schema.js";
 import { Store } from "../js/data/store.js";
 import { NOW } from "./fixtures.js";
 
@@ -76,7 +77,7 @@ describe("Patrimonio", () => {
 describe("Schema v22", () => {
   test("i piani esistenti diventano obiettivi o investimenti, palette Bicolore, nessun conto", () => {
     const { data } = migrate({ version: 21, settings: { payrollPayments: [] }, goals: [{ id: "g", name: "PAC", currentCents: 0, monthlyCents: 0, targetCents: 0 }, { id: "h", name: "Auto nuova" }], categories: [{ id: "x", nome: "Casa", key: "custom", icon: "casa", tone: 3, hidden: true }, { id: "y", nome: "Y", key: "custom", icon: "<b>", tone: 99 }] }, NOW);
-    assert.equal(data.version, 23);
+    assert.equal(data.version, SCHEMA_VERSION);
     assert.deepEqual(data.goals.map((g) => g.kind), ["investimento", "obiettivo"]);
     assert.equal(data.settings.palette, "bicolore");
     assert.deepEqual(data.accounts, []);
