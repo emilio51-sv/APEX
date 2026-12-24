@@ -107,8 +107,21 @@ const STEPS = [
     goals: (p.goals || []).map((g) => (isObj(g) && !g.kind ? { ...g, kind: guessGoalKind(g.name) } : g))
   }) },
   /* v23: il fondo di emergenza confluisce nella Cassa risparmi */
-  { to: 23, run: mergeFundIntoCassa }
+  { to: 23, run: mergeFundIntoCassa },
+  /* v24: la categoria Palestra arriva anche a chi usa già l'app */
+  { to: 24, run: addGymCategory }
 ];
+
+/** v24: aggiunge Palestra dopo Salute (o in fondo), senza doppioni se l'utente l'aveva già creata a mano. */
+export function addGymCategory(p) {
+  const cats = Array.isArray(p.categories) ? p.categories : [];
+  const gym = DEFAULT_CATEGORIES.find((c) => c.id === "palestra");
+  const same = (c) => isObj(c) && (c.id === gym.id || String(c.nome || "").trim().toLowerCase() === gym.nome.toLowerCase());
+  if (cats.some(same)) return p;
+  const i = cats.findIndex((c) => isObj(c) && c.id === "salute");
+  const at = i < 0 ? cats.length : i + 1;
+  return { ...p, categories: [...cats.slice(0, at), clone(gym), ...cats.slice(at)] };
+}
 
 /** v23: niente più fondo a parte. Il totale sul conto non cambia: cambia solo che è tutto nella Cassa. */
 export function mergeFundIntoCassa(p) {

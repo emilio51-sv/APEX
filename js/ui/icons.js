@@ -26,13 +26,13 @@ export const ICONS = {
 };
 export const CAT_COLORS = {
   carburante: "#A46722", auto: "#236EEF", svago: "#D62D7E", shopping: "#924DF0",
-  abbonamenti: "#257F93", salute: "#258463", lavoro: "#6E5FF0", varie: "#6B6E76"
+  abbonamenti: "#257F93", salute: "#258463", palestra: "#C2412D", lavoro: "#6E5FF0", varie: "#6B6E76"
 };
 /** Icone che si possono scegliere per una categoria, nell'ordine del foglio. */
 export const CATEGORY_ICONS = ["casa", "spesa", "ristorante", "viaggi", "regali", "animali", "istruzione", "sport", "bambini", "bollette", "telefono", "bellezza",
   "carburante", "auto", "svago", "shopping", "abbonamenti", "salute", "lavoro", "varie"];
 /** Tono di base delle categorie di sempre (posto nella tavolozza da 12). */
-const DEFAULT_TONES = { carburante: 0, auto: 1, svago: 3, shopping: 2, abbonamenti: 5, salute: 4, lavoro: 7, varie: 11 };
+const DEFAULT_TONES = { carburante: 0, auto: 1, svago: 3, shopping: 2, abbonamenti: 5, salute: 4, palestra: 6, lavoro: 7, varie: 11 };
 /** Toni pieni "Classici": i primi otto sono quelli di sempre. */
 const JEWELS = ["#A46722", "#236EEF", "#924DF0", "#D62D7E", "#258463", "#257F93", "#C2412D", "#6E5FF0", "#8C6A1C", "#2F55B8", "#9A3F8F", "#6B6E76"];
 

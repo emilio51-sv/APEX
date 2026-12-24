@@ -74,7 +74,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Spesa giornaliera:** barre di tutto il ciclo contro la media prevista, con la quota di oggi tratteggiata.
 - **Risparmi accantonati:** avanzi dei cicli chiusi.
 - **Piani di accumulo:** quota mensile, accantonato e barra verso l'obiettivo (`targetCents`).
-- **Limiti per categoria (facoltativi):** `categories[].limitCents` per ciclo, impostati nel Piano (chiusa, la lista mostra i limiti impostati e, fino a tre righe, le categorie con più spesa; «Tutte le 8 categorie» apre il resto). In Oggi la barra della categoria si misura sul limite, con stato a icona e parole (dall'80% "attenzione", oltre il 100% tratteggio rosso) e quanto resta. Dopo una spesa che attraversa l'80% o il limite, il toast lo dice.
+- **Limiti per categoria (facoltativi):** `categories[].limitCents` per ciclo, impostati nel Piano (chiusa, la lista mostra i limiti impostati e, fino a tre righe, le categorie con più spesa; «Tutte le 9 categorie» apre il resto). In Oggi la barra della categoria si misura sul limite, con stato a icona e parole (dall'80% "attenzione", oltre il 100% tratteggio rosso) e quanto resta. Dopo una spesa che attraversa l'80% o il limite, il toast lo dice.
 - **Spese per categoria:** blocchi pieni larghi quanto la spesa (le prime tre, le altre in «Altre»), con testo bianco o scuro scelto per avere almeno 4,5:1 (`blockColors` in `ui/icons.js`); un limite vicino o superato compare sul blocco con icona e parola. «Dettagli e limiti» apre le righe con barre, percentuali e limiti. Toccare una categoria apre i suoi movimenti. Nascosta in Modalità Rapida.
 - **Composizione Ciclo:** entrate, debito riportato, PAC, spese fisse ammortizzate, uscite variabili. Si apre toccando «Budget del ciclo».
 - **Attività Recenti:** ultime 5 transazioni, ordinate per data (la più recente in alto) e, a parità di data, per ora di inserimento.
@@ -145,7 +145,7 @@ Facoltativo e **spento di base**: Menu › Trade Republic. Un Cloudflare Worker 
 - Uscita / Entrata extra (il titolo del foglio segue la scelta). Un'entrata extra si mostra in verde con il segno +, non ha categoria (le categorie spariscono dal foglio) e non pesa su spese per categoria, limiti e CSV; le entrate salvate prima con una categoria la perdono al caricamento (`checkTransaction`).
 - Importo grande digitato dal tastierino (o dalla tastiera fisica), con anteprima immediata: quanto resta della quota di oggi dopo questa spesa, con il tratteggio anche nella clessidra dell'hero.
 - **Inserimento vocale** con riconoscimento di numeri composti ("venticinque e cinquanta", "duemilacinquecento", "dodici euro e trenta centesimi").
-- 8 categorie con icona e colore propri, nascoste in Modalità Rapida, in ordine d'uso negli ultimi 60 giorni: la più usata è la prima e parte già scelta. Scrivendo una descrizione già usata, la categoria si imposta da sola (finché non la si tocca).
+- 9 categorie di base (tra cui Palestra, dalla v24) con icona e colore propri, nascoste in Modalità Rapida, in ordine d'uso negli ultimi 60 giorni: la più usata è la prima e parte già scelta. Scrivendo una descrizione già usata, la categoria si imposta da sola (finché non la si tocca).
 - **Le tue spese frequenti** (`core/suggest.js`): fino a 3 pulsanti con le spese ripetute negli ultimi 60 giorni (descrizione, categoria e l'importo più usato). Un tocco compila tutto, poi «Registra». Le spese fisse automatiche non contano.
 - Data odierna preimpostata e descrizione facoltativa.
 - Toast "Annulla" per 5 secondi dopo inserimento ed eliminazione.

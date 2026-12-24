@@ -20,7 +20,7 @@ describe("migrazioni", () => {
     const fin = computeFinancials(data, NOW);
     assert.equal(fin.cycle.startStr, "2026-11-28");
     assert.equal(fin.baseIncome, 0);
-    assert.equal(data.categories.length, 8);
+    assert.equal(data.categories.length, 9);
     assert.deepEqual(data.quarantine, []);
   });
 
@@ -45,6 +45,22 @@ describe("migrazioni", () => {
     assert.equal(migrate({ version: 20, settings: {}, transactions: [] }, NOW).data.settings.cycleEndDay, 27);
     assert.equal(migrate({ version: 21, settings: { cycleEndDay: 10 }, transactions: [] }, NOW).data.settings.cycleEndDay, 10);
     assert.equal(migrate({ version: 21, settings: { cycleEndDay: 40 }, transactions: [] }, NOW).data.settings.cycleEndDay, 27);
+  });
+
+  test("v23 → v24: arriva la categoria Palestra, dopo Salute e senza doppioni", () => {
+    const cat = (id, nome) => ({ id, nome, key: id });
+    const run = (categories) => migrate({ version: 23, settings: { payrollPayments: [] }, categories }, NOW).data.categories;
+    const added = run([cat("salute", "Salute"), { ...cat("varie", "Varie"), limitCents: 5000 }]);
+    assert.deepEqual(added.map((c) => c.id), ["salute", "palestra", "varie"]);
+    assert.equal(added[1].icon, "sport");
+    assert.equal(added[2].limitCents, 5000);
+    /* senza Salute va in fondo */
+    assert.deepEqual(run([cat("varie", "Varie")]).map((c) => c.id), ["varie", "palestra"]);
+    /* già creata a mano: resta quella dell'utente */
+    assert.deepEqual(run([{ ...cat("cat_x", " palestra "), key: "custom" }]).map((c) => c.id), ["cat_x"]);
+    /* eliminata dopo l'aggiornamento: non torna */
+    const again = migrate({ version: 24, settings: { payrollPayments: [] }, categories: [cat("varie", "Varie")] }, NOW).data;
+    assert.deepEqual(again.categories.map((c) => c.id), ["varie"]);
   });
 
   test("è idempotente", () => {
