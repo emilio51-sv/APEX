@@ -3,7 +3,7 @@ import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { applyTheme } from "./theme.js";
 import { centsToInput, formatValuta } from "../core/money.js";
-import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
+import { toLocalDateString } from "../core/dates.js";
 import { saveBackup, saveBackupFlow, renderBackupSettings } from "./backup.js";
 import { getPayrollPayments, getPayrollCycle, getCycleEndDay } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";

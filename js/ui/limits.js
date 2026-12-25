@@ -1,7 +1,7 @@
 /** Limiti di spesa per categoria: elenco nel Piano, foglio di modifica, avviso dopo una spesa. */
 import { $, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, STATE_ICONS, catColor, catIcon } from "./icons.js";
+import { STATE_ICONS, catColor, catIcon } from "./icons.js";
 import { openSheet, closeAllModals } from "./sheets.js";
 import { formatValuta, centsToInput } from "../core/money.js";
 import { computeFinancials, categoryBreakdown, crossedLimit, limitStatus } from "../core/budget.js";

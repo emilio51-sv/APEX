@@ -6,7 +6,7 @@
  * Senza chiave non cambia niente. Il tasto con il globo in alto a destra compare solo con la chiave.
  * Le spese proposte si salvano solo dopo il tocco su Registra.
  */
-import { $, $$, prefersReducedMotion } from "./dom.js";
+import { $, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { readAiAccess, writeAiAccess, readSpend, addSpend, readCostStats, addCostStat } from "../data/assistant-access.js";

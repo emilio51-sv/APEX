@@ -4,7 +4,6 @@
  * una volta sola: i soldi sul conto, che poi l'app stima da sola a ogni ciclo chiuso.
  */
 import { $ } from "./dom.js";
-import { computeFinancials } from "../core/budget.js";
 import { ctx } from "./context.js";
 import { STATE_ICONS } from "./icons.js";
 import { openSheet, closeAllModals } from "./sheets.js";

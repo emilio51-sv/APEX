@@ -1,7 +1,7 @@
 /** Fogli di inserimento: movimento (con voce), spesa fissa, piano di accumulo. */
 import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, BACKSPACE_ICON, catColor, catIcon } from "./icons.js";
+import { BACKSPACE_ICON, catColor, catIcon } from "./icons.js";
 import { todayQuota, previewHero, rippleHero, heroStatus } from "./home.js";
 import { limitNotice, spentByCategory } from "./limits.js";
 import { notifyLogged } from "./reminder.js";
