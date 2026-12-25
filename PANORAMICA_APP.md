@@ -115,7 +115,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - In Oggi, nella card I tuoi risparmi, «Liquidità totale X ›» porta alla card.
 
 ### D. Menu (ultima voce della barra in basso)
-- **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
+- **Profilo:** foto (ritagliata a 256 px, mostrata a 80 px; nell'intestazione 56 px, 48 sugli schermi stretti), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
 - **Modalità Rapida.**
 - **Numero sull'icona**: solo 1 quando arriva il promemoria serale (lo mette il service worker con la Badging API), tolto appena apri l'app. Niente euro sull'icona: senza unità e fermo all'ultima apertura sembrava un conteggio di notifiche. `settings.appBadge` resta nei dati ma non è più usato.
