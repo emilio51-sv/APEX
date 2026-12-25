@@ -1038,7 +1038,6 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 /* =========================================================
    ASSISTENTE (con la chiave di chi usa l'app, ui/assistant.js)
    ========================================================= */
-.ai-top svg { color: var(--acc-t); }
 .ai-sheet { display: flex; flex-direction: column;
   /* a tutta altezza, dal bordo in basso: copre la barra delle schede e non lascia spiragli sotto */
   top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: 0; left: 0; right: 0; height: auto; max-height: none;
@@ -1062,8 +1061,7 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-sheet.kb .ai-priv, .ai-sheet.kb .handle { display: none; }
 .ai-sheet .sheet-head { gap: 10px; }
 .ai-ttl { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-.ai-orb { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); flex: none; }
-.ai-orb svg { width: 18px; height: 18px; }
+.ai-orb { width: 32px; height: 32px; border-radius: 16px; flex: none; }
 .ai-ttl small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); font-weight: 400; margin-top: 1px; }
 .ai-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 10px 2px 14px; }
 .ai-me { align-self: flex-end; max-width: 82%; background: rgb(var(--tint) / .9); box-shadow: 0 2px 10px -4px var(--sh), inset 0 0 0 .5px var(--rim2); padding: 10px 14px; border-radius: 20px 20px 6px 20px; font-size: calc(16px * var(--ts)); line-height: 1.35; overflow-wrap: anywhere; }
@@ -1375,13 +1373,13 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
    sono piastrine di metallo anodizzato nella loro tinta (--m): una banda scura al centro tiene
    leggibile il simbolo bianco, i riflessi chiari stanno ai bordi.
    ========================================================= */
-.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
+.fab, .btn-primary, .ai-send, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
   --m: var(--acc);
 }
 .ic, .cr-ic, .tints .dot { --m: var(--c, var(--acc)); }
-.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
+.fab, .btn-primary, .ai-send, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
   --metal-hi: color-mix(in srgb, var(--m) 45%, #fff); --metal-lo: color-mix(in srgb, var(--m) 62%, #000); }
-.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .ic, .cr-ic {
+.fab, .btn-primary, .ai-send, .tint-now, .tints .dot, .ic, .cr-ic {
   background:
     linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0) 58%, rgba(0,0,0,.22) 100%),
     linear-gradient(115deg, var(--metal-hi) 0%, var(--m) 22%, var(--metal-lo) 46%, var(--m) 60%, var(--metal-hi) 78%, var(--m) 90%, var(--metal-lo) 100%) !important;
@@ -1678,17 +1676,29 @@ html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   font-weight: var(--num-inline); font-variant-numeric: tabular-nums lining-nums; }
 
 /* =========================================================
-   TASTO DELL'ASSISTENTE · anello iridescente
-   Il vetro di sempre con un filo nella tinta (pieno, chiaro, scuro) che gira piano tutto attorno,
-   come la luce della barra in basso. Con «riduci movimento» l'anello resta fermo.
+   TASTO DELL'ASSISTENTE · globo di punti (ui/globe.js)
+   Vetro nero in entrambi i temi, con i punti nella versione luminosa della tinta: la stessa di --acc-t in scuro.
+   Lo stesso globo sta nella testata della chat.
    ========================================================= */
-@property --ai-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.top-actions .ai-top { position: relative; }
-.top-actions .ai-top::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--ai-r), var(--acc), color-mix(in srgb, var(--acc) 30%, #fff), color-mix(in srgb, var(--acc) 60%, #000), var(--acc));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
-  animation: aiRing 6s linear infinite; }
-.top-actions .ai-top svg { position: relative; color: var(--acc-t); }
-@keyframes aiRing { to { --ai-r: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .top-actions .ai-top::before { animation: none; } }
+:root { --ai-lit: #FE7B8A; }
+:root[data-tint="rosa"] { --ai-lit: #FE75B5; }
+:root[data-tint="viola"] { --ai-lit: #B591FD; }
+:root[data-tint="blu"] { --ai-lit: #7EA2FD; }
+:root[data-tint="turchese"] { --ai-lit: #13BA8F; }
+:root[data-tint="oro"] { --ai-lit: #E2C27A; }
+:root[data-tint="champagne"] { --ai-lit: #E8B9A2; }
+:root[data-tint="titanio"] { --ai-lit: #E4E5E8; }
+:root[data-tint="notte"] { --ai-lit: #9EB4FF; }
+:root[data-tint="ossidiana"] { --ai-lit: #8FD3C9; }
+:root[data-tint="ciano"] { --ai-lit: #5CE1FF; }
+:root[data-tint="fucsia"] { --ai-lit: #FF7BE6; }
+:root[data-tint="volt"] { --ai-lit: #E3FF5C; }
+:root[data-tint="laser"] { --ai-lit: #93A9FF; }
+.top-actions .ibtn.ai-top, :root[data-theme="dark"] .top-actions .ibtn.ai-top, .ai-orb { color: var(--ai-lit);
+  background: linear-gradient(165deg, rgba(255,255,255,.2), rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--ai-lit) 30%, #0B0B0E), #0B0B0E 66%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 .75px rgba(255,255,255,.16), 0 6px 16px -7px rgba(0,0,0,.6); }
+.top-actions .ai-top { transition: transform .2s; }
+.top-actions .ai-top:active { transform: scale(.94); }
+.top-actions .ai-top::after { content: none; }
+.ai-globe { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .top-actions .ai-top { transition: none; } }
