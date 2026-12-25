@@ -3,7 +3,7 @@
  *
  * Si attiva dal Menu ("Attiva assistente AI") incollando la propria chiave: resta solo su questo
  * telefono (data/assistant-access.js) e le richieste vanno direttamente ad Anthropic (data/ai-client.js).
- * Senza chiave non cambia niente. Il tasto ✦ in alto a destra compare solo con la chiave.
+ * Senza chiave non cambia niente. Il tasto con il globo in alto a destra compare solo con la chiave.
  * Le spese proposte si salvano solo dopo il tocco su Registra.
  */
 import { $, $$, prefersReducedMotion } from "./dom.js";
@@ -19,6 +19,7 @@ import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
 import { ICONS, catColor, catIcon, blockColors } from "./icons.js";
 import { notifyLogged } from "./reminder.js";
+import { initGlobe, setGlobeBusy } from "./globe.js";
 import { isInClosedCycle, rebuildSnapshots } from "../core/closed.js";
 
 const ICON = {
@@ -416,6 +417,7 @@ async function send(text) {
   const q = String(text || "").trim();
   if (!q || busy || !access) return;
   busy = true;
+  setGlobeBusy(true);
   if (view === "list") renderChat(1);
   $("#ai-input").value = "";
   syncSend();
@@ -461,6 +463,7 @@ async function send(text) {
     addText(`<p>${esc(errorText(e))}</p>`, "ai-err");
   } finally {
     busy = false;
+    setGlobeBusy(false);
     syncSend();
     scrollDown();
   }
@@ -573,6 +576,7 @@ function turnOff() {
 
 export function initAssistant() {
   renderAssistantButton();
+  initGlobe();
   $("#btn-ai").addEventListener("click", openAssistant);
   $("#ai-chats").addEventListener("click", () => (view === "list" ? renderChat(1) : renderList(-1)));
   $("#ai-new").addEventListener("click", newChat);
