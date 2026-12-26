@@ -157,6 +157,10 @@ function cleanCategory(c) {
   return out;
 }
 
+/** La foto profilo è solo un'immagine incorporata (data URL in base64), come la salva l'app: ogni altro valore viene tolto. */
+const PHOTO_RE = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/;
+const cleanPhoto = (v) => (typeof v === "string" && PHOTO_RE.test(v) ? v : null);
+
 /** Impostazioni del promemoria sempre ben formate. */
 function cleanReminder(r) {
   const ok = isObj(r);
@@ -234,6 +238,7 @@ export function normalize(p) {
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!Number.isInteger(settings.cycleEndDay) || settings.cycleEndDay < 1 || settings.cycleEndDay > 31) settings.cycleEndDay = 27;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
+  settings.profilePhoto = cleanPhoto(settings.profilePhoto);
   settings.reminder = cleanReminder(settings.reminder);
   settings.appBadge = settings.appBadge === true;
   if (!isValidCents(settings.monthlySavingCents, { allowZero: true })) settings.monthlySavingCents = 0;

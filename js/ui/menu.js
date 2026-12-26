@@ -49,8 +49,12 @@ export function renderProfilePhoto() {
   const photo = ctx.store.data.settings.profilePhoto;
   /* senza foto l'elemento resta vuoto: la sagoma di una persona la disegna il CSS (:empty) */
   [$("#menu-avatar"), $("#header-avatar")].filter(Boolean).forEach((el) => {
-    if (photo) el.innerHTML = `<img src="${photo}" alt="">`;
-    else el.textContent = "";
+    if (!photo) { el.textContent = ""; return; }
+    /* la foto può arrivare da un backup: è solo l'indirizzo dell'immagine, mai HTML */
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = "";
+    el.replaceChildren(img);
   });
 }
 
