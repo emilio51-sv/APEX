@@ -1,5 +1,5 @@
 /**
- * Foglio "Come è calcolata" della stima a fine ciclo (la stima si legge nell'Andamento del ciclo).
+ * Foglio "Come è calcolata" della stima a fine ciclo (l'avanzo previsto si legge nel Piano, in «Dove va il risparmio»).
  * I numeri arrivano da core/forecast.js; qui solo la presentazione.
  * Le stime sono mostrate in euro interi: i centesimi darebbero una precisione che non c'è.
  */
@@ -13,7 +13,7 @@ const eur = (c) => formatValuta(Math.round(c / 100) * 100).replace(/,\d+/, "");
 
 let last = null;
 
-/** Il riquadro separato non c'è più: la stima è nell'Andamento del ciclo, il conto nel foglio. @param fin computeFinancials · @param fc computeForecast */
+/** Il riquadro separato non c'è più: l'avanzo previsto è nel Piano, il conto nel foglio. @param fin computeFinancials · @param fc computeForecast */
 export function renderForecast(fin, fc) {
   last = { fin, fc };
 }

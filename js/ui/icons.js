@@ -131,14 +131,6 @@ export const STATE_ICONS = {
   warn: stroke('<path d="M12 3.8L21.5 20h-19z"/><path d="M12 10v4.2M12 17.2h.01"/>'),
   over: stroke('<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M8 12h8"/>')
 };
-/** Variante piena per la pillola di stato in Oggi: cerchio colorato con il simbolo in bianco. */
-const badge = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
-export const STATE_BADGES = {
-  ok: badge('<path d="M7.4 12.4l3 3 6.2-6.6"/>'),
-  warn: badge('<path d="M12 6.8v6.4"/><circle cx="12" cy="17" r=".4"/>'),
-  over: badge('<path d="M7.5 12h9"/>')
-};
-export const STATE_LABELS = { ok: "In linea", warn: "Attenzione", over: "Sforato" };
 export const BACKSPACE_ICON = stroke('<path d="M20 6H9l-5 6 5 6h11zM12.5 9.5l5 5M17.5 9.5l-5 5"/>', 1.9);
 /** Movimento registrato in automatico da una spesa fissa. */
 export const REPEAT_ICON = stroke('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>', 2.4);

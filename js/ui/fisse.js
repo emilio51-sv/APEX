@@ -12,8 +12,6 @@ import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
 import { renderPlanFlow } from "./patrimonio.js";
 
-const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
-
 function planRow(icon, color, title, sub, amount, cls = "", go = "", id = "") {
   const inner = `<span class="ic">${icon}</span><span class="item-meta"><span class="item-title">${title}</span><span class="item-sub">${sub}</span></span><span class="item-amt money ${cls}">${amount}</span>`;
   if (!go) return `<div class="item plan-row" style="--c:${color};cursor:default" role="listitem">${inner}</div>`;

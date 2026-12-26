@@ -72,7 +72,7 @@ export const TOUR_STEPS = [
   { tab: "oggi", target: "#btn-avatar", title: "Menu e profilo",
     text: "La foto in alto a sinistra apre il Menu con aspetto, categorie, promemoria e backup." },
   { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e colori",
-    text: "Tema chiaro o scuro, tinta dell'app e colori di icone e grafici: Tonali nasce dalla tinta e cambia con lei." },
+    text: "Tema chiaro o scuro, tinta dell'app e colori di icone e grafici: Tonali nascono dalla tinta e cambiano con lei." },
   { tab: "impostazioni", target: "#menu-categorie", title: "Categorie",
     text: "Crea le tue categorie con nome, icona e colore, rinominale o nascondile. Se ne elimini una, i suoi movimenti passano alla categoria che scegli." },
   { tab: "impostazioni", target: "#menu-promemoria", title: "Promemoria serale",
