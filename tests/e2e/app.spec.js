@@ -254,7 +254,7 @@ test("accessibilità: le righe si annunciano con il testo che si vede", async ({
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.getByRole("button", { name: /^FM, profilo e menu$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Profilo e menu$/ })).toBeVisible();
   await openMovimenti(page);
   await expect(page.locator("#view-movimenti").getByRole("button", { name: /Caffè.*€.*modifica/ }).first()).toBeVisible();
 });
