@@ -14,7 +14,7 @@ import { Store } from "./data/store.js";
 import { openStorage } from "./data/persist.js";
 import { toLocalDateString } from "./core/dates.js";
 import { showToast, initToast } from "./ui/toast.js";
-import { initSheets } from "./ui/sheets.js";
+import { initSheets, closeAllModals } from "./ui/sheets.js";
 import { applyTheme, applyMask, initTheme } from "./ui/theme.js";
 import { renderHome, heroPill, initHome } from "./ui/home.js";
 import { renderMovimentiView, initMovimenti } from "./ui/movimenti.js";
@@ -22,7 +22,7 @@ import { renderFisseView, initFisse } from "./ui/fisse.js";
 import { renderPatrimonio, initPatrimonio } from "./ui/patrimonio.js";
 import { renderMenuCategories, initCategorie } from "./ui/categorie.js";
 import { renderImpostazioniView, renderProfilePhoto, applyQuickModeUI, initMenu } from "./ui/menu.js";
-import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/forms.js";
+import { openTxModal, openRecurringModal, openGoalModal, removeTxWithUndo, initForms } from "./ui/forms.js";
 import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
@@ -38,6 +38,7 @@ import { initForecast } from "./ui/forecast.js";
 import { initSalaryPrompt } from "./ui/salary.js";
 import { initAssistant, askAssistant } from "./ui/assistant.js";
 import { initBanca } from "./ui/banca.js";
+import { initNative } from "./ui/native.js";
 
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
 /* copia di riserva più vecchia dell'archivio principale, che non si è aperto: si guarda ma non si salva */
@@ -82,9 +83,18 @@ const TABS = ["oggi", "movimenti", "patrimonio", "fisse", "impostazioni"];
 const DOCK_TABS = ["oggi", "movimenti", "patrimonio", "fisse"];
 const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, patrimonio: renderPatrimonio, fisse: renderFisseView, impostazioni: renderMenu };
 
+/* posizione di ogni scheda: tornando dalla barra la si ritrova dov'era */
+const tabScroll = {};
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+
+/**
+ * `restore`: tocco sulla barra; ritrova la posizione, o torna in cima se la scheda è già aperta.
+ * `keepScroll`: lo scorrimento lo decide chi chiama.
+ */
 function switchTab(target, opts = {}) {
   if (!TABS.includes(target)) return;
   const changed = target !== ctx.state.activeTab;
+  if (changed) tabScroll[ctx.state.activeTab] = window.scrollY;
   ctx.state.activeTab = target;
   $$(".dock-slot").forEach((b) => {
     if (b.dataset.tab === target) b.setAttribute("aria-current", "page");
@@ -102,10 +112,12 @@ function switchTab(target, opts = {}) {
   const view = $(`#view-${target}`);
   if (changed) { void view.offsetWidth; view.classList.add("is-entering"); }
   if (TAB_RENDER[target]) TAB_RENDER[target]();
-  if (changed && !opts.keepScroll) window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  /* al cambio di scheda mai uno scorrimento animato: la schermata nuova compare già al suo posto */
+  if (changed && !opts.keepScroll) window.scrollTo({ top: opts.restore ? tabScroll[target] || 0 : 0, behavior: "instant" });
+  else if (!changed && opts.restore) scrollToTop();
 }
 
-Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openRecurringModal, openGoalModal });
+Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openRecurringModal, openGoalModal, removeTxWithUndo });
 
 /* ---------- collegamento dei moduli ---------- */
 initTextSize(() => renderAll());
@@ -114,6 +126,7 @@ if (document.fonts) document.fonts.ready.then(updateHeaderDate);
 ctx.pool = createPool($("#pool"));
 initToast();
 initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings"), $("#modal-destina"), $("#modal-spesa-cassa"), $("#modal-move"), $("#modal-account"), $("#modal-category")]);
+initNative($$(".sheet"), closeAllModals);
 initKpi();
 initCassa();
 initLiquidita();
@@ -136,7 +149,7 @@ initForms();
 initTour();
 initBackup();
 initSalaryPrompt();
-$$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+$$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab, { restore: true })));
 
 /* il pizzico per ingrandire è libero (WCAG 1.4.4); il doppio tocco no, per non zoomare battendo veloce sul tastierino */
 document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
@@ -207,7 +220,10 @@ if ("serviceWorker" in navigator) {
 }
 $("#dock").style.setProperty("--i", 0);
 /* la foto profilo in alto apre il Menu (un secondo tocco torna a Oggi) */
-$("#btn-avatar").addEventListener("click", () => switchTab(ctx.state.activeTab === "impostazioni" ? "oggi" : "impostazioni"));
+$("#btn-avatar").addEventListener("click", () => {
+  const inMenu = ctx.state.activeTab === "impostazioni";
+  switchTab(inMenu ? "oggi" : "impostazioni", { restore: inMenu });
+});
 /* scorrendo, il titolo grande della scheda lascia il posto a una capsula di vetro in alto */
 const titlePill = document.createElement("div");
 titlePill.className = "title-pill glass";
@@ -237,7 +253,7 @@ const onScroll = () => {
   document.body.classList.toggle("pill-on", on);
 };
 /* un tocco sulla capsula riporta in cima */
-titlePill.addEventListener("click", () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }));
+titlePill.addEventListener("click", scrollToTop);
 window.addEventListener("scroll", onScroll, { passive: true });
 
 if ("serviceWorker" in navigator) {

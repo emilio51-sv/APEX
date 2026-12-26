@@ -1576,3 +1576,59 @@ html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 .top-actions .ai-top::after { content: none; }
 .ai-globe { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .top-actions .ai-top { transition: none; } }
+
+/* =========================================================
+   GESTI DA APP IPHONE (ui/native.js)
+   ========================================================= */
+/* niente selezione né menu «Copia» sull'interfaccia; restano nei campi e nelle risposte dell'assistente */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, .ai-log { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* tocco: si accende subito, si spegne piano */
+:root { --press: color-mix(in srgb, var(--ink) 13%, transparent); }
+:is(.item, .cat-row, .goal, .plan-go, .setting) { transition: background-color .32s, box-shadow .32s; }
+:is(.item, .cat-row, .goal, .plan-go, .setting).pressed { transition: none !important; transform: none; border-radius: 0; background-color: var(--press); box-shadow: -18px 0 0 var(--press), 18px 0 0 var(--press); }
+.card:has(.pressed) { overflow: clip; }
+.chip > span, .seg span, .sheet-close, .tints .dot { transition: transform .3s var(--spring), filter .25s, background-color .2s; }
+.chip.pressed > span, .tints label.pressed .dot { transform: scale(.95); filter: brightness(.92); }
+.seg label.pressed span { transform: scale(.96); opacity: .65; }
+.sheet-close.pressed { transform: scale(.9); filter: brightness(.88); }
+:is(.tile-link, .hg-k, .cat-more, .tint-pick summary, .select-box, .banca-toggle).pressed { opacity: .5; }
+
+/* fogli: curva di iOS, senza rimbalzo quando si chiudono */
+.sheet { transition: transform .4s cubic-bezier(.32, .72, 0, 1), visibility 0s .4s; }
+.sheet.open { transition: transform .46s cubic-bezier(.32, .72, 0, 1), visibility 0s, bottom .25s, max-height .25s; }
+.sheet.dragging { transition: none; }
+
+/* conferma */
+.ask { position: fixed; inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: 440px; margin: 0 auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible;
+  -webkit-user-select: none; user-select: none; transform: translateY(calc(100% + 40px)); transition: transform .34s cubic-bezier(.32, .72, 0, 1); }
+.ask.in { transform: none; }
+.ask::backdrop { background: rgb(0 0 0 / .32); opacity: 0; transition: opacity .25s; }
+.ask.in::backdrop { opacity: 1; }
+.ask-box, .ask-no { border-radius: 30px; background: rgb(var(--tint) / .9); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 0 0 .5px var(--rim2), inset 0 1px 0 var(--rim), 0 18px 48px rgb(0 0 0 / .28); }
+.ask-box { padding: 20px 16px 16px; text-align: center; }
+.ask h2 { font-size: calc(17px * var(--ts)); font-weight: 600; }
+.ask p { margin: 6px 8px 16px; font-size: calc(14.5px * var(--ts)); line-height: 1.4; color: var(--ink2); }
+.ask-in { display: block; width: 100%; height: 50px; margin-bottom: 10px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--field); font-size: 17px; text-align: center; }
+.ask-go, .ask-no { display: block; width: 100%; min-height: 54px; font-size: calc(17px * var(--ts)); font-weight: 600; }
+.ask-go { border-radius: 27px; background: #C8202F; color: #fff; }
+.ask-go:disabled { opacity: .4; }
+.ask-no { margin-top: 8px; }
+.ask-go:active, .ask-no:active { filter: brightness(.88); }
+
+/* scorri per eliminare */
+.swipe { position: relative; touch-action: pan-y; }
+.swipe + .swipe { border-top: .5px solid var(--line); }
+.swipe > .item { touch-action: pan-y; transform: translateX(var(--x, 0px)); }
+.swipe > .item { transition: transform .32s cubic-bezier(.32, .72, 0, 1), background-color .32s, box-shadow .32s; }
+.swipe > .item.pressed { transform: translateX(var(--x, 0px)); }
+.day-card, .card:has(.swipe) { overflow: clip; }
+.swipe-del { position: absolute; top: 6px; bottom: 6px; left: calc(100% + 18px); width: calc(max(92px, 0px - var(--x, 0px)) - 10px); border-radius: 22px; background: #C8202F; color: #fff; font-size: 15px; font-weight: 600;
+  transform: translateX(calc(var(--x, 0px) - 18px)); margin-left: 10px; visibility: hidden; transition: transform .32s cubic-bezier(.32, .72, 0, 1), visibility 0s .32s; }
+.swipe:is(.moving, .open, .gone) .swipe-del { visibility: visible; transition: transform .32s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+.swipe.moving > *, .swipe.moving > .item { transition: none; }
+.swipe.full .swipe-del { background: #A81522; }
+.swipe.gone { overflow: hidden; height: 0 !important; transition: height .26s cubic-bezier(.32, .72, 0, 1); }
+
+@media (prefers-reduced-motion: reduce) { .ask, .ask::backdrop, .swipe > .item, .swipe-del, .swipe.gone { transition: none !important; } }

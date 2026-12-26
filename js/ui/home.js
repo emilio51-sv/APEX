@@ -15,6 +15,7 @@ import {
   computeFinancials, computeTodayQuota, dayPill, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
+import { swipeable } from "./native.js";
 import { enterMosaic } from "./motion.js";
 import { drawDonut } from "./charts.js";
 import { computeForecast, forecastHistory } from "../core/forecast.js";
@@ -314,7 +315,7 @@ function renderRecentList(recentList) {
   const n = ctx.store.data.transactions.length;
   $("#badge-totale-movimenti").textContent = `${n} ${n === 1 ? "totale" : "totali"}`;
   $("#recent-empty-state").classList.toggle("hidden", recentList.length > 0);
-  recentList.forEach((tx) => container.appendChild(createTxElement(tx)));
+  recentList.forEach((tx) => container.appendChild(swipeable(createTxElement(tx), () => ctx.actions.removeTxWithUndo(tx.id))));
 }
 
 export function initHome() {

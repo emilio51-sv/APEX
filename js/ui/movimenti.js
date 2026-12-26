@@ -8,6 +8,7 @@ import { transactionsToCsv } from "../core/csv.js";
 import { computeFinancialsForOffset, computeTodayQuota, filterTransactions, groupByDay } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { openSummary } from "./summary.js";
+import { swipeable } from "./native.js";
 
 export function renderMovimentiView() {
   const { store, state } = ctx;
@@ -69,7 +70,7 @@ export function renderMovimentiView() {
     head.innerHTML = `<span>${label}</span><span class="money day-tot">${parts.join(" · ")}</span>`;
     const card = document.createElement("div");
     card.className = "glass card day-card";
-    items.forEach((tx) => card.appendChild(createTxElement(tx, { withDate: false })));
+    items.forEach((tx) => card.appendChild(swipeable(createTxElement(tx, { withDate: false }), () => ctx.actions.removeTxWithUndo(tx.id))));
     container.append(head, card);
   });
   if (shown.length < groups.length) {

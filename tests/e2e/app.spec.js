@@ -118,11 +118,11 @@ test("in grande il saldo del ciclo, sotto la quota di oggi; una spesa grossa non
 
 test("un backup di una versione vecchia si importa ancora", async ({ page }) => {
   await page.goto("./");
-  page.on("dialog", (d) => d.accept());
   await page.locator("#btn-avatar").click();
   await expect(page.locator("#view-impostazioni")).toBeVisible();
   await page.locator("#import-json-input").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(richData())) });
-  await page.waitForEvent("load");
+  await expect(page.locator(".ask.in")).toContainText("9 movimenti");
+  await Promise.all([page.waitForEvent("load"), page.locator(".ask-go").click()]);
   await closeSummary(page);
   await openMovimenti(page);
   await expect(page.locator("#view-movimenti")).toContainText("Caffè");
@@ -257,4 +257,99 @@ test("accessibilità: le righe si annunciano con il testo che si vede", async ({
   await expect(page.getByRole("button", { name: /^Profilo e menu$/ })).toBeVisible();
   await openMovimenti(page);
   await expect(page.locator("#view-movimenti").getByRole("button", { name: /Caffè.*€.*modifica/ }).first()).toBeVisible();
+});
+
+/* ---------- gesti da app iPhone (ui/native.js) ---------- */
+
+/** App aperta con abbastanza movimenti da scorrere. */
+async function openWithData(page) {
+  const data = richData();
+  for (let i = 0; i < 40; i++) data.transactions.push({ ...data.transactions[5], id: `x${i}`, note: `Prova ${i}` });
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(data)]);
+  await page.goto("./");
+  await closeSummary(page);
+}
+
+/**
+ * Trascinamento con un dito. L'orologio dei test è fermo e fermerebbe anche l'ora dei tocchi (velocità zero):
+ * qui l'ora è scritta a mano a ogni mossa, così la velocità è quella voluta su qualunque computer.
+ */
+async function drag(page, x, y, dx, dy, ms) {
+  const cdp = await page.context().newCDPSession(page);
+  const at = (t) => page.evaluate((v) => {
+    window.testTouchTime = v;
+    Object.defineProperty(Event.prototype, "timeStamp", { configurable: true, get: () => window.testTouchTime });
+  }, t);
+  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await at(1000);
+  await send("touchStart", [{ x, y }]);
+  for (let i = 1; i <= 8; i++) {
+    await at(1000 + ms * i / 8);
+    await send("touchMove", [{ x: x + dx * i / 8, y: y + dy * i / 8 }]);
+  }
+  await at(1008 + ms);
+  await send("touchEnd", []);
+  await cdp.detach();
+}
+
+test("ogni scheda ritrova la sua posizione; un secondo tocco torna in cima", async ({ page }) => {
+  await openWithData(page);
+  await openMovimenti(page);
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  expect(await page.evaluate(() => window.scrollY), "la scheda nuova parte dall'alto, senza scorrimento animato").toBe(0);
+  await page.locator('.dock-slot[data-tab="movimenti"]').click();
+  expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(900);
+  await page.locator('.dock-slot[data-tab="movimenti"]').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("fogli: un trascinamento corto torna su, un colpetto dal contenuto chiude", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#btn-open-modal").click();
+  const sheet = page.locator("#modal-add");
+  await expect(sheet).toHaveClass(/open/);
+  await page.waitForTimeout(600);
+  const b = await page.locator("#tx-keys").boundingBox();
+  await drag(page, b.x + 60, b.y + 20, 0, 50, 500);
+  await expect(sheet).toHaveClass(/open/);
+  await page.waitForTimeout(600);
+  await drag(page, b.x + 60, b.y + 20, 0, 140, 120);
+  await expect(sheet).not.toHaveClass(/open/);
+});
+
+test("movimenti: scorrendo a sinistra si elimina, con Annulla", async ({ page }) => {
+  await openWithData(page);
+  await openMovimenti(page);
+  const rows = page.locator("#view-movimenti .swipe");
+  const n = await rows.count();
+  const row = rows.nth(1);
+  await row.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(500);
+  const b = await row.boundingBox();
+  await drag(page, b.x + 280, b.y + 25, -95, 0, 250);
+  await expect(row).toHaveClass(/open/);
+  await expect(page.locator("#modal-add"), "lo scorrimento non apre il foglio").not.toHaveClass(/open/);
+  await row.locator(".swipe-del").click();
+  await expect(rows).toHaveCount(n - 1);
+  await page.locator("#btn-toast-undo").click();
+  await expect(rows).toHaveCount(n);
+});
+
+test("azzeramento: prima la copia, poi solo scrivendo AZZERA", async ({ page }) => {
+  await openWithData(page);
+  await page.locator("#btn-avatar").click();
+  await page.locator("#btn-reset-data").click();
+  await page.locator(".ask-no").click();
+  await expect(page.locator(".ask")).toHaveCount(0);
+  await page.locator("#btn-reset-data").click();
+  /* su iPhone e Android la copia può passare dal download: qui si controlla che parta prima della seconda conferma */
+  await Promise.all([page.waitForEvent("download"), page.locator(".ask-go").click()]);
+  await expect(page.locator(".ask.in h2")).toHaveText("Ultima conferma");
+  await expect(page.locator(".ask-go")).toBeDisabled();
+  await page.locator(".ask-in").fill("azzera");
+  await Promise.all([page.waitForEvent("load"), page.locator(".ask-go").click()]);
+  await expect.poll(async () => (await readIdb(page, KEY))?.includes("Prova") ?? false, "nessun movimento resta in archivio").toBe(false);
+  await expect(page.locator("#view-oggi")).toHaveClass(/is-setup/);
 });

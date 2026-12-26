@@ -452,7 +452,7 @@
             <p class="hint" id="palette-note" style="text-align:left;margin:0 0 6px">Tonali nascono dalla tinta dell’app: cambiando tinta cambiano insieme.</p>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-quick-mode" role="switch"><span></span></span>
             </div>
           </article>
 
@@ -465,13 +465,13 @@
             <div class="row-title">Promemoria serale</div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-reminder">Ricordami di registrare</label><small id="reminder-status"></small></div>
-              <span class="switch"><input type="checkbox" id="cfg-reminder" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-reminder" role="switch"><span></span></span>
             </div>
             <div id="reminder-opts" hidden>
             <div class="field" style="margin-top:4px"><label class="label" for="cfg-reminder-hour">Ora</label><select id="cfg-reminder-hour"></select></div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-reminder-always">Ogni sera</label><small>Anche nei giorni in cui hai già registrato</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-reminder-always" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-reminder-always" role="switch"><span></span></span>
             </div>
             </div>
           </article>
@@ -480,7 +480,7 @@
             <div class="row-title" id="banca-menu-title">Trade Republic</div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-banca">Controlla le spese mancanti</label><small>Confronta le uscite del conto con quello che registri e ti segnala cosa manca</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-banca" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-banca" role="switch"><span></span></span>
             </div>
             <div id="banca-opts" hidden>
               <p class="hint" id="banca-status" aria-live="polite"></p>
@@ -536,7 +536,7 @@
             <input type="file" id="import-json-input" accept="application/json,.json" hidden>
             <div class="setting backup-toggle">
               <div class="setting-copy"><label for="cfg-backup-reminder">Promemoria settimanale</label><small>Se non salvi da 7 giorni, te lo ricorda in Oggi</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-backup-reminder" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-backup-reminder" role="switch"><span></span></span>
             </div>
           </article>
         </div>
@@ -672,7 +672,7 @@
       <fieldset class="cat-pick"><legend class="label">Colore</legend><div class="cat-tones" id="cat-tones"></div></fieldset>
       <div class="setting" id="cat-hidden-row">
         <div class="setting-copy"><label for="cat-hidden">Nascondi quando registri</label><small>Resta nei movimenti passati e nei grafici</small></div>
-        <span class="switch"><input type="checkbox" id="cat-hidden" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="cat-hidden" role="switch"><span></span></span>
       </div>
       <div class="cat-del hidden" id="cat-del">
         <div class="field"><label class="label" for="cat-move">Se la elimini, i suoi movimenti vanno in</label><select id="cat-move"></select></div>
@@ -773,7 +773,7 @@
       </div>
       <div class="setting">
         <div class="setting-copy"><label for="rec-auto">Registra in automatico</label><small>Il giorno dell’addebito compare nei movimenti da sola, con un avviso il giorno prima. Non riduce la quota: è già accantonata.</small></div>
-        <span class="switch"><input type="checkbox" id="rec-auto" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="rec-auto" role="switch"><span></span></span>
       </div>
       <p class="hint money" id="rec-monthly-hint"></p>
       <div class="btn-row">
@@ -808,7 +808,7 @@
       </div>
       <div class="setting" style="margin:4px 0 10px">
         <div class="setting-copy"><label for="goal-from-saving">Prendi la quota dal risparmio mensile</label><small>Non si aggiunge: è una parte di quei soldi</small></div>
-        <span class="switch"><input type="checkbox" id="goal-from-saving" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="goal-from-saving" role="switch"><span></span></span>
       </div>
       <div class="goal-suggest hidden" id="goal-suggest" aria-live="polite"><p id="goal-suggest-text"></p><button type="button" class="link-btn" id="btn-goal-use">Usa questa quota</button></div>
       <div class="btn-row">

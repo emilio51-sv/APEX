@@ -76,15 +76,15 @@ export function closeAllModals() {
   sheetOpener = null;
 }
 
-/** Trascinando maniglia o intestazione verso il basso di almeno 90 px il foglio si chiude. */
+/** Con il mouse: trascinando maniglia o intestazione verso il basso di almeno 90 px il foglio si chiude. */
 function enableSheetDrag(sheet) {
   const targets = [sheet.querySelector(".handle"), sheet.querySelector(".sheet-head")].filter(Boolean);
   let startY = 0, currentY = 0, dragging = false;
   targets.forEach((h) => {
     h.addEventListener("pointerdown", (event) => {
       if (event.target.closest(".sheet-close, button, a, input")) return;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      if (!event.isPrimary) return;
+      if (event.button !== 0) return;
+      if (event.pointerType !== "mouse") return; /* al tocco pensa native.js */
       dragging = true; startY = event.clientY; currentY = 0;
       sheet.classList.add("dragging");
       h.setPointerCapture(event.pointerId);

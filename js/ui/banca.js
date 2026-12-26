@@ -8,6 +8,7 @@
  * Il ritorno dall'autorizzazione arriva su questa pagina con ?code=&state=: può aprirsi in Safari
  * o sul computer, dove l'app non ha dati. Basta lo state, creato dal server e valido una volta sola.
  */
+import { confirmAction } from "./native.js";
 import { $, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { BANCA_SERVER_URL } from "../config.js";
@@ -162,7 +163,7 @@ async function connect() {
 }
 
 async function disconnect() {
-  if (!confirm("Scollegare Trade Republic? Le uscite non arriveranno più finché non ricolleghi il conto.")) return;
+  if (!await confirmAction({ title: "Scollegare Trade Republic?", text: "Le uscite non arriveranno più finché non ricolleghi il conto.", action: "Scollega" })) return;
   try { if (getCode()) await post("/scollega", { codice: getCode() }); } catch (e) { /* si scollega comunque qui */ }
   setCode("");
   pendingUrl = "";

@@ -68,6 +68,18 @@ Regole:
 - nessun file in `js/core/`, `js/data/` e `tests/` è cambiato;
 - le schermate Oggi, Movimenti, Patrimonio, Piano e Menu, in tema chiaro e scuro e con gli stessi dati di prova, sono uguali prima e dopo.
 
+## Pezzo 2: gesti da app iPhone
+
+Approvato dall'utente dopo l'anteprima. Aspetto e vetro restano uguali; calcoli e dati salvati non cambiano.
+
+1. **Schede:** ognuna ritrova la sua posizione; un secondo tocco torna in cima.
+2. **Pressione lunga:** il testo dell'interfaccia non si seleziona, tranne nei campi e nelle risposte dell'assistente.
+3. **Tocco:** righe, categorie, selettori e X rispondono subito.
+4. **Fogli:** seguono il dito anche dal contenuto, contano la velocità e si adattano alla tastiera.
+5. **Eliminare e confermare:** movimenti da scorrere a sinistra, con Annulla; conferme nello stile dell'app. L'azzeramento scarica la copia e poi chiede di scrivere AZZERA.
+
+**Da provare su un iPhone vero:** tastiera nei fogli e vibrazione degli interruttori.
+
 ## Che cosa resta fuori
 
 - **Promemoria serale:** resta da configurare, come oggi (`PUSH_SERVER_URL` e `VAPID_PUBLIC_KEY` vuoti).

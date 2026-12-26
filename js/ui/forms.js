@@ -5,6 +5,7 @@ import { BACKSPACE_ICON, catColor, catIcon } from "./icons.js";
 import { todayQuota, previewHero, rippleHero, heroStatus } from "./home.js";
 import { limitNotice, spentByCategory } from "./limits.js";
 import { notifyLogged } from "./reminder.js";
+import { confirmAction } from "./native.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
@@ -228,9 +229,11 @@ function submitTx(e) {
   if (!editing && txData.type === "expense") rippleHero(txData.amountCents);
 }
 
-function deleteTx() {
+function deleteTx() { removeTxWithUndo($("#tx-edit-id").value); }
+
+/** Elimina un movimento, dal foglio o scorrendo la riga: stesso percorso, sempre con Annulla. */
+export function removeTxWithUndo(id) {
   const { store, actions } = ctx;
-  const id = $("#tx-edit-id").value;
   const tx = id && store.findTx(id);
   const pv = tx ? closedPreview(tx, true) : null;
   const res = id && store.removeTx(id);
@@ -444,9 +447,9 @@ function submitRecurring(e) {
   actions.showToast(posted.length ? `${name} registrata in automatico` : editId ? "Spesa fissa aggiornata" : "Spesa fissa aggiunta");
 }
 
-function deleteRecurring() {
+async function deleteRecurring() {
   const id = $("#rec-edit-id").value;
-  if (id && confirm("Eliminare questa spesa fissa?")) {
+  if (id && await confirmAction({ title: "Eliminare questa spesa fissa?", text: "I movimenti già registrati restano.", action: "Elimina spesa fissa" })) {
     ctx.store.remove("recurring", id);
     closeAllModals();
     ctx.actions.renderAll();
@@ -540,9 +543,9 @@ function submitGoal(e) {
   actions.showToast(editId ? "Piano aggiornato" : "Piano aggiunto");
 }
 
-function deleteGoal() {
+async function deleteGoal() {
   const id = $("#goal-edit-id").value;
-  if (id && confirm("Eliminare questo piano?")) {
+  if (id && await confirmAction({ title: "Eliminare questo piano?", text: "I soldi già accantonati non compariranno più nel Patrimonio.", action: "Elimina piano" })) {
     ctx.store.remove("goals", id);
     closeAllModals();
     ctx.actions.renderAll();
