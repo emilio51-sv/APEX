@@ -385,14 +385,13 @@
         <div id="pt-classes"></div>
         <h2 class="pt-h" id="pt-conto-title">Sul conto</h2>
         <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
-          <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <div class="card-h"><span class="card-h-start"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <p class="card-note" id="pnote-5" hidden>Nella Cassa risparmi stanno i soldi messi da parte e arrivano i risparmi di ogni ciclo chiuso. Restano liquidi, pronti per spese grosse o imprevisti; tu decidi quanto investire o mettere in un obiettivo.</p>
           <div id="lq-body"></div>
-        </article>
-
-        <article class="glass card cassa-card" id="sub-cassa" aria-labelledby="cassa-title">
-          <div class="card-h"><span class="card-h-start"><h2 id="cassa-title">Cassa risparmi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span></div>
-          <p class="card-note" id="pnote-5" hidden>Qui stanno i soldi messi da parte e arrivano i risparmi di ogni ciclo chiuso. Restano liquidi, pronti per spese grosse o imprevisti; tu decidi quanto investire o mettere in un obiettivo.</p>
-          <div id="cassa-body"></div>
+          <div class="lq-cassa" id="sub-cassa" role="group" aria-label="Cassa risparmi">
+            <div id="cassa-body"></div>
+          </div>
+          <div id="lq-foot"></div>
         </article>
       </section>
 
@@ -517,7 +516,11 @@
           <article class="glass card" id="menu-guida" style="padding-block:6px">
             <button type="button" class="action" id="btn-help">
               <span class="ic" style="--c:#257F93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
-              <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
+              <span class="setting-copy"><b>Guida dell’app</b><small>Le basi in 5 passi</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action" id="btn-help-full">
+              <span class="ic" style="--c:#6E5FF0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>
+              <span class="setting-copy"><b>Guida completa</b><small>Tutte le schermate, una voce alla volta</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
           </article>
 

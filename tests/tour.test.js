@@ -1,14 +1,14 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { TOUR_STEPS, placeTip, spotRect, nextVisible } from "../js/ui/tour-steps.js";
+import { TOUR_STEPS, SHORT_STEPS, placeTip, spotRect, nextVisible } from "../js/ui/tour-steps.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const TABS = ["oggi", "movimenti", "patrimonio", "fisse", "impostazioni"];
 
 describe("guida interattiva", () => {
   test("ogni passo punta a un elemento che esiste, in una scheda valida", () => {
-    for (const s of TOUR_STEPS) {
+    for (const s of [...SHORT_STEPS, ...TOUR_STEPS]) {
       assert.ok(TABS.includes(s.tab), `${s.title}: scheda ${s.tab}`);
       const m = s.target.match(/^([#.])([\w-]+)$/);
       assert.ok(m, `${s.title}: selettore semplice`);
@@ -21,6 +21,13 @@ describe("guida interattiva", () => {
   test("attraversa tutte le sezioni e finisce sul tasto della guida", () => {
     for (const t of TABS) assert.ok(TOUR_STEPS.some((s) => s.tab === t), t);
     assert.equal(TOUR_STEPS.at(-1).target, "#btn-help");
+  });
+
+  test("guida breve: cinque passi, al primo avvio e dopo", () => {
+    const start = ["#setup-card", "#hero"];
+    assert.deepEqual(SHORT_STEPS.slice(0, 2).map((s) => s.target), start);
+    for (const hidden of start) assert.equal(SHORT_STEPS.filter((s) => s.target !== hidden).length, 5);
+    assert.match(html, /id="btn-help-full"/);
   });
 
   test("la vecchia scheda di benvenuto non c'è più", () => {

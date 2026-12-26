@@ -99,7 +99,7 @@ describe("controllo spese da Trade Republic", () => {
     assert.equal(renewDue(bank([], { validUntil: "2026-12-22T00:00:00Z" }), now), true);
     assert.equal(renewDue(bank([], { validUntil: "2026-12-22T00:00:00Z", enabled: false }), now), false);
     assert.match(statusText(bank([], { validUntil: "2027-03-17T14:09:00Z" }), now, { configured: true, hasCode: true }), /Collegato fino al 17 marzo/);
-    assert.match(statusText(bank([]), now, { configured: false, hasCode: false }), /Da configurare/);
+    assert.match(statusText(bank([]), now, { configured: false, hasCode: false }), /Non ancora disponibile/);
   });
 
   test("l'app chiede al server al massimo una volta l'ora", () => {

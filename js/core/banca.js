@@ -147,7 +147,7 @@ export function pruneDismissed(dismissed, now) {
 
 /** Stato del collegamento scritto per il Menu. */
 export function statusText(bank, now, { configured, hasCode }) {
-  if (!configured) return "Da configurare: serve il server descritto in worker-banca/LEGGIMI.md";
+  if (!configured) return "Non ancora disponibile";
   if (!hasCode) return "Scrivi il codice di accesso per collegarti";
   if (!bank.connected) return "Non collegato";
   const left = daysLeft(bank.validUntil, now);

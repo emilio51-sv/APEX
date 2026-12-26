@@ -36,7 +36,7 @@ function numbers() {
   const t = totalLiquidity(raw, fin, anchor, data.goals);
   const cassaNow = t.parts.find((p) => p.key === "cassa").cents;
   const ledger = { ...raw, cassaCents: cassaNow, cover: t.cover, pendingCents: Math.min(raw.pendingCents, Math.max(0, cassaNow)) };
-  return { fin, ledger };
+  return { fin, ledger, spendibileCents: t.parts.find((p) => p.key === "spendibile").cents };
 }
 
 const goalName = (ref) => (ref === "cassa" ? "Cassa" : escapeHtml((ctx.store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name));
@@ -59,10 +59,10 @@ function historyRow(h) {
 export function renderCassa() {
   const body = $("#cassa-body");
   const n = numbers();
-  /* senza soldi sul conto la richiesta sta solo nella card della liquidità, qui sopra */
+  /* senza soldi sul conto la richiesta sta solo nella card della liquidità */
   $("#sub-cassa").classList.toggle("hidden", !n);
   if (!n) { body.innerHTML = ""; return; }
-  const { ledger, fin } = n;
+  const { ledger, fin, spendibileCents } = n;
   const ai = Boolean(readAiAccess());
   let due = "";
   if (ledger.pendingCents > 0) {
@@ -78,14 +78,12 @@ export function renderCassa() {
     due = `<p class="cs-next">Niente di nuovo da decidere. I prossimi risparmi entrano alla chiusura del ciclo, verso il <b>${shortDate(parseLocalDateString(fin.cycle.endStr))}</b>.</p>`;
   }
   const rows = ledger.history.slice(-4).reverse().map(historyRow).join("");
-  const bal = `<div class="ef-head"><p class="ef-big"><span class="money">${whole(ledger.cassaCents)}</span><small>liquidi nella Cassa</small></p></div>`;
+  /* saldo, investiti e mese coperto dalla Cassa stanno già nelle righe della liquidità: qui non si ripetono */
   body.innerHTML = `
-    ${bal}
-    ${ledger.cover.fromCassaCents ? `<p class="ef-foot">Questo mese le spese hanno superato le entrate: <span class="money">${whole(ledger.cover.fromCassaCents)}</span> sono presi dalla Cassa.</p>` : ""}
+    ${ledger.cover.fromCassaCents && spendibileCents < 0 ? `<p class="ef-foot">Questo mese le spese hanno superato le entrate: <span class="money">${whole(ledger.cover.fromCassaCents)}</span> sono presi dalla Cassa.</p>` : ""}
     ${due}
     <button type="button" class="btn btn-block cs-spend" data-cs-spend>Spesa dai risparmi</button>
-    ${rows ? `<h3 class="cs-h">Ultimi movimenti della Cassa</h3><ul class="cs-list">${rows}</ul>` : ""}
-    ${ledger.investedCents ? `<p class="ef-foot">Investiti dalla Cassa finora: <span class="money">${whole(ledger.investedCents)}</span>.</p>` : ""}`;
+    ${rows ? `<h3 class="cs-h">Ultimi movimenti della Cassa</h3><ul class="cs-list">${rows}</ul>` : ""}`;
 }
 
 /* ================= FOGLIO: DECIDI I RISPARMI ================= */
@@ -189,7 +187,7 @@ function undoMove(id) {
 /** Porta alla Cassa risparmi, in Patrimonio. */
 export function goToCassa() {
   ctx.actions.switchTab("patrimonio");
-  setTimeout(() => $("#sub-cassa").scrollIntoView({ block: "start", behavior: "smooth" }), 60);
+  setTimeout(() => ($("#lq-body [data-k=\"cassa\"]:not(i)") || $("#sub-liquidita")).scrollIntoView({ block: "start", behavior: "smooth" }), 60);
 }
 
 /** Domanda all'assistente sui risparmi nuovi. */

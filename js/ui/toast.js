@@ -1,4 +1,4 @@
-/** Toast di conferma, con "Annulla" facoltativo per 5 secondi. */
+/** Toast di conferma, con "Annulla" facoltativo per 9 secondi. */
 import { $ } from "./dom.js";
 
 let toastTimer = null;
@@ -11,7 +11,7 @@ export function showToast(msg, undoFn = null) {
   $("#btn-toast-undo").classList.toggle("hidden", !undoFn);
   const t = $("#toast-undo");
   t.classList.add("show");
-  toastTimer = setTimeout(() => { t.classList.remove("show"); toastUndo = null; }, undoFn ? 5000 : 2600);
+  toastTimer = setTimeout(() => { t.classList.remove("show"); toastUndo = null; }, undoFn ? 9000 : 2600);
 }
 
 export function initToast() {

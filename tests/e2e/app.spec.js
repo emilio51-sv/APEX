@@ -169,7 +169,7 @@ test("promemoria attivo: la notifica serale scrive il ritmo del ciclo", async ({
     const s = await (await (await caches.open(N.CACHE)).match(N.KEY)).json();
     return N.message(s, new Date(2026, 10, 28, 21));
   });
-  expect(msg.title).toMatch(/^Sei (in anticipo di \d|\d.* sopra il previsto|in linea)/);
+  expect(msg.title).toMatch(/^(Hai speso \d.* (meno|più) del previsto|Sei in linea)/);
 });
 
 test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {

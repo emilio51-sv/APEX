@@ -4,7 +4,7 @@ import {
   computeFinancials, computeFinancialsForOffset, spentPercent, paceStatus, closeElapsedCycles,
   calculateHistoricalReserves, getMonthlyFixedCents, getMonthlyPacCents, monthlyShare, cumulativeDailyExpenses,
   recentDailyTotals, categoryBreakdown, getRecentTransactions, filterTransactions, groupByDay,
-  computeTodayQuota, dayLeft, dailyExpenses, cycleStartAvailable
+  computeTodayQuota, dayPill, dayLeft, dailyExpenses, cycleStartAvailable
 } from "../js/core/budget.js";
 import { richData, tx, NOW, CATEGORIES } from "./fixtures.js";
 
@@ -226,5 +226,17 @@ describe("quota di oggi e clessidra", () => {
     assert.equal(per.length, 30);
     assert.deepEqual(per.slice(0, 3), [4550, 2189, 0]);
     assert.equal(cycleStartAvailable(fin), 145000);
+  });
+});
+
+describe("capsula in alto", () => {
+  test("\"oggi\" è la quota rimasta, non il saldo del ciclo", () => {
+    assert.deepEqual(dayPill({ quotaCents: 5000, remainingCents: 1200, availableCents: 90000 }), { label: "oggi", cents: 1200 });
+  });
+  test("quota superata: \"oltre\" con l'eccedenza", () => {
+    assert.deepEqual(dayPill({ quotaCents: 5000, remainingCents: -700, availableCents: 90000 }), { label: "oltre", cents: 700 });
+  });
+  test("ciclo esaurito: oggi zero", () => {
+    assert.deepEqual(dayPill({ quotaCents: 0, remainingCents: -700, availableCents: -4000 }), { label: "oggi", cents: 0 });
   });
 });

@@ -12,7 +12,7 @@ import { renderBankCard } from "./banca.js";
 import { renderSalaryPrompt } from "./salary.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
-  computeFinancials, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
+  computeFinancials, computeTodayQuota, dayPill, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { enterMosaic } from "./motion.js";
@@ -155,6 +155,9 @@ function renderHero(q, fin, now) {
   }
 }
 
+/** Le due cifre della capsula in alto: quota di oggi e saldo del ciclo, dall'ultimo disegno. */
+export const heroPill = () => ({ day: dayPill(lastQuota), availableCents: lastQuota.availableCents });
+
 /** Anteprima nella barra mentre si digita una spesa: il tratteggio è la parte di budget che verrebbe spesa. */
 export function previewHero(next) {
   const g = $("#hg-ghost"), b = lastBudget;
@@ -224,8 +227,8 @@ function renderPace(fin) {
   const s = Math.abs(d) < 100 ? "ok" : d > 0 ? "ok" : "warn";
   el.dataset.s = s;
   const text = Math.abs(d) < 100 ? "In linea con il previsto"
-    : d > 0 ? `In anticipo di <b class="money">${euro(d)}</b> sul previsto`
-    : `Sopra il previsto di <b class="money">${euro(-d)}</b>`;
+    : d > 0 ? `Hai speso <b class="money">${euro(d)}</b> meno del previsto`
+    : `Hai speso <b class="money">${euro(-d)}</b> più del previsto`;
   el.innerHTML = `${STATE_ICONS[s]}<span>${text}</span>`;
 }
 
@@ -292,9 +295,14 @@ export function renderCategories(fin) {
   const more = grouped || state.showAllCats
     ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${Boolean(state.showAllCats)}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie"}</button>`
     : "";
-  const top = bySize[0];
-  $("#rings-scroll-list").innerHTML = `<div class="donut-wrap"><div class="donut" id="cat-donut"></div>`
-    + `<div class="donut-c" aria-hidden="true"><small>Speso</small><b class="money">${formatValuta(total)}</b><small>${top ? `di più: ${escapeHtml(top.category.nome)}` : ""}</small></div></div>`
+  /* prima il conto dei limiti: è la cosa su cui si può agire */
+  const count = (st) => spent.filter((r) => r.st === st).length;
+  const n1 = (n) => (n === 1 ? "vicina" : "vicine");
+  const nOver = count("over"), nWarn = count("warn");
+  const alerts = [["over", nOver, "oltre il limite"], ["warn", nWarn, n1(nWarn) + " al limite"]].filter(([, n]) => n)
+    .map(([st, n, t]) => `<p class="cat-alert" data-s="${st}">${STATE_ICONS[st]}<span>${n} ${n === 1 ? "categoria" : "categorie"} ${t}</span></p>`).join("");
+  $("#rings-scroll-list").innerHTML = `${alerts}<div class="donut-wrap"><div class="donut" id="cat-donut"></div>`
+    + `<div class="donut-c" aria-hidden="true"><small>Speso</small><b class="money">${formatValuta(total)}</b></div></div>`
     + `<ul class="dls">${legend.map(row).join("")}${others}</ul>${more}`;
   drawDonut($("#cat-donut"), slices, `Spese del ciclo per categoria, totale ${formatValuta(total)}: ${bySize.map((r) => `${r.category.nome} ${pct(r.cents)}%`).join(", ")}`);
 }

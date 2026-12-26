@@ -1,14 +1,15 @@
 /**
- * Guida interattiva: la voce "Guida dell’app" nel Menu accende un riflettore su un elemento alla volta,
+ * Guida interattiva: le voci "Guida dell’app" (breve) e "Guida completa" nel Menu accendono un riflettore su un elemento alla volta,
  * passando da una scheda all'altra, con Avanti, Indietro ed Esci.
  * Mentre la guida è aperta l'app sottostante è `inert`; Esc chiude, le frecce cambiano passo.
  */
 import { $, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { anySheetOpen, closeAllModals } from "./sheets.js";
-import { TOUR_STEPS, placeTip, spotRect, nextVisible } from "./tour-steps.js";
+import { TOUR_STEPS, SHORT_STEPS, placeTip, spotRect, nextVisible } from "./tour-steps.js";
 import { getPayrollPayments } from "../core/cycle.js";
 
+let steps = SHORT_STEPS;
 let index = -1;
 let startTab = "oggi";
 let opener = null;
@@ -24,7 +25,8 @@ function targetOf(step) {
 /** Visibile se esiste e non è nascosto (le schede non attive non contano: le apriamo noi). */
 function isVisible(step) {
   const el = targetOf(step);
-  return !!el && !el.closest(".hidden:not(.view)") && !el.hidden;
+  /* al primo avvio Oggi mostra solo la scheda dello stipendio: il resto è nascosto dal CSS (.is-setup) */
+  return !!el && !el.closest(".hidden:not(.view), .is-setup > .hero, .is-setup > .mosaic") && !el.hidden;
 }
 
 const safeArea = () => {
@@ -35,7 +37,7 @@ const safeArea = () => {
 /** Posiziona riflettore e fumetto sull'elemento del passo corrente. */
 function layout() {
   if (!isOpen()) return;
-  const el = targetOf(TOUR_STEPS[index]);
+  const el = targetOf(steps[index]);
   if (!el) return;
   const vh = window.innerHeight;
   const s = spotRect(el.getBoundingClientRect(), vh);
@@ -52,16 +54,16 @@ const relayout = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(
 
 function show(i) {
   index = i;
-  const step = TOUR_STEPS[i];
+  const step = steps[i];
   if (ctx.state.activeTab !== step.tab) ctx.actions.switchTab(step.tab, { keepScroll: true });
   const el = targetOf(step);
-  const total = TOUR_STEPS.filter(isVisible).length;
-  const pos = TOUR_STEPS.slice(0, i + 1).filter(isVisible).length;
+  const total = steps.filter(isVisible).length;
+  const pos = steps.slice(0, i + 1).filter(isVisible).length;
   $("#tour-count").textContent = `${pos} di ${total}`;
   $("#tour-title").textContent = step.title;
   $("#tour-text").textContent = step.text;
-  $("#tour-prev").disabled = nextVisible(i, -1, isVisible) < 0;
-  const last = nextVisible(i, 1, isVisible) < 0;
+  $("#tour-prev").disabled = nextVisible(i, -1, isVisible, steps) < 0;
+  const last = nextVisible(i, 1, isVisible, steps) < 0;
   $("#tour-next").textContent = last ? "Fine" : "Avanti";
   $("#tour-live").textContent = `${step.title}. ${step.text}`;
   /* elementi fissi (tasto +) restano dove sono; gli altri vengono portati al centro */
@@ -77,13 +79,15 @@ function show(i) {
 }
 
 function go(dir) {
-  const i = nextVisible(index, dir, isVisible);
+  const i = nextVisible(index, dir, isVisible, steps);
   if (i < 0) { if (dir > 0) endTour(); return; }
   show(i);
 }
 
-export function startTour() {
+/** Guida breve (`SHORT_STEPS`) o completa (`TOUR_STEPS`). */
+export function startTour(list = SHORT_STEPS) {
   if (isOpen()) return;
+  steps = list;
   if (anySheetOpen()) closeAllModals();
   opener = document.activeElement;
   startTab = ctx.state.activeTab;
@@ -93,7 +97,7 @@ export function startTour() {
   $("#app").inert = true;
   $(".tabs").inert = true;
   document.documentElement.classList.add("touring");
-  const first = nextVisible(-1, 1, isVisible);
+  const first = nextVisible(-1, 1, isVisible, steps);
   show(first);
   requestAnimationFrame(() => tour.classList.add("on"));
   $("#tour-next").focus({ preventScroll: true });
@@ -120,7 +124,8 @@ export function renderHelpHint() {
 }
 
 export function initTour() {
-  $("#btn-help").addEventListener("click", startTour);
+  $("#btn-help").addEventListener("click", () => startTour());
+  $("#btn-help-full").addEventListener("click", () => startTour(TOUR_STEPS));
   $("#tour-next").addEventListener("click", () => go(1));
   $("#tour-prev").addEventListener("click", () => go(-1));
   $("#tour-close").addEventListener("click", endTour);

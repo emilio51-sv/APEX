@@ -276,6 +276,16 @@ export function groupByDay(transactions) {
 }
 
 /**
+ * La quota di oggi in due parole, per la capsula in alto: "oggi" con quanto resta,
+ * oppure "oltre" con l'eccedenza quando la quota è superata.
+ */
+export function dayPill(q) {
+  return q.quotaCents > 0 && q.remainingCents < 0
+    ? { label: "oltre", cents: -q.remainingCents }
+    : { label: "oggi", cents: Math.max(0, q.remainingCents) };
+}
+
+/**
  * Quota di oggi: il disponibile a inizio giornata diviso per i giorni che restano (oggi incluso).
  * Resta fissa per tutta la giornata, così ciò che spendi oggi la consuma invece di ricalcolarla.
  *   status: "ok" (in linea) · "warn" (resta meno del 30%) · "over" (quota superata o ciclo in deficit)

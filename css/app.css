@@ -1309,6 +1309,12 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .stip-open { margin: 0; display: inline-flex; align-items: center; white-space: nowrap; }
 .stip-card[open] .stip-open { visibility: hidden; }
 .stip-sum:focus-visible { outline: 2.5px solid var(--acc-t); outline-offset: 3px; border-radius: 12px; }
+/* Cassa risparmi: azioni e storico sotto la sua riga, nella stessa scheda */
+.lq-rows [data-k="cassa"] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px); }
+.lq-cassa { padding-bottom: 14px; border-bottom: .5px solid var(--line); }
+.lq-cassa .cs-next { margin-top: 0; }
+.lq-cassa .cs-due { margin-top: 2px; }
+.lq-cassa .cs-list li:last-child { border-bottom: 0; }
 .lq-out { margin-top: 12px; }
 #plan-summary .plan-go { border-top: .5px solid var(--line); }
 #plan-summary [role="listitem"]:first-child > .plan-go { border-top: 0; }
@@ -1416,6 +1422,8 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .hg-t .ghost { left: calc(3px + (100% - 6px) * var(--g1, 1)); width: calc((100% - 6px) * var(--gw, 0)); }
 /* stato vuoto dei Movimenti: un'azione, non un vicolo cieco */
 .empty .empty-cta { margin: 14px auto 2px; display: inline-flex; padding: 0 18px; min-height: 44px; }
+/* Registra: il pulsante resta sempre visibile in fondo, anche quando il foglio scorre */
+#modal-add .btn-row { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px; padding: 10px 16px 16px; background: linear-gradient(to top, rgb(var(--tint)) 76%, rgb(var(--tint) / 0)); }
 /* Foglio Registra su schermi bassi (Safari con le barre, iPhone SE/mini): tutto entra, pulsante compreso */
 @media (max-height: 720px) {
   #modal-add .keys { gap: 6px; }
@@ -1440,7 +1448,7 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .title-pill.live b { font-size: calc(16px * var(--ts)); font-weight: var(--num-inline, 400); letter-spacing: -.02em; }
 .title-pill.live span { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--ink2); }
 .title-pill.live span::before { content: ""; display: inline-block; width: 1px; height: .9em; margin-right: 10px; vertical-align: -.1em; background: var(--line); }
-.title-pill.live[data-s="over"] b { color: var(--over); }
+.title-pill.live[data-s="over"] span { color: var(--over); }
 /* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
 #mov-cycle-chart { margin-top: 12px; }
 #mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
@@ -1588,6 +1596,7 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 .pt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
 .pt-actions .btn { display: flex !important; align-items: center; justify-content: center; gap: 6px; min-height: 48px; white-space: nowrap; padding-inline: 10px; }
 .pt-actions svg { width: 18px; height: 18px; }
+.big-text .pt-actions { grid-template-columns: 1fr; }
 .pt-list { padding-block: 4px; }
 .pt-cls + .pt-cls { border-top: .5px solid var(--line); }
 .pt-cls summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
@@ -1600,7 +1609,10 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 .pt-items { list-style: none; margin: 0 0 8px; padding: 0 0 0 26px; }
 .pt-item { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; text-align: left; border-top: .5px solid var(--line); }
 .pt-item .money { font-variant-numeric: tabular-nums; font-weight: 600; }
-.pt-h { font-size: calc(12px * var(--ts)); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink3); margin: 22px 4px 8px; }
+.pt-h { width: max-content; max-width: 100%; font-size: calc(12px * var(--ts)); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink2); margin: 22px 0 8px; padding: 5px 12px; border-radius: 14px;
+  background: rgb(var(--tint) / .72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 0 0 .5px var(--rim2), inset 0 1px 0 var(--rim); }
+@media (prefers-reduced-transparency: reduce) { .pt-h { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--solid); } }
 #view-patrimonio > article + article { margin-top: 12px; }
 .mv-new { margin-top: 4px; }
 
@@ -1618,15 +1630,19 @@ html.big-text #banca-opts .btn-row { flex-direction: column; }
 /* =========================================================
    OGGI · ciambella delle categorie a capsule (punte tonde, piatta)
    ========================================================= */
-.donut-wrap { position: relative; width: min(220px, 70%); aspect-ratio: 1; margin: 4px auto 14px; }
+.donut-wrap { position: relative; width: calc(150px * var(--ts)); aspect-ratio: 1; margin: 4px auto 10px; }
 .donut { position: absolute; inset: 0; }
 .donut svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .donut-track { stroke: var(--field); }
 /* in scuro i toni profondi sparirebbero sul fondo: la ciambella si schiarisce, le differenze restano */
 :root[data-theme="dark"] .donut svg path { filter: brightness(1.5) saturate(1.1); }
-.donut-c { position: absolute; inset: 22%; display: grid; place-content: center; text-align: center; gap: 2px; }
-.donut-c b { font-size: calc(20px * var(--ts)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.donut-c { position: absolute; inset: 16%; display: grid; place-content: center; text-align: center; gap: 2px; }
+.donut-c b { font-size: calc(17px * var(--ts)); font-weight: 650; font-variant-numeric: tabular-nums; }
 .donut-c small { font-size: calc(11.5px * var(--ts)); color: var(--ink3); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-alert { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; font-size: calc(14px * var(--ts)); font-weight: 600; }
+.cat-alert svg { width: 17px; height: 17px; flex: none; }
+.cat-alert[data-s="over"] { color: var(--over); }
+.cat-alert[data-s="warn"] { color: var(--warn); }
 .dls { list-style: none; margin: 0; padding: 0; }
 .dl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 52px; border-top: .5px solid var(--line); cursor: pointer; }
 .dl.is-rest { cursor: default; }

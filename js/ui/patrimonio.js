@@ -78,7 +78,7 @@ export function renderPatrimonio() {
   $("#pt-classes").innerHTML = shown.length ? `<div class="glass card pt-list">${shown.map((c) => {
     const share = c.key === "debt" ? "" : `<small>${pct(c.cents / Math.max(1, nw.assetsCents))}</small>`;
     const items = c.items.map((i) => {
-      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="${i.ref === "investiti" ? "sub-cassa" : "sub-liquidita"}"`;
+      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="sub-liquidita"`;
       const when = i.date ? ` · aggiornato il ${shortDate(parseLocalDateString(i.date))}` : "";
       return `<li><button type="button" class="pt-item" ${go}><span class="pt-item-t"><b>${escapeHtml(i.label)}</b><small>${escapeHtml(i.sub)}${when}</small></span><span class="money">${c.key === "debt" ? "−" : ""}${whole(i.cents)}</span>${CHEV}</button></li>`;
     }).join("");

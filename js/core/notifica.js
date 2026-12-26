@@ -45,7 +45,7 @@
     const spentToday = s.date === today ? s.spentTodayCents : 0;
 
     const title = Math.abs(diff) < 100 ? "Sei in linea con il previsto"
-      : diff > 0 ? `Sei in anticipo di ${euro(diff)}` : `Sei ${euro(diff)} sopra il previsto`;
+      : diff > 0 ? `Hai speso ${euro(diff)} meno del previsto` : `Hai speso ${euro(diff)} più del previsto`;
     const body = spentToday <= 0 ? "Oggi nessuna spesa segnata. Se hai comprato qualcosa, aggiungilo ora."
       : diff > -100 ? `Oggi hai speso ${euro(spentToday)}. Continua così.`
       : `Oggi hai speso ${euro(spentToday)}. Rallentando un po' torni in linea.`;

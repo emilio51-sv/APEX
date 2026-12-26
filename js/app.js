@@ -7,6 +7,7 @@
  */
 import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
 import { computeFinancials } from "./core/budget.js";
+import { getPayrollPayments } from "./core/cycle.js";
 import { formatValuta } from "./core/money.js";
 import { ctx } from "./ui/context.js";
 import { Store } from "./data/store.js";
@@ -15,7 +16,7 @@ import { toLocalDateString } from "./core/dates.js";
 import { showToast, initToast } from "./ui/toast.js";
 import { initSheets } from "./ui/sheets.js";
 import { applyTheme, applyMask, initTheme } from "./ui/theme.js";
-import { renderHome, initHome } from "./ui/home.js";
+import { renderHome, heroPill, initHome } from "./ui/home.js";
 import { renderMovimentiView, initMovimenti } from "./ui/movimenti.js";
 import { renderFisseView, initFisse } from "./ui/fisse.js";
 import { renderPatrimonio, initPatrimonio } from "./ui/patrimonio.js";
@@ -53,8 +54,12 @@ function updateHeaderDate() {
   el.textContent = cap(now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }));
   /* con tre pulsanti in alto i giorni lunghi non ci stanno: giorno della settimana abbreviato */
   if (el.scrollWidth > el.clientWidth) el.textContent = cap(now.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "long" }));
-  const fin = computeFinancials(ctx.store.data, now);
   const cyc = $("#header-cycle");
+  /* senza uno stipendio il ciclo è solo una stima: si mostra la data e basta */
+  const hasSalary = getPayrollPayments(ctx.store.data.settings).some((p) => p.amountCents > 0);
+  cyc.classList.toggle("hidden", !hasSalary);
+  if (!hasSalary) return;
+  const fin = computeFinancials(ctx.store.data, now);
   const range = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
   cyc.textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays} · ${range}`;
   if (cyc.scrollWidth > cyc.clientWidth) cyc.textContent = `Giorno ${fin.daysPassed}/${fin.totalDays} · ${range}`;
@@ -209,7 +214,6 @@ titlePill.className = "title-pill glass";
 titlePill.setAttribute("aria-hidden", "true");
 document.body.append(titlePill);
 /* in Oggi la capsula porta con sé il saldo e la quota di oggi: le cifre restano sotto gli occhi mentre scorri le box */
-const money = (el) => (el ? el.textContent.replace(/\s*€$/, " €") : "");
 const onScroll = () => {
   document.body.classList.toggle("scrolled", window.scrollY > 6);
   const view = document.querySelector(".view:not(.hidden)");
@@ -224,8 +228,9 @@ const onScroll = () => {
     on = hero.getBoundingClientRect().bottom < 90;
     if (on) {
       const s = hero.dataset.s || "ok";
+      const { day, availableCents } = heroPill();
       titlePill.dataset.s = s;
-      titlePill.innerHTML = `<b class="money">oggi ${money($("#hero-num"))}</b><span class="money">saldo ${money($("#today-v"))}</span>`;
+      titlePill.innerHTML = `<b class="money">${day.label} ${formatValuta(day.cents)}</b><span class="money">saldo ${formatValuta(availableCents)}</span>`;
       titlePill.classList.add("live");
     }
   }

@@ -1,10 +1,28 @@
 /**
- * Passi della guida interattiva (voce "Guida dell’app" nel Menu) e calcolo della posizione del fumetto.
+ * Passi della guida interattiva (voci "Guida dell’app" e "Guida completa" nel Menu) e calcolo della posizione del fumetto.
  * Nessun DOM qui: il file è importato anche dai test, che controllano che ogni bersaglio esista.
  *
  * Ogni passo: tab da aprire, selettore del bersaglio, `card: true` per evidenziare la scheda
  * che lo contiene, titolo e testo. Un bersaglio nascosto (es. nessun ciclo chiuso) viene saltato.
  */
+
+/** Guida breve: cinque passi. Il primo è lo stipendio al primo avvio, il saldo quando lo stipendio c'è già. */
+export const SHORT_STEPS = [
+  { tab: "oggi", target: "#setup-card", title: "Parti dallo stipendio",
+    text: "Scrivi quanto ti è arrivato e quando. Da qui APEX calcola quanto puoi spendere ogni giorno." },
+  { tab: "oggi", target: "#hero", title: "Quanto puoi spendere",
+    text: "In grande quanto resta fino al prossimo stipendio, con spese fisse e risparmio già tolti. Sotto, quanto puoi spendere oggi." },
+  { tab: "oggi", target: "#btn-open-modal", title: "Registra una spesa",
+    text: "Tocca il +, scrivi o detta l'importo e scegli la categoria. La quota di oggi si aggiorna subito." },
+  { tab: "movimenti", target: "#movimenti-filter-row", title: "Movimenti",
+    text: "Qui trovi tutto quello che hai registrato. Cerca, filtra o tocca un movimento per correggerlo." },
+  { tab: "patrimonio", target: "#pt-summary", title: "Patrimonio",
+    text: "I soldi che hai in tutto: conto e Cassa risparmi, obiettivi e investimenti, meno i debiti." },
+  { tab: "fisse", target: "#plan-summary", title: "Piano",
+    text: "Stipendio, spese fisse, risparmio e obiettivi: tocca una riga per cambiarla. Per il resto c'è la Guida completa nel Menu." },
+];
+
+/** Guida completa. */
 export const TOUR_STEPS = [
   { tab: "oggi", target: "#hero", title: "Saldo del ciclo e quota di oggi",
     text: "La cifra grande è il saldo del ciclo: quanto puoi ancora spendere fino al prossimo stipendio, con spese fisse, risparmio e obiettivi già tolti. Sotto trovi quanto puoi spendere oggi, cioè il saldo diviso per i giorni che restano. Se una spesa grossa supera la quota di oggi, l'eccedenza viene spalmata sui giorni che restano." },
@@ -54,7 +72,7 @@ export const TOUR_STEPS = [
   { tab: "oggi", target: "#btn-avatar", title: "Menu e profilo",
     text: "La foto in alto a sinistra apre il Menu con aspetto, categorie, promemoria e backup." },
   { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e colori",
-    text: "Tema chiaro o scuro, tinta dell'app e colori di icone e grafici: Bicolore nasce dalla tinta e cambia con lei." },
+    text: "Tema chiaro o scuro, tinta dell'app e colori di icone e grafici: Tonali nasce dalla tinta e cambia con lei." },
   { tab: "impostazioni", target: "#menu-categorie", title: "Categorie",
     text: "Crea le tue categorie con nome, icona e colore, rinominale o nascondile. Se ne elimini una, i suoi movimenti passano alla categoria che scegli." },
   { tab: "impostazioni", target: "#menu-promemoria", title: "Promemoria serale",
@@ -62,7 +80,7 @@ export const TOUR_STEPS = [
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",
     text: "I dati restano solo su questo iPhone. Salva una copia in File o su iCloud Drive: se passano 7 giorni senza backup, te lo ricordo in Oggi." },
   { tab: "impostazioni", target: "#btn-help", title: "Tutto qui",
-    text: "Puoi rivedere questa guida quando vuoi dal Menu, alla voce Guida dell’app." },
+    text: "Puoi rivedere questa guida quando vuoi dal Menu, alla voce Guida completa." },
 ];
 
 /** Margine fra bersaglio, fumetto e bordi dello schermo. */

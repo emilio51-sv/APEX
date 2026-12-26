@@ -113,6 +113,7 @@ function updateTx() {
   after.dataset.s = heroStatus(next, next.availableCents);
   const touchesToday = c && (next.remainingCents !== now.remainingCents);
   $("#tx-after-text").innerHTML = now.quotaCents <= 0 && !touchesToday ? "Oggi non c’è quota disponibile"
+    : !touchesToday && now.remainingCents < 0 ? `Hai superato la quota di oggi di <b class="money">${formatValuta(-now.remainingCents)}</b>`
     : !touchesToday ? `Oggi ti restano <b class="money">${formatValuta(now.remainingCents)}</b> su <span class="money">${formatValuta(now.quotaCents)}</span>`
     : next.remainingCents >= 0 ? `${editing ? "Con questa modifica" : income ? "Con questa entrata" : "Dopo questa spesa"} ti restano <b class="money">${formatValuta(next.remainingCents)}</b> per oggi`
     : `Superi la quota di oggi di <b class="money">${formatValuta(-next.remainingCents)}</b>${next.tomorrowCents !== null ? ` · da domani <span class="money">${formatValuta(next.tomorrowCents)}</span> al giorno` : ""}`;

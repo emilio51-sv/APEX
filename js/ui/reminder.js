@@ -28,7 +28,7 @@ async function post(path, body) {
 
 /** Perché il promemoria non si può attivare qui, o null se si può. */
 function blocker() {
-  if (!configured()) return "Da configurare: serve il piccolo server descritto in worker/LEGGIMI.md.";
+  if (!configured()) return "Non ancora disponibile.";
   if (!supported()) return "Questo browser non supporta le notifiche push.";
   if (!standalone()) return "Aggiungi APEX alla schermata Home (iOS 16.4 o successivo) e aprila da lì.";
   if (Notification.permission === "denied") return "Notifiche negate: riattivale in Impostazioni → Notifiche → APEX.";
