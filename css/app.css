@@ -112,11 +112,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #pool { position: fixed; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); width: 100%; height: calc(100% + 2 * env(safe-area-inset-top, 0px)); z-index: 0; display: block; pointer-events: none; }
 /* App aggiunta alla Home: la barra di stato è trasparente (black-translucent) e il contenuto va fino ai bordi,
    anche intorno alla Dynamic Island. Le scritte di sistema sono bianche: nel tema chiaro una velatura leggera,
-   alta quanto la barra di stato, le tiene leggibili. */
+   alta quanto la barra di stato, le tiene leggibili. Finisce dove finisce la barra: sotto non lascia tagli
+   (--fix è lo spostamento di iOS 26, misurato in ui/scene.js). */
 .status-veil { display: none; }
 @media (display-mode: standalone) {
-  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); height: calc(2 * env(safe-area-inset-top, 0px)); pointer-events: none;
-    background: linear-gradient(rgb(0 0 0 / .28) 50%, rgb(0 0 0 / 0)); }
+  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: calc(0px - var(--fix, 0px)); height: env(safe-area-inset-top, 0px); pointer-events: none;
+    background: linear-gradient(rgb(0 0 0 / .28), rgb(0 0 0 / 0)); }
   :root[data-theme="dark"] .status-veil { display: none; }
 }
 .app { position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
@@ -657,8 +658,10 @@ html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); s
    Si animano solo transform e opacity: ogni pezzo scorre dentro la propria forma ritagliata,
    così resta fluido anche mentre l'app si avvia.
    Tutto in CSS, così la schermata si chiude anche se lo script si ferma.
+   Sborda sopra e sotto: copre anche la barra di stato, e iOS 26 non la prende come colore fisso della barra
+   (Safari scarta gli elementi più alti dello schermo di oltre il 5%).
    ========================================================= */
-.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; padding-bottom: 6vh; pointer-events: none;
+.splash { position: fixed; inset: -6vh 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; padding-bottom: 6vh; pointer-events: none;
   background: var(--bg); color: var(--ink);
   animation: splashOut .36s ease-out 1.17s forwards; }
 .splash-logo { animation: splashOff .2s ease-in-out 1s forwards; }

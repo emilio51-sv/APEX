@@ -60,22 +60,23 @@
   <!-- Stile minimo dell'apertura: vale anche se app.css non è ancora arrivato o è di una versione precedente -->
   <style>
     /* colore di fondo prima che arrivi app.css: mai un fotogramma bianco */
-    html { background: #D8D9DC; } :root[data-theme="dark"] { background: #060607; }
-    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 400 17px Manrope, -apple-system, system-ui, sans-serif; }
-    :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
-    :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; }
-    :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; }
-    :root[data-tint="blu"] .splash { background: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] .splash { background: #05070B; }
-    :root[data-tint="turchese"] .splash { background: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] .splash { background: #040908; }
-    :root[data-tint="oro"] .splash { background: #E6DFD2; } :root[data-tint="oro"][data-theme="dark"] .splash { background: #090806; }
-    :root[data-tint="champagne"] .splash { background: #EDE4DA; } :root[data-tint="champagne"][data-theme="dark"] .splash { background: #0A0807; }
-    :root[data-tint="titanio"] .splash { background: #D9DADB; } :root[data-tint="titanio"][data-theme="dark"] .splash { background: #050506; }
-    :root[data-tint="notte"] .splash { background: #D5D9E3; } :root[data-tint="notte"][data-theme="dark"] .splash { background: #04050A; }
-    :root[data-tint="ossidiana"] .splash { background: #D6DCDB; } :root[data-tint="ossidiana"][data-theme="dark"] .splash { background: #030606; }
-    :root[data-tint="ciano"] .splash { background: #D5E3E8; } :root[data-tint="ciano"][data-theme="dark"] .splash { background: #02070A; }
-    :root[data-tint="fucsia"] .splash { background: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] .splash { background: #0A0309; }
-    :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; }
-    :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; }
+    /* --sp è il fondo della tinta (uguale a --bg di app.css): iOS prende da qui, al primo disegno, il colore della barra di stato */
+    :root { --sp: #D8D9DC; } :root[data-theme="dark"] { --sp: #060607; } html { background: var(--sp); }
+    .splash { position: fixed; inset: -6vh 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; pointer-events: none; background: var(--sp); color: #0A0A0C; font: 400 17px Manrope, -apple-system, system-ui, sans-serif; }
+    :root[data-theme="dark"] .splash { color: #F5F5F7; }
+    :root[data-tint="rosa"] { --sp: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] { --sp: #0A0608; }
+    :root[data-tint="viola"] { --sp: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] { --sp: #08060C; }
+    :root[data-tint="blu"] { --sp: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] { --sp: #05070B; }
+    :root[data-tint="turchese"] { --sp: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] { --sp: #040908; }
+    :root[data-tint="oro"] { --sp: #E6DFD2; } :root[data-tint="oro"][data-theme="dark"] { --sp: #090806; }
+    :root[data-tint="champagne"] { --sp: #EDE4DA; } :root[data-tint="champagne"][data-theme="dark"] { --sp: #0A0807; }
+    :root[data-tint="titanio"] { --sp: #D9DADB; } :root[data-tint="titanio"][data-theme="dark"] { --sp: #050506; }
+    :root[data-tint="notte"] { --sp: #D5D9E3; } :root[data-tint="notte"][data-theme="dark"] { --sp: #04050A; }
+    :root[data-tint="ossidiana"] { --sp: #D6DCDB; } :root[data-tint="ossidiana"][data-theme="dark"] { --sp: #030606; }
+    :root[data-tint="ciano"] { --sp: #D5E3E8; } :root[data-tint="ciano"][data-theme="dark"] { --sp: #02070A; }
+    :root[data-tint="fucsia"] { --sp: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] { --sp: #0A0309; }
+    :root[data-tint="volt"] { --sp: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] { --sp: #070803; }
+    :root[data-tint="laser"] { --sp: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] { --sp: #03040C; }
     /* segno Nucleo: due gambe e un triangolo pieno, ognuno ritagliato nella propria forma */
     .splash-logo { position: relative; width: 104px; height: 104px; }
     .splash-logo i, .splash-logo i::before { position: absolute; inset: 0; clip-path: var(--f); }
@@ -86,6 +87,7 @@
     .sp-nu { --f: polygon(30% 96%, 50% 56%, 70% 96%); }
     .no-splash .splash { display: none; }
   </style>
+  <script>document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--sp").trim();</script>
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/respira.css">
 </head>
