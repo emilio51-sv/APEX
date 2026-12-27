@@ -47,6 +47,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 - **Respira (`css/respira.css`):** una cifra grande e sottile per schermata, molto spazio, vetro con un bordo di luce. Si carica dopo `css/app.css` e ne ritocca forme, misure e movimento; la struttura resta lì. Schede con raggio 34 px, titoli a 27 px, testi delle liste a sinistra; sono centrate solo le aperture delle pagine.
 
+- **Passaggi tra le schermate (`ui/pages.js`):** la pagina che esce sale e si dissolve mentre quella nuova arriva dal basso, un blocco dopo l'altro, con la stessa curva della cifra di Oggi. Nei fogli il contenuto segue il foglio allo stesso modo. Con «riduci movimento» resta una dissolvenza di 200 ms.
 - **Sfondo a mercurio:** `js/ui/pool.js` disegna in WebGL (nessuna dipendenza) un mercurio lento con un filo luminoso nella tinta scelta, la cui luce segue la quota rimasta, e un'onda a ogni spesa registrata. Passando dalla cifra alle schede la luce si sposta piano. Si ferma ad app nascosta e con «riduci movimento»; senza WebGL resta il colore di fondo.
 - **Due temi:** chiaro (mercurio argento su `#D8D9DC`) e scuro (mercurio nero su `#060607`), scelti nel Menu (Automatico, Chiaro, Scuro) (`settings.theme`: `auto` · `light` · `dark`) e applicati con `data-theme` sull'elemento radice.
 - **Materiale vetro (`.glass`):** trasparenza regolata da `--g`, `backdrop-filter: blur() saturate(1.9)`, filetto luminoso sui bordi. Con `prefers-reduced-transparency` diventa una superficie piena.

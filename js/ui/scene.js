@@ -4,6 +4,7 @@
  */
 import { ctx } from "./context.js";
 import { anySheetOpen, onSheetsClosed } from "./sheets.js";
+import { settle } from "./pages.js";
 const $ = (s) => document.querySelector(s), root = document.documentElement, body = document.body;
 const cl = (v) => Math.max(0, Math.min(1, v)), still = matchMedia("(prefers-reduced-motion: reduce)");
 /* cubic-bezier(.22, 1, .36, 1): x(u) e y(u) */
@@ -29,14 +30,15 @@ function rest() {
   for (const el of [...opening(), $("#num"), ...cards]) el.style.opacity = el.style.transform = el.style.filter = "";
   cards = [];
   if (on && scene === 0) scrollTo({ top: 0, behavior: "instant" });
+  $("#view-oggi").dataset.scena = scene;
   body.classList.toggle("scena-cifra", on && scene === 0); body.classList.toggle("scena-schede", on && scene === 1);
-  root.classList.toggle("scena-ferma", on && scene === 0);
 }
 /** Prepara il movimento partendo dallo stato attuale. */
 function wake() {
   if (cards.length) return;
+  settle();
   num = scene; cards = list(); pos = cards.map(() => scene);
-  body.classList.remove("scena-cifra", "scena-schede"); root.classList.add("scena-ferma");
+  body.classList.remove("scena-cifra", "scena-schede");
 }
 function run(to) {
   wake(); cancelAnimationFrame(raf);
@@ -83,12 +85,16 @@ const wait = () => { clearTimeout(hold); hold = setTimeout(() => { if (!g || g.d
 function start(e) {
   clearTimeout(hold); g = null;
   if (e.touches.length > 1 || !free(e)) { if (cards.length && !raf) run(scene); return; }
-  const t = e.touches[0], grab = raf !== 0;
+  /* verso le schede il tocco non ferma nulla: chi vuole già scorrere scorre subito */
+  const t = e.touches[0], grab = raf !== 0 && scene === 0;
   g = { x: t.clientX, y: t.clientY, own: grab || scene === 0, grab, pts: [[e.timeStamp, 0]] };
   if (grab) { cancelAnimationFrame(raf); raf = 0; wait(); }
 }
 function move(e) {
-  if (!g) return;
+  if (!g) { /* dito partito dalla barra in basso: con la cifra la pagina sotto resta ferma */
+    if (on && scene === 0 && e.touches.length === 1 && e.cancelable && e.target.closest && e.target.closest(".tabs")) e.preventDefault();
+    return;
+  }
   const t = e.touches[0], dy = t.clientY - g.y, dx = t.clientX - g.x;
   if (!g.own) {
     /* finché la pagina scorre, il punto di partenza segue il dito: arrivati in cima, lo stesso gesto prosegue */
@@ -96,6 +102,7 @@ function move(e) {
     if (Math.max(dy, Math.abs(dx)) < 4) { if (dy > 0 && e.cancelable) e.preventDefault(); return; }
     if (Math.abs(dx) >= dy) { g = null; return; }
     g.own = true; g.pts = [[e.timeStamp, 0]];
+    if (raf) { if (e.cancelable) e.preventDefault(); g.done = true; g.far = t.clientY; run(0); return; }
   }
   if (e.cancelable) e.preventDefault();
   if (g.done) { /* già partita: se il dito torna indietro, torna anche lei */
@@ -145,6 +152,8 @@ export function initScene() {
   addEventListener("touchstart", start, { passive: true });
   addEventListener("touchmove", move, { passive: false });
   addEventListener("touchend", end); addEventListener("touchcancel", end);
+  /* con la cifra la pagina resta in cima. Niente overflow nascosto: tolto quello, Safari ignora il primo scorrimento */
+  addEventListener("scroll", () => { if (on && scene === 0 && !raf && scrollY > 0 && !root.classList.contains("touring")) scrollTo({ top: 0, behavior: "instant" }); }, { passive: true });
   /* mouse e tastiera */
   let wheelAt = 0, coda = false;
   addEventListener("wheel", (e) => {

@@ -5,6 +5,7 @@
  *   data/   schema versionato, migrazioni, validazione, archivio (IndexedDB con copia in localStorage)
  *   ui/     rendering e gestori di eventi, una schermata per modulo
  */
+import { capture, change } from "./ui/pages.js";
 import { initScene, go as sceneGo, set as sceneSet } from "./ui/scene.js";
 import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
 import { computeFinancials } from "./core/budget.js";
@@ -96,6 +97,7 @@ function switchTab(target, opts = {}) {
   if (!TABS.includes(target)) return;
   const changed = target !== ctx.state.activeTab;
   if (changed) tabScroll[ctx.state.activeTab] = window.scrollY;
+  const page = changed && capture($(`#view-${ctx.state.activeTab}`));
   ctx.state.activeTab = target;
   $$(".dock-slot").forEach((b) => {
     if (b.dataset.tab === target) b.setAttribute("aria-current", "page");
@@ -106,17 +108,15 @@ function switchTab(target, opts = {}) {
   if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx);
   $("#btn-avatar").toggleAttribute("aria-current", target === "impostazioni");
   TABS.forEach((t) => {
-    const v = $(`#view-${t}`);
-    v.classList.toggle("hidden", t !== target);
-    v.classList.remove("is-entering");
+    $(`#view-${t}`).classList.toggle("hidden", t !== target);
   });
-  const view = $(`#view-${target}`);
-  if (changed) { void view.offsetWidth; view.classList.add("is-entering"); }
   if (TAB_RENDER[target]) TAB_RENDER[target]();
   /* al cambio di scheda mai uno scorrimento animato: la schermata nuova compare già al suo posto */
   if (changed && target === "oggi" && !opts.restore && !opts.keepScroll) sceneSet(0);
   if (changed && !opts.keepScroll) window.scrollTo({ top: opts.restore ? tabScroll[target] || 0 : 0, behavior: "instant" });
-  else if (!changed && opts.restore) { if (target === "oggi") sceneGo(0); else scrollToTop(); }
+  /* nella guida il riflettore misura le posizioni: solo una dissolvenza */
+  if (changed) change(page, $(`#view-${target}`), { quiet: opts.keepScroll });
+  else if (opts.restore) { if (target === "oggi") sceneGo(0); else scrollToTop(); }
 }
 
 initScene();

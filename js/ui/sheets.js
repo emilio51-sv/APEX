@@ -3,6 +3,7 @@
  * Mentre un foglio è aperto l'app sottostante è `inert` e la pagina è bloccata: niente scorrimento dietro.
  */
 import { $ } from "./dom.js";
+import { fillSheet } from "./pages.js";
 
 const onCloseHooks = [];
 let sheets = [];
@@ -59,6 +60,7 @@ export function openSheet(sheet) {
   sheets.forEach((s) => { if (s !== sheet) s.classList.remove("open"); });
   sheet.style.transform = "";
   sheet.scrollTop = 0;
+  if (!sheet.classList.contains("open")) requestAnimationFrame(() => fillSheet(sheet));
   $("#modal-backdrop").classList.add("open");
   sheet.classList.add("open");
   $("#app").inert = true;

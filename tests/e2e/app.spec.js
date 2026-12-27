@@ -338,6 +338,25 @@ test("Oggi in due scene: la cifra, poi le schede, e ritorno anche con un gesto s
   await expect(cifra).toBeVisible();
 });
 
+test("dopo la cifra le schede scorrono al primo gesto, anche mentre stanno arrivando", async ({ page }) => {
+  await openWithData(page);
+  const { width, height } = page.viewportSize();
+  await drag(page, width / 2, height * .7, 0, -height * .3, 200);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), "nessun blocco da togliere").not.toBe("hidden");
+  await drag(page, width / 2, height * .7, 0, -height * .3, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(80);
+  await expect(page.locator("body")).toHaveClass(/scena-schede/);
+});
+
+test("cambio di schermata: tocchi rapidi, resta aperta solo l'ultima", async ({ page }) => {
+  await openWithData(page);
+  await page.evaluate(() => { for (const t of ["movimenti", "patrimonio", "oggi", "fisse"]) document.querySelector(`.dock-slot[data-tab="${t}"]`).click(); });
+  await expect(page.locator("#view-fisse")).toBeVisible();
+  await expect(page.locator(".is-leaving")).toHaveCount(0);
+  for (const t of ["oggi", "movimenti", "patrimonio", "impostazioni"]) await expect(page.locator(`#view-${t}`)).toBeHidden();
+  expect(await page.evaluate(() => document.querySelectorAll(".view[inert]").length)).toBe(0);
+});
+
 test("fogli: un trascinamento corto torna su, un colpetto dal contenuto chiude", async ({ page }) => {
   await page.goto("./");
   await page.locator("#btn-open-modal").click();

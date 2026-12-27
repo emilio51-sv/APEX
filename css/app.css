@@ -195,16 +195,6 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 /* =========================================================
    VISTE
    ========================================================= */
-/* Cambio pagina. La vista scorre solo con transform. Un'opacità sulla vista intera la renderebbe
-   una "backdrop root": il vetro dentro perderebbe la sfocatura per tutta l'animazione e poi
-   la ritroverebbe di colpo. La dissolvenza va quindi sui singoli vetri, che possono avere una
-   propria opacità, e sui blocchi che non contengono vetro. */
-.view.is-entering { animation: viewIn .4s var(--ease) both; }
-.view.is-entering .glass:not(.glass .glass),
-.view.is-entering > :not(:has(.glass)),
-.view.is-entering > :has(.glass) > :not(.glass):not(:has(.glass)) { animation: viewFade .4s var(--ease) both; }
-@keyframes viewIn { from { transform: translateY(8px); } }
-@keyframes viewFade { from { opacity: 0; } }
 .title-l { font-size: 34px; font-weight: 700; letter-spacing: -.03em; margin: 4px 0 2px; }
 .page-sub { margin: 0 0 14px; color: var(--ink2); font-size: calc(15px * var(--ts)); }
 .stack { display: grid; gap: 12px; margin-top: 14px; }

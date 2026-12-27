@@ -1,6 +1,7 @@
 /**
  * Sfondo: mercurio scuro e lento con un filo luminoso nella tinta scelta (WebGL, nessuna dipendenza).
  * Si ferma quando l'app è nascosta o con "riduci movimento"; senza WebGL resta il colore di fondo.
+ * Vicino al filo il grigio diventa neutro: sommato a una base bluastra, l'alone rosso virava al viola.
  *   set(r)        luce del filo in base alla quota rimasta (0–1)
  *   ripple(x, y)  onda dopo una registrazione
  *   scene(v)      scena di Oggi (0 = cifra, 1 = schede): la luce si sposta piano
@@ -14,8 +15,8 @@ if(w.w>0.&&w.z<3.){vec2 o=u-w.xy;float l=length(o)+.0001,x=l-w.z*.42;n+=o/l*sin(
 vec3 N=normalize(vec3(-n*1.05,1.));float b=.5+.5*sin(t*.698);float g=N.y*.75+N.x*.35;
 float l=smoothstep(.16,.6,g)*.8*(1.-smoothstep(.72,.93,g)*.7)+smoothstep(-.35,-.75,g)*.3;
 vec3 D=bd*.8+l*vec3(.82,.84,.92)*(.36+.3*b);vec3 L=bl*.945+(l-.18)*vec3(.27,.265,.25);
-float f=abs(a+.62+u.y*.35);float R=(exp(-f*46.)*.42+exp(-f*7.)*.055)*mix(.55,1.,k);R*=smoothstep(.8,1.35,length((u-vec2(0.,.28))/vec2(.6,.5)));D+=ac*R*(.55+.6*b)*.86;L=mix(L,mix(ac,ac*.8,.6),clamp(R*(.7+.5*b),0.,1.));
-D*=mix(.36,1.,smoothstep(.08,.8,length(u*vec2(1.,.75))));gl_FragColor=vec4(mix(L,pow(D,vec3(.86)),d),1.);}`;
+float f=abs(a+.62+u.y*.35);float R=(exp(-f*46.)*.42+exp(-f*7.)*.055)*mix(.55,1.,k);R*=smoothstep(.8,1.35,length((u-vec2(0.,.28))/vec2(.6,.5)));float n0=smoothstep(0.,.006,R);D=mix(D,vec3(dot(D,vec3(1./3.))),n0);L=mix(L,vec3(dot(L,vec3(1./3.))),n0);vec3 A=mix(ac*ac,ac,smoothstep(.1,.4,R));D+=A*R*(.55+.6*b)*.86;L=mix(L,A*.9,clamp(R*(.7+.5*b),0.,1.));
+D*=mix(.36,1.,smoothstep(.08,.8,length(u*vec2(1.,.75))));float z=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(mix(L,pow(max(D,0.),vec3(.86)),d)+z/255.,1.);}`;
 export function createPool(c) {
   let g = null;
   try { g = c && c.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }); } catch (e) { g = null; }
