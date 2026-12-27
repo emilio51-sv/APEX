@@ -12,7 +12,7 @@ const bx = (u) => 3 * (1 - u) ** 2 * u * .22 + 3 * (1 - u) * u * u * .36 + u ** 
 const solve = (f, v) => { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (f(m) < v) a = m; else b = m; } return (a + b) / 2; };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : by(solve(bx, x))), easeInv = (y) => bx(solve(by, y));
 
-let scene = 0, on = false, raf = 0, blur = true;
+let scene = 0, on = false, raf = 0;
 let num = 0, cards = [], pos = []; /* num: 0 = cifra in vista, 1 = sparita; pos: 0 = scheda in attesa, 1 = a posto */
 
 const list = () => [...document.querySelectorAll("#hero-cycle, #view-oggi .mosaic > .glass")].filter((c) => { if (!c.offsetParent) return false; const r = c.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
@@ -21,13 +21,13 @@ const opening = () => [$("#hero-first"), $(".top"), $("#pay-card")];
 function paint() {
   const rm = still.matches;
   for (const el of opening()) { el.style.opacity = (1 - num).toFixed(3); el.style.transform = rm ? "" : `translate3d(0,${(-40 * num).toFixed(2)}px,0)`; }
-  const n = $("#num"); n.style.transform = rm ? "" : `scale(${(1 - .06 * num).toFixed(4)})`; n.style.filter = rm || !blur || num < .01 ? "" : `blur(${(8 * num).toFixed(2)}px)`;
+  const n = $("#num"); n.style.transform = rm ? "" : `scale(${(1 - .06 * num).toFixed(4)})`;
   cards.forEach((c, i) => { c.style.opacity = pos[i].toFixed(3); c.style.transform = rm ? "" : `translate3d(0,${(60 * (1 - pos[i])).toFixed(2)}px,0)`; });
 }
 /** Fermi su una scena: niente stili lasciati a metà. */
 function rest() {
   cancelAnimationFrame(raf); raf = 0;
-  for (const el of [...opening(), $("#num"), ...cards]) el.style.opacity = el.style.transform = el.style.filter = "";
+  for (const el of [...opening(), $("#num"), ...cards]) el.style.opacity = el.style.transform = "";
   cards = [];
   if (on && scene === 0) scrollTo({ top: 0, behavior: "instant" });
   $("#view-oggi").dataset.scena = scene;
@@ -48,15 +48,14 @@ function run(to) {
   const nt = rm ? [0, 200] : to ? [0, 620] : [40, 460];
   const ct = cards.map((_, i) => (rm ? [0, 200] : to ? [half + 70 * Math.min(i, 3), 750 - half - 70 * Math.min(last, 3)] : [Math.min(200, 30 * (last - i)), 300]));
   const total = Math.max(nt[0] + nt[1], ...ct.map((c) => c[0] + c[1])), f = rm ? cl : ease;
-  let t0 = 0, frames = 0;
+  let t0 = 0;
   const step = (now) => {
     if (!t0) t0 = now;
-    const t = now - t0; frames++;
+    const t = now - t0;
     num = n0 + (to - n0) * f((t - nt[0]) / nt[1]);
     pos = p0.map((p, i) => p + (to - p) * f((t - ct[i][0]) / ct[i][1]));
     paint();
     if (t < total) { raf = requestAnimationFrame(step); return; }
-    if (blur && frames > 5 && t / frames > 26) blur = false; /* telefono in affanno: la prima cosa a cadere è la sfocatura */
     rest();
   };
   raf = requestAnimationFrame(step);

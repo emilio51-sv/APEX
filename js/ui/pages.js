@@ -2,7 +2,7 @@
  * Passaggio tra le schermate, con lo stesso movimento della cifra di Oggi: la pagina di prima sale e si dissolve
  * mentre quella nuova arriva dal basso, un blocco dopo l'altro. Le due si sovrappongono: mai uno schermo vuoto.
  * Si può toccare un'altra scheda in ogni momento: si riparte da dove sono i blocchi.
- * Solo transform, opacity e la sfocatura della cifra grande. Con "riduci movimento": dissolvenza di 200 ms.
+ * Solo transform e opacity: con filter: blur() Safari disegna una riga magenta sul bordo destro della cifra. Con "riduci movimento": dissolvenza di 200 ms.
  */
 import { $, prefersReducedMotion } from "./dom.js";
 
@@ -59,7 +59,7 @@ export function change(page, view, { quiet = false } = {}) {
     for (const { el, opacity, transform } of page.shown) {
       const t = transform === "none" ? "" : transform, up = el.matches(OPENING);
       play(el, flat ? [{ opacity }, { opacity: 0 }] : [{ opacity, transform: t || "none" }, { opacity: 0, transform: `translate3d(0, ${up ? -40 : -24}px, 0) ${t}`.trim() }], ms);
-      if (up && !flat) for (const f of el.querySelectorAll(FIGURE)) play(f, [{ transform: "none", filter: "blur(0px)" }, { transform: "scale(.94)", filter: "blur(8px)" }], ms);
+      if (up && !flat) for (const f of el.querySelectorAll(FIGURE)) play(f, [{ transform: "none" }, { transform: "scale(.94)" }], ms);
     }
     const end = play(leaving, [{ opacity: 1 }, { opacity: 1 }], ms), done = end.onfinish;
     end.onfinish = () => {
@@ -71,7 +71,7 @@ export function change(page, view, { quiet = false } = {}) {
     for (const { el } of blocks(view)) {
       const up = el.matches(OPENING), delay = flat ? 0 : up ? 40 : 60 + 55 * Math.min(i++, 5);
       play(el, flat ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translate3d(0, ${up ? 32 : 60}px, 0)` }, { opacity: 1, transform: "none" }], flat ? 200 : up ? 620 : 560, delay);
-      if (up && !flat) for (const f of el.querySelectorAll(FIGURE)) play(f, [{ transform: "scale(.94)", filter: "blur(8px)" }, { transform: "none", filter: "blur(0px)" }], 620, delay);
+      if (up && !flat) for (const f of el.querySelectorAll(FIGURE)) play(f, [{ transform: "scale(.94)" }, { transform: "none" }], 620, delay);
     }
     const top = $(".top"), now = getComputedStyle(top).visibility !== "hidden";
     if (now && !page.top) play(top, [{ opacity: 0 }, { opacity: 1 }], flat ? 200 : 420);
