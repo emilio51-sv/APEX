@@ -12,11 +12,11 @@ import { renderBankCard } from "./banca.js";
 import { renderSalaryPrompt } from "./salary.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
-  computeFinancials, computeTodayQuota, dayPill, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
+  computeFinancials, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { swipeable } from "./native.js";
-import { enterMosaic } from "./motion.js";
+import { bigHTML, focusIn } from "./motion.js";
 import { drawDonut } from "./charts.js";
 import { computeForecast, forecastHistory } from "../core/forecast.js";
 import { renderForecast } from "./forecast.js";
@@ -25,27 +25,6 @@ import { toLocalDateString } from "../core/dates.js";
 import { saveNightlySummary } from "./reminder.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-/* ---------- cifra grande con conteggio animato ---------- */
-let shownCents = null;
-let numRaf = 0;
-function bigHTML(cents) {
-  const { negative, int, dec } = splitAmount(cents);
-  return `${negative ? '<span class="neg">−</span>' : ""}<span>${int}</span><span class="dec">${dec}</span><span class="cur">€</span>`;
-}
-function setHeroAmount(target) {
-  const el = $("#hero-num");
-  cancelAnimationFrame(numRaf);
-  if (shownCents === null || prefersReducedMotion() || shownCents === target) { el.innerHTML = bigHTML(target); shownCents = target; return; }
-  const from = shownCents, t0 = performance.now();
-  const step = (t) => {
-    const k = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - k, 3);
-    el.innerHTML = bigHTML(Math.round(from + (target - from) * e));
-    if (k < 1) numRaf = requestAnimationFrame(step);
-  };
-  shownCents = target;
-  numRaf = requestAnimationFrame(step);
-}
 
 /* ---------- hero ---------- */
 let lastQuota = null;
@@ -87,11 +66,12 @@ function renderHero(q, fin, now) {
   /* cifra grande: il saldo del ciclo, quanto resta da spendere fino allo stipendio; la quota di oggi sta nella riga sotto */
   const days = fin.daysRemaining;
   const tomorrow = q.tomorrowCents !== null ? q.tomorrowCents : null;
-  $("#hero-eyebrow").textContent = "Saldo del ciclo";
-  setHeroAmount(fin.availableCents);
+  $("#hero-eyebrow").textContent = fin.availableCents < 0 ? "Saldo del ciclo" : "Puoi spendere nel ciclo";
+  document.body.dataset.len = splitAmount(fin.availableCents).int.length + (fin.availableCents < 0 ? 1 : 0);
+  $("#hero-num").innerHTML = bigHTML(fin.availableCents);
   $("#hero-sub").innerHTML = fin.availableCents < 0
     ? "Sotto zero: il disavanzo passa al prossimo ciclo"
-    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
+    : days === 1 ? "Oggi è l’ultimo giorno" : `Hai <b>${days}\u00a0giorni</b> davanti,<br>oggi incluso`;
 
   /* riga secondaria: quanto puoi spendere oggi */
   const k = $("#today-k"), v = $("#today-v"), sub = $("#today-s");
@@ -109,8 +89,10 @@ function renderHero(q, fin, now) {
   } else {
     k.textContent = "Puoi spendere oggi";
     dayCents = q.remainingCents;
-    sub.innerHTML = `di <b class="money">${formatValuta(q.quotaCents)}</b> · già spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>`;
+    sub.innerHTML = q.spentTodayCents ? `Hai già speso <span class="money">${formatValuta(q.spentTodayCents)}</span> <br>dei <b class="money">${formatValuta(q.quotaCents)}</b> di oggi` : "Oggi non hai ancora speso niente";
   }
+  if (v._c !== undefined && v._c !== dayCents) focusIn(v);
+  v._c = dayCents;
   v.innerHTML = bigHTML(dayCents);
   v.classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && tomorrow === null);
 
@@ -144,7 +126,7 @@ function renderHero(q, fin, now) {
 
   /* goccia che sale dalla barra quando la quota cambia */
   if (prev && prev.remainingCents !== q.remainingCents && !prefersReducedMotion()) {
-    fill.classList.remove("slosh"); void fill.offsetWidth; fill.classList.add("slosh");
+    
     const tube = $("#hg-money");
     const d = document.createElement("span");
     d.className = "drip money";
@@ -156,8 +138,7 @@ function renderHero(q, fin, now) {
   }
 }
 
-/** Le due cifre della capsula in alto: quota di oggi e saldo del ciclo, dall'ultimo disegno. */
-export const heroPill = () => ({ day: dayPill(lastQuota), availableCents: lastQuota.availableCents });
+
 
 /** Anteprima nella barra mentre si digita una spesa: il tratteggio è la parte di budget che verrebbe spesa. */
 export function previewHero(next) {
@@ -214,7 +195,6 @@ export function renderHome() {
   renderUpcoming(now);
   renderCategories(fin);
   renderRecentList(getRecentTransactions(store.data.transactions, 3));
-  enterMosaic($("#view-oggi .mosaic"));
 }
 
 /* ---------- ritmo: una frase sotto la barra, invece di un riquadro a parte ---------- */
@@ -288,7 +268,7 @@ export function renderCategories(fin) {
     return `<li><div class="dl"${st ? ` data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}">
         <span class="dl-ic ic" style="--c:${catColor(c)}" aria-hidden="true">${catIcon(c)}</span>
         <span class="dl-t"><b>${escapeHtml(c.nome)}</b><small>${note}</small></span>
-        <span class="dl-v money">${formatValuta(v)}<span class="sr-only">, apri i movimenti</span></span></div></li>`;
+        <span class="dl-v money">${formatValuta(v)}<span class="sr-only">, apri i movimenti</span></span><i class="dl-bar" style="--v:${(v / bySize[0].cents).toFixed(3)}" aria-hidden="true"></i></div></li>`;
   };
   const others = rest.length
     ? `<li class="dl is-rest"><span class="dl-ic ic" style="--c:var(--ink3)" aria-hidden="true">${ICONS.varie}</span><span class="dl-t"><b>Altre ${rest.length}</b><small>${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span><span class="dl-v money">${formatValuta(restCents)}</span></li>`

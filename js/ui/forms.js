@@ -120,9 +120,8 @@ function updateTx() {
     : `Superi la quota di oggi di <b class="money">${formatValuta(-next.remainingCents)}</b>${next.tomorrowCents !== null ? ` · da domani <span class="money">${formatValuta(next.tomorrowCents)}</span> al giorno` : ""}`;
   const q = Math.max(1, now.quotaCents);
   const w0 = Math.max(0, Math.min(1, now.remainingCents / q)), w1 = Math.max(0, Math.min(1, next.remainingCents / q));
-  $("#tx-mini-i").style.width = `${Math.min(w0, w1) * 100}%`;
-  $("#tx-mini-u").style.left = `${Math.min(w0, w1) * 100}%`;
-  $("#tx-mini-u").style.width = `${Math.abs(w0 - w1) * 100}%`;
+  $("#tx-mini-i").style.clipPath = `inset(0 ${100 - Math.min(w0, w1) * 100}% 0 0 round 4px)`;
+  $("#tx-mini-u").style.clipPath = `inset(0 ${100 - Math.max(w0, w1) * 100}% 0 ${Math.min(w0, w1) * 100}%)`;
   previewHero(touchesToday ? next : null);
 
   const pv = closedPreview(draft);

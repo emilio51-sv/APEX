@@ -5,6 +5,12 @@ L'app com'è oggi è descritta in `PANORAMICA_APP.md`; le regole di lavoro sono 
 
 **Stato:** approvata.
 
+## Aspetto «Respira» (approvato e fatto)
+
+Oggi in due scene (la cifra, poi le schede), aperture grandi nelle altre pagine, schede uniformi, nuovo sfondo.
+Calcoli e dati salvati non cambiano. Il design precedente è nel ramo `backup/design-prima-di-respira`.
+Dove i pezzi qui sotto descrivono l'aspetto di Oggi, vale questa sezione.
+
 ## Obiettivo
 
 Nessuna funzione nuova. Si allinea la documentazione al codice e si toglie il codice che non serve più.

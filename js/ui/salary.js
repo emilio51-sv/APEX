@@ -3,6 +3,7 @@
  * una scheda in cima a Oggi lo conferma con un tocco (data di oggi, importo dell'ultimo accredito).
  * "Non ancora" la nasconde fino a domani (solo in memoria: niente dati in più da salvare).
  */
+import { gala } from "./scene.js";
 import { $ } from "./dom.js";
 import { ctx } from "./context.js";
 import { getSalaryDue } from "../core/cycle.js";
@@ -59,6 +60,7 @@ export function initSalaryPrompt() {
     if (!due) return;
     registerSalary({ date: toLocalDateString(new Date()), amountCents: due.amountCents });
     maybeShowSummary();
+    gala();
   });
   $("#pay-other").addEventListener("click", () => {
     ctx.actions.switchTab("fisse");

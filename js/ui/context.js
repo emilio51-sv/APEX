@@ -6,7 +6,7 @@ export const ctx = {
   /** @type {import("../data/store.js").Store} */
   store: null,
   /** Sfondo a mercurio (vedi pool.js). */
-  pool: { ripple() {}, set() {}, frame() {} },
+  pool: { ripple() {}, set() {}, scene() {}, frame() {} },
   state: { activeTab: "oggi", monthOffset: 0, showAllCats: false },
   actions: {
     renderAll: () => {},

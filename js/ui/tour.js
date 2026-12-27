@@ -3,6 +3,7 @@
  * passando da una scheda all'altra, con Avanti, Indietro ed Esci.
  * Mentre la guida è aperta l'app sottostante è `inert`; Esc chiude, le frecce cambiano passo.
  */
+import { setFor } from "./scene.js";
 import { $, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { anySheetOpen, closeAllModals } from "./sheets.js";
@@ -57,6 +58,7 @@ function show(i) {
   const step = steps[i];
   if (ctx.state.activeTab !== step.tab) ctx.actions.switchTab(step.tab, { keepScroll: true });
   const el = targetOf(step);
+  setFor(el); /* in Oggi apre la scena giusta: la cifra o le schede */
   const total = steps.filter(isVisible).length;
   const pos = steps.slice(0, i + 1).filter(isVisible).length;
   $("#tour-count").textContent = `${pos} di ${total}`;

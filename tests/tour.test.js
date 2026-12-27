@@ -24,7 +24,7 @@ describe("guida interattiva", () => {
   });
 
   test("guida breve: cinque passi, al primo avvio e dopo", () => {
-    const start = ["#setup-card", "#hero"];
+    const start = ["#setup-card", "#hero-first"];
     assert.deepEqual(SHORT_STEPS.slice(0, 2).map((s) => s.target), start);
     for (const hidden of start) assert.equal(SHORT_STEPS.filter((s) => s.target !== hidden).length, 5);
     assert.match(html, /id="btn-help-full"/);

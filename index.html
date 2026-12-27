@@ -93,6 +93,7 @@
     .no-splash .splash { display: none; }
   </style>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/respira.css">
 </head>
 <body>
   <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
@@ -205,33 +206,29 @@
             <button type="button" class="pay-x" id="pay-later" aria-label="Non ancora, chiedimelo domani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
           <div class="pay-nav"><button type="button" class="btn btn-ink" id="pay-yes">Sì</button><button type="button" class="btn btn-field" id="pay-other">Altro importo</button></div>
         </article>
+
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
-          <h1 class="big money" id="hero-num"></h1>
-          <p class="sub" id="hero-sub"></p>
-          <div class="today" id="hero-today">
-            <div class="today-r"><p class="today-k" id="today-k">Puoi spendere oggi</p><p class="today-v money" id="today-v"></p></div>
-            <p class="today-s" id="today-s"></p>
+          <div class="pg" id="hero-first">
+            <p class="lbl" id="hero-eyebrow"></p>
+            <div id="num"><h1 class="xl money" id="hero-num"></h1><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
+            <p class="say" id="hero-sub"></p>
+            <button type="button" class="giu" id="hero-down" aria-label="Vai alle schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
           </div>
-          <div class="hg" id="hourglass">
+          <article class="glass card sh" id="hero-cycle">
+            <div id="hero-today"><h2 id="today-k"></h2><p class="big today-v money" id="today-v"></p><p class="sub today-s" id="today-s"></p></div>
+            <div class="hg" id="hourglass">
             <div class="hg-h"><button type="button" class="hg-k" id="btn-comp" aria-expanded="false" aria-controls="comp-card">Budget del ciclo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><b><span class="money" id="hg-spent">—</span> <small>di <span class="money" id="hg-budget">—</span></small></b></div>
             <span class="hg-t m glass" id="hg-money" role="img" aria-label=""><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i><em class="hg-mark" id="hg-mark" aria-hidden="true"></em></span>
             <div class="hg-n" aria-hidden="true"><span id="hg-money-v">—</span><span id="hg-mark-v"></span></div>
           </div>
-          <p class="pace" id="hero-pace" data-s="ok"></p>
+            <p class="pace" id="hero-pace" data-s="ok"></p>
+          </article>
           <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
         <div class="stack mosaic">
-          <article class="glass card banca-card w2 hidden" id="banca-card" aria-labelledby="banca-card-title">
-            <div class="backup-h"><span class="ic" style="--c:#1F9D74" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span>
-              <div class="setting-copy"><b id="banca-card-title">Da verificare</b><small id="banca-card-sub"></small></div></div>
-            <ul class="banca-list" id="banca-list"></ul>
-            <div class="backup-nav hidden" id="banca-renew-row"><button type="button" class="btn btn-soft" id="banca-renew">Rinnova collegamento</button></div>
-          </article>
-          <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2 hidden" id="comp-card" aria-label="Composizione del ciclo">
-            <div class="card-h"><h2>Composizione ciclo</h2></div>
+            <div class="card-h"><h2>Come si calcola</h2></div>
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
             <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
             <div class="row"><span>Spese fisse</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
@@ -240,22 +237,25 @@
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
-
-          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
-            <div class="tile-h"><h2>Spese per categoria</h2><small class="money sr-only" id="cat-total"></small></div>
-            <div id="rings-scroll-list"></div>
+          <article class="glass card banca-card w2 hidden" id="banca-card" aria-labelledby="banca-card-title">
+            <div class="backup-h"><span class="ic" style="--c:#1F9D74" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z"/></svg></span>
+              <div class="setting-copy"><b id="banca-card-title">Da verificare</b><small id="banca-card-sub"></small></div></div>
+            <ul class="banca-list" id="banca-list"></ul>
+            <div class="backup-nav hidden" id="banca-renew-row"><button type="button" class="btn btn-soft" id="banca-renew">Rinnova collegamento</button></div>
           </article>
-
-
-
+          <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2">
-            <div class="card-h"><h2>Ultimi movimenti</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
+            <div class="card-h"><h2>Le ultime spese</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
             <div id="recent-transactions-list"></div>
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
           </article>
+          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
+            <div class="tile-h"><h2>Dove sono andati</h2><small class="money sr-only" id="cat-total"></small></div>
+            <div id="rings-scroll-list"></div>
+          </article>
           <article class="glass card tile w2 t-sv" id="savings-card" aria-labelledby="sv-title">
-            <div class="tile-h"><h2 id="sv-title">Patrimonio</h2><button type="button" class="link-btn" id="oggi-pt">Apri</button></div>
-            <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
+            <div class="tile-h"><h2 id="sv-title">In tutto, hai</h2><button type="button" class="link-btn" id="oggi-pt">Apri</button></div>
+            <p class="tile-v saved-big money" id="saved-total">0,00 €</p>
             <p class="tile-n" id="saved-note">netto, tra conto, fondi e investimenti</p>
             <div class="pt-mini-bar" id="oggi-pt-bar" aria-hidden="true"></div>
             <div class="sv-lines">
@@ -273,8 +273,8 @@
 
       <!-- ================= MOVIMENTI ================= -->
       <section id="view-movimenti" class="view hidden" aria-label="Movimenti">
-        <h1 class="title-l">Movimenti</h1>
-        <p class="page-sub money" id="mov-sub"></p>
+        <div class="apre"><h1 class="title-l lbl">Movimenti</h1><p class="xl money" id="mov-big"></p>
+        <p class="say money" id="mov-sub"></p></div>
         <div class="glass stepper" id="mov-stepper">
           <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <button type="button" class="stepper-label" id="btn-cycles" aria-expanded="false" aria-controls="cycles-archive"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></button>
@@ -329,7 +329,7 @@
 
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
-        <h1 class="title-l">Piano</h1>
+        <div class="apre"><h1 class="title-l lbl">Piano</h1><p class="xl money" id="plan-big"></p><p class="say" id="plan-say"></p></div>
 
         <article class="glass card" id="plan-summary" aria-label="Come si divide lo stipendio"></article>
 
@@ -376,7 +376,7 @@
 
       <!-- ================= PATRIMONIO ================= -->
       <section id="view-patrimonio" class="view hidden" aria-label="Patrimonio">
-        <h1 class="title-l">Patrimonio</h1>
+        <h1 class="title-l lbl lbl-pt">Patrimonio</h1>
         <article class="glass card pt-card" id="pt-summary" aria-labelledby="pt-title"></article>
         <div class="pt-actions">
           <button type="button" class="btn btn-soft" id="btn-pt-move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Sposta soldi</button>
@@ -397,7 +397,7 @@
 
       <!-- ================= MENU ================= -->
       <section id="view-impostazioni" class="view hidden" aria-label="Menu">
-        <h1 class="title-l">Menu</h1>
+        <div class="apre apre-s"><h1 class="title-l lbl">Menu</h1><p class="say big-say">Tutto come piace a te.</p></div>
         <div class="stack" style="margin-top:8px">
           <article class="glass card profile">
             <button type="button" class="avatar" id="menu-avatar" aria-label="Cambia foto profilo"></button>
@@ -450,6 +450,10 @@
               <label><input type="radio" name="cfg-palette" value="gioielli"><span>Classici</span></label>
             </div>
             <p class="hint" id="palette-note" style="text-align:left;margin:0 0 6px">Tonali nascono dalla tinta dell’app: cambiando tinta cambiano insieme.</p>
+            <div class="setting">
+              <div class="setting-copy"><label for="cfg-mask">Nascondi importi</label><small>Oppure tocca la cifra grande in Oggi</small></div>
+              <span class="switch"><input type="checkbox" switch id="cfg-mask" role="switch"><span></span></span>
+            </div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
               <span class="switch"><input type="checkbox" switch id="cfg-quick-mode" role="switch"><span></span></span>
@@ -542,7 +546,7 @@
         </div>
 
         <button type="button" class="glass danger-btn" id="btn-reset-data">Azzera tutti i dati</button>
-        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>APEX · v5 Capsula</p>
+        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>APEX · v6 Respira</p>
       </section>
     </main>
   </div>

@@ -5,6 +5,7 @@
  *   data/   schema versionato, migrazioni, validazione, archivio (IndexedDB con copia in localStorage)
  *   ui/     rendering e gestori di eventi, una schermata per modulo
  */
+import { initScene, go as sceneGo, set as sceneSet } from "./ui/scene.js";
 import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
 import { computeFinancials } from "./core/budget.js";
 import { getPayrollPayments } from "./core/cycle.js";
@@ -16,7 +17,7 @@ import { toLocalDateString } from "./core/dates.js";
 import { showToast, initToast } from "./ui/toast.js";
 import { initSheets, closeAllModals } from "./ui/sheets.js";
 import { applyTheme, applyMask, initTheme } from "./ui/theme.js";
-import { renderHome, heroPill, initHome } from "./ui/home.js";
+import { renderHome, initHome } from "./ui/home.js";
 import { renderMovimentiView, initMovimenti } from "./ui/movimenti.js";
 import { renderFisseView, initFisse } from "./ui/fisse.js";
 import { renderPatrimonio, initPatrimonio } from "./ui/patrimonio.js";
@@ -62,7 +63,7 @@ function updateHeaderDate() {
   if (!hasSalary) return;
   const fin = computeFinancials(ctx.store.data, now);
   const range = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
-  cyc.textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays} · ${range}`;
+  cyc.textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays}, fino al ${fin.cycle.end.toLocaleDateString("it-IT", { day: "numeric", month: "long" })}`;
   if (cyc.scrollWidth > cyc.clientWidth) cyc.textContent = `Giorno ${fin.daysPassed}/${fin.totalDays} · ${range}`;
 }
 
@@ -113,10 +114,12 @@ function switchTab(target, opts = {}) {
   if (changed) { void view.offsetWidth; view.classList.add("is-entering"); }
   if (TAB_RENDER[target]) TAB_RENDER[target]();
   /* al cambio di scheda mai uno scorrimento animato: la schermata nuova compare già al suo posto */
+  if (changed && target === "oggi" && !opts.restore && !opts.keepScroll) sceneSet(0);
   if (changed && !opts.keepScroll) window.scrollTo({ top: opts.restore ? tabScroll[target] || 0 : 0, behavior: "instant" });
-  else if (!changed && opts.restore) scrollToTop();
+  else if (!changed && opts.restore) { if (target === "oggi") sceneGo(0); else scrollToTop(); }
 }
 
+initScene();
 Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openRecurringModal, openGoalModal, removeTxWithUndo });
 
 /* ---------- collegamento dei moduli ---------- */
@@ -234,21 +237,10 @@ const onScroll = () => {
   document.body.classList.toggle("scrolled", window.scrollY > 6);
   const view = document.querySelector(".view:not(.hidden)");
   const title = view && view.querySelector(".title-l");
-  const hero = view && view.id === "view-oggi" ? $("#hero") : null;
   let on = false;
   if (title) {
     on = window.scrollY > 70;
     if (on) titlePill.textContent = title.textContent;
-    titlePill.classList.remove("live");
-  } else if (hero && !hero.classList.contains("hidden")) {
-    on = hero.getBoundingClientRect().bottom < 90;
-    if (on) {
-      const s = hero.dataset.s || "ok";
-      const { day, availableCents } = heroPill();
-      titlePill.dataset.s = s;
-      titlePill.innerHTML = `<b class="money">${day.label} ${formatValuta(day.cents)}</b><span class="money">saldo ${formatValuta(availableCents)}</span>`;
-      titlePill.classList.add("live");
-    }
   }
   document.body.classList.toggle("pill-on", on);
 };

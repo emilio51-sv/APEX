@@ -23,7 +23,9 @@ export function renderMovimentiView() {
   const current = state.monthOffset === 0;
   drawBars({ plot: $("#mc"), value: $("#mc-v"), sub: $("#mc-s") }, fin, current ? computeTodayQuota(fin, now).quotaCents : null);
   const nTx = fin.cycleTransactions.length;
-  $("#mov-sub").textContent = `${nTx} ${nTx === 1 ? "movimento" : "movimenti"} nel ciclo · uscite ${formatValuta(fin.variableExpensesCents)}${fin.fixedPostedCents ? ` · fisse automatiche ${formatValuta(fin.fixedPostedCents)}` : ""}`;
+  const [mi, md] = formatValuta(fin.variableExpensesCents).replace(/\s*€/, "").split(",");
+  $("#mov-big").innerHTML = `${mi}<sup>,${md} €</sup>`;
+  $("#mov-sub").textContent = `Spesi in questo ciclo${nTx ? `, in ${nTx} ${nTx === 1 ? "movimento" : "movimenti"}` : ""}${fin.fixedPostedCents ? `. Le spese fisse sono a parte: ${formatValuta(fin.fixedPostedCents)}` : ""}`;
   $("#mov-sum-out").textContent = formatValuta(fin.variableExpensesCents);
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
   const days = Math.max(1, Math.min(fin.daysPassed || fin.totalDays, fin.totalDays));

@@ -96,7 +96,7 @@ test("in grande il saldo del ciclo, sotto la quota di oggi; una spesa grossa non
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Puoi spendere nel ciclo");
   /* ciclo 27 nov – 27 dic: dalla v21 finisce il 27 del mese */
   await expect(page.locator("#hero-num")).toContainText("1.382");
   await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
@@ -303,6 +303,39 @@ test("ogni scheda ritrova la sua posizione; un secondo tocco torna in cima", asy
   expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(900);
   await page.locator('.dock-slot[data-tab="movimenti"]').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Oggi in due scene: la cifra, poi le schede, e ritorno anche con un gesto solo", async ({ page }) => {
+  await openWithData(page);
+  const cifra = page.locator("#hero-num"), scheda = page.locator("#hero-cycle"), corpo = page.locator("body");
+  const { width, height } = page.viewportSize();
+  const x = width / 2;
+  await expect(cifra).toBeVisible();
+  await expect(scheda).toBeHidden();
+
+  await drag(page, x, height * .6, 0, -height * .08, 600);
+  await expect(corpo, "gesto corto: resta la cifra").toHaveClass(/scena-cifra/);
+
+  const arrivo = async () => {
+    await expect(corpo).toHaveClass(/scena-schede/);
+    await expect(cifra).toBeHidden();
+    await expect(scheda).toBeVisible();
+    return page.evaluate(() => [scrollY, document.querySelector("#hero-cycle").getBoundingClientRect().top]);
+  };
+  await drag(page, x, height * .6, 0, -height * .3, 400);
+  const primo = await arrivo();
+  expect(primo[0]).toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await drag(page, x, height * .2, 0, 100 + height * .3, 500);
+  await expect(corpo, "scorre fino in cima e prosegue fino alla cifra").toHaveClass(/scena-cifra/);
+
+  await page.locator("#hero-down").click();
+  expect(await arrivo(), "la prima scheda si ferma sempre nello stesso punto").toEqual(primo);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.locator('.dock-slot[data-tab="oggi"]').click();
+  await expect(corpo).toHaveClass(/scena-cifra/);
+  await expect(cifra).toBeVisible();
 });
 
 test("fogli: un trascinamento corto torna su, un colpetto dal contenuto chiude", async ({ page }) => {

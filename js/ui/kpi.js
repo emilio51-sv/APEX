@@ -3,6 +3,7 @@
  * risparmi e per quanti mesi i soldi sul conto coprono le spese. Un solo dato da scrivere,
  * una volta sola: i soldi sul conto, che poi l'app stima da sola a ogni ciclo chiuso.
  */
+import { bigHTML } from "./motion.js";
 import { $ } from "./dom.js";
 import { ctx } from "./context.js";
 import { STATE_ICONS } from "./icons.js";
@@ -10,7 +11,6 @@ import { openSheet, closeAllModals } from "./sheets.js";
 import { formatValuta, centsToInput } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
 import { parseAmountInput } from "../data/validate.js";
-import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { goToCassa } from "./cassa.js";
 import { patrimonioNumbers, classBar } from "./patrimonio.js";
@@ -73,7 +73,7 @@ export function renderKpiTiles(fin) {
   /* in Oggi: il patrimonio netto, se è noto; altrimenti quanto hai messo da parte finora */
   const { nw } = patrimonioNumbers(ctx.store.data);
   const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
-  setAmount($("#saved-total"), nw.known ? nw.netCents : s.totalCents);
+  $("#saved-total").innerHTML = bigHTML(nw.known ? nw.netCents : s.totalCents);
   $("#saved-note").textContent = nw.known ? "netto, tra conto, fondi e investimenti"
     : s.cycles ? `messi da parte in ${s.cycles} ${s.cycles === 1 ? "mese" : "mesi"}` : "crescono a ogni stipendio";
   const bar = $("#oggi-pt-bar");

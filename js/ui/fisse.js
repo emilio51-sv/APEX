@@ -45,8 +45,11 @@ function renderPlanSummary() {
     savingRow(fin),
     fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
   ];
+  const pz = formatValuta(fin.budgetVariabilePianificato).replace(/\s*€/, "").split(",");
+  $("#plan-big").innerHTML = `${pz[0]}<sup>,${pz[1]} €</sup>`;
+  $("#plan-say").textContent = `da spendere in ${fin.totalDays} giorni, tolto tutto il resto`;
   const el = $("#plan-summary");
-  el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
+  el.innerHTML = `<h2 class="plan-eyebrow">Come si divide lo stipendio</h2><div role="list">${rows.join("")}</div>`
     + `<div class="plan-result"><span>Spendibile nel ciclo<small>da spendere in ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 

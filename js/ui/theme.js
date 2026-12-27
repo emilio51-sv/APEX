@@ -86,12 +86,14 @@ export function applyMask() {
   document.body.classList.toggle("is-masked", on);
   const btn = $("#btn-mask");
   btn.setAttribute("aria-pressed", String(on));
+  $("#cfg-mask").checked = on;
   btn.setAttribute("aria-label", on ? "Mostra importi" : "Nascondi importi");
   btn.innerHTML = on ? EYE_OFF_ICON : EYE_ICON;
 }
 
 export function initTheme() {
   watchSystemTheme();
+  $("#cfg-mask").addEventListener("change", (e) => { ctx.store.setSetting("maskAmounts", e.target.checked); applyMask(); });
   $("#btn-mask").addEventListener("click", () => {
     ctx.store.setSetting("maskAmounts", !ctx.store.data.settings.maskAmounts);
     applyMask();
