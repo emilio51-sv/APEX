@@ -126,7 +126,6 @@ body.pill-on .view .title-l.lbl { transform: none; }
 .setup-card { margin-top: 8vh; padding: 30px 24px; gap: 16px; } .setup-t { font-size: calc(38px * var(--ts)); font-weight: 200; letter-spacing: -.05em; line-height: 1.05; } .setup-p { font-size: calc(17px * var(--ts)); font-weight: 300; }
 .pay-card { margin-top: 14px; border-radius: 34px; padding: 20px; }
 .toast { font-weight: 400; } .title-pill { font-weight: 400; } .tour-card { border-radius: 34px; } .tour-card h2 { font-weight: 300; font-size: calc(24px * var(--ts)); }
-.splash-word { font-weight: 300; }
 @media (max-width: 374px) { :root { --pad: 18px; } .card-h h2, .mosaic .card-h h2, .tile-h h2, #plan-summary h2, .row-title { font-size: calc(24px * var(--ts)); } }
 @media (prefers-reduced-transparency: reduce) { .glass, .sheet, .toast { background: var(--solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 /* rifiniture */

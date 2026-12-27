@@ -61,7 +61,7 @@
   <style>
     /* colore di fondo prima che arrivi app.css: mai un fotogramma bianco */
     html { background: #D8D9DC; } :root[data-theme="dark"] { background: #060607; }
-    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px Manrope, -apple-system, system-ui, sans-serif; }
+    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 400 17px Manrope, -apple-system, system-ui, sans-serif; }
     :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
     :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; }
     :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; }
@@ -76,98 +76,23 @@
     :root[data-tint="fucsia"] .splash { background: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] .splash { background: #0A0309; }
     :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; }
     :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; }
-    .splash-logo { position: relative; width: 240px; height: 240px; margin: -40px 0 -56px; }
-    .splash-logo > svg.sp-coin, .sp-glow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .sp-defs { position: absolute; width: 0; height: 0; }
-    .sp-glow { inset: -25%; width: 150%; height: 150%; background: radial-gradient(closest-side at 50% 37%, rgba(255,255,255,.75), rgba(255,255,255,.25) 45%, rgba(255,255,255,0)); transform-origin: 50% 37%; }
-    /* vetro del logo d'apertura: lo sfondo dietro le pastiglie è quello dell'app, il vetro si adatta al tema */
-    .sp-bg { fill: var(--bg, #D8D9DC); } .sp-h0 { stop-color: #fff; stop-opacity: .7; } .sp-h1 { stop-color: #fff; stop-opacity: 0; }
-    .sp-film { fill: #fff; opacity: .38; } .sp-caus { fill: #fff; opacity: .95; }
-    .sp-e1 { stop-color: #5B6580; stop-opacity: .35; } .sp-e2 { stop-color: #fff; stop-opacity: .95; } .sp-r { stop-opacity: .45; }
-    .sp-sh { fill: #2E3A5C; opacity: .32; } .sp-shT { fill: #2E3A5C; opacity: .5; } .sp-out { stroke: #141828; stroke-opacity: .16; }
-    :root[data-theme="dark"] .sp-bg { fill: var(--bg, #060607); } :root[data-theme="dark"] .sp-h0 { stop-opacity: .42; }
-    :root[data-theme="dark"] .sp-glow { background: radial-gradient(closest-side at 50% 37%, rgba(255,255,255,.22), rgba(255,255,255,.06) 45%, rgba(255,255,255,0)); }
-    :root[data-theme="dark"] .sp-film { opacity: .10; } :root[data-theme="dark"] .sp-caus { fill: #DCE6FF; opacity: .55; }
-    :root[data-theme="dark"] .sp-e1 { stop-color: #000; stop-opacity: .5; } :root[data-theme="dark"] .sp-e2 { stop-opacity: .35; } :root[data-theme="dark"] .sp-r { stop-opacity: .14; }
-    :root[data-theme="dark"] .sp-sh { fill: #000; opacity: .8; } :root[data-theme="dark"] .sp-shT { fill: #fff; opacity: .4; } :root[data-theme="dark"] .sp-out { stroke-opacity: 0; }
+    /* segno Nucleo: due gambe e un triangolo pieno, ognuno ritagliato nella propria forma */
+    .splash-logo { position: relative; width: 104px; height: 104px; }
+    .splash-logo i, .splash-logo i::before { position: absolute; inset: 0; clip-path: var(--f); }
+    .splash-logo i::before { content: ""; background: currentColor; }
+    /* la gamba sinistra passa un poco sotto la destra: sulla punta non resta una riga di giunzione */
+    .sp-sx { --f: polygon(4% 96%, 50% 4%, 53% 10%, 53% 44%, 50% 38%, 21% 96%); }
+    .sp-dx { --f: polygon(96% 96%, 50% 4%, 50% 38%, 79% 96%); }
+    .sp-nu { --f: polygon(30% 96%, 50% 56%, 70% 96%); }
     .no-splash .splash { display: none; }
   </style>
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/respira.css">
 </head>
 <body>
-  <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
+  <!-- Apertura: il segno Nucleo si compone in circa un secondo, poi si spegne (solo CSS, si chiude anche se lo script non parte) -->
   <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-logo">
-<svg class="sp-defs" width="0" height="0" aria-hidden="true"><defs>
-<filter id="sp-bL" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
-<filter id="sp-bM" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-<filter id="sp-bS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
-<filter id="sp-bXS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.8"/></filter>
-<filter id="sp-lens"><feComponentTransfer><feFuncR type="linear" slope="1.25" intercept=".08"/><feFuncG type="linear" slope="1.25" intercept=".08"/><feFuncB type="linear" slope="1.25" intercept=".1"/></feComponentTransfer></filter>
-<linearGradient id="sp-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sp-e1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" class="sp-e2"/></linearGradient>
-<linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#fff" class="sp-r"/><stop offset=".72" stop-color="#fff" class="sp-r"/><stop offset="1" stop-color="#fff" stop-opacity=".76"/></linearGradient>
-<linearGradient id="sp-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CACD"/></linearGradient>
-<radialGradient id="sp-halo-g"><stop offset="0" class="sp-h0"/><stop offset="1" class="sp-h1"/></radialGradient>
-<g id="sp-scene"><rect x="-200" y="-200" width="1424" height="1424" class="sp-bg"/><ellipse cx="512" cy="360" rx="330" ry="310" fill="url(#sp-halo-g)"/></g>
-</defs></svg>
-<span class="sp-glow" aria-hidden="true"></span>
-<svg class="sp-coin" style="--d:.08s;--rise:26px;transform-origin:50% 66.5%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c0"><rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8"/></clipPath>
-<rect x="194.3" y="801.3" width="635.4" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c0)">
-<use href="#sp-scene" transform="translate(512.0 801.3) scale(1.35 -1.35) translate(-512.0 -801.3)" filter="url(#sp-lens)"/>
-<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="840.0" rx="235.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="183.3" y="746.5" width="657.4" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="185.6" y="748.8" width="652.9" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 217.7 792.7 A 41.9 41.9 0 0 1 248.8 761.5 L 313.3 761.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.15s;--rise:38px;transform-origin:50% 51.8%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c1"><rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8"/></clipPath>
-<rect x="276.2" y="657.9" width="471.5" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c1)">
-<use href="#sp-scene" transform="translate(512.0 657.9) scale(1.35 -1.35) translate(-512.0 -657.9)" filter="url(#sp-lens)"/>
-<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="696.6" rx="176.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="265.2" y="603.2" width="493.5" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="267.5" y="605.4" width="489.0" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 299.6 649.3 A 41.9 41.9 0 0 1 330.8 618.1 L 395.3 618.1" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.22s;--rise:50px;transform-origin:50% 37.1%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c2"><rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8"/></clipPath>
-<rect x="358.2" y="514.6" width="307.7" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c2)">
-<use href="#sp-scene" transform="translate(512.0 514.6) scale(1.35 -1.35) translate(-512.0 -514.6)" filter="url(#sp-lens)"/>
-<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="553.3" rx="118.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="347.2" y="459.8" width="329.7" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="349.4" y="462.1" width="325.2" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 381.5 506.0 A 41.9 41.9 0 0 1 412.7 474.8 L 446.5 474.8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.29s;--rise:62px;transform-origin:50% 22.4%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c3"><rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8"/></clipPath>
-<rect x="440.1" y="371.2" width="143.8" height="86.0" rx="53.8" class="sp-shT" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c3)">
-<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="url(#sp-top)"/>
-<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="409.9" rx="59.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="429.1" y="316.4" width="165.8" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="431.3" y="318.7" width="161.3" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 463.4 362.6 A 41.9 41.9 0 0 1 494.6 331.4 L 479.2 331.4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-</div>
+    <div class="splash-logo"><i class="sp-nu"></i><i class="sp-sx"></i><i class="sp-dx"></i></div>
     <span class="splash-word">APEX</span>
   </div>
   <!-- rete di sicurezza: l'apertura sparisce comunque dopo 2,5 s, anche se gli script dell'app non partono -->

@@ -165,7 +165,7 @@ Facoltativo e **spento di base**: Menu › Trade Republic. Un Cloudflare Worker 
 ```
 index.html            struttura HTML, script del tema nel <head>, <script type="module" src="js/app.js">
 fonts/                Manrope (woff2 latino e latino esteso) e licenza
-icons/                icone dell'app; icons/avvio/ sono le schermate d'avvio di iOS (fuori dalla cache offline)
+icons/                icone dell'app (segno Nucleo nero su bianco; apex.svg è l'originale dei PNG); icons/avvio/ sono le schermate d'avvio di iOS (fuori dalla cache offline)
 css/app.css           token, materiale vetro, componenti
 css/respira.css       aspetto Respira, caricato dopo app.css
 js/app.js             avvio: crea lo Store, collega le schermate, navigazione, service worker
