@@ -39,10 +39,18 @@ function render(snap) {
       <div class="kpi"><span class="k">Spese variabili</span><b class="v money">${formatValuta(snap.expensesCents)}</b></div>
       <div class="kpi"><span class="k">Media al giorno</span><b class="v money">${formatValuta(s.dailyAvgCents)}</b></div>
     </div>
+    ${incomeRows(snap)}
     ${s.categories.length ? `<div class="sum-cats" role="list" aria-label="Spese per categoria${s.prev ? ", rispetto al ciclo precedente" : ""}">${s.categories.slice(0, 5).map((c) => `<div class="row" role="listitem"><span>${escapeHtml(c.name)}${delta(c)}</span><b class="money">${formatValuta(c.cents)}</b></div>`).join("")}</div>` : `<p class="empty">Nessuna spesa variabile in questo ciclo.</p>`}
     ${savingLine(s.saving)}
     ${fundLine(snap)}
     <div class="tip"><span class="ic">${BULB}</span><p><b>Per il prossimo ciclo</b><br>${escapeHtml(s.tip.text)}</p></div>`;
+}
+
+/** Da cosa sono fatte le entrate del ciclo. Senza entrate extra il totale è già lo stipendio: niente righe in più. */
+function incomeRows(snap) {
+  if (!snap.otherIncomeCents) return "";
+  const row = (label, cents) => `<div class="row" role="listitem"><span>${label}</span><b class="money">${formatValuta(cents)}</b></div>`;
+  return `<div class="sum-cats" id="sum-income" role="list" aria-label="Come si dividono le entrate">${row("Stipendio", snap.salaryCents)}${row("Entrate extra", snap.otherIncomeCents)}</div>`;
 }
 
 function savingLine(sv) {
