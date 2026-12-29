@@ -405,3 +405,29 @@ test("azzeramento: prima la copia, poi solo scrivendo AZZERA", async ({ page }) 
   await expect.poll(async () => (await readIdb(page, KEY))?.includes("Prova") ?? false, "nessun movimento resta in archivio").toBe(false);
   await expect(page.locator("#view-oggi")).toHaveClass(/is-setup/);
 });
+
+test("riepilogo di un ciclo chiuso: le entrate divise in stipendio ed extra, solo se ci sono extra", async ({ page }) => {
+  const data = richData();
+  data.transactions.push({ ...data.transactions[7], id: "extra1", date: "2026-11-10", amountCents: 32050, note: "Lavoretto" });
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(data)]);
+  await page.goto("./");
+  const sheet = page.locator("#modal-summary");
+  await expect(sheet).toHaveClass(/open/);
+  await expect(sheet.locator(".kpi").first()).toContainText("1.870,50");
+  const rows = sheet.locator("#sum-income .row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveText(/^Stipendio1\.550,00/);
+  await expect(rows.nth(1)).toHaveText(/^Entrate extra320,50/);
+  await page.locator("#btn-summary-ok").click();
+  await expect(sheet).not.toHaveClass(/open/);
+
+  /* il ciclo prima ha solo lo stipendio: il totale basta */
+  await openMovimenti(page);
+  await page.locator("#btn-month-prev").click();
+  await page.locator("#btn-month-prev").click();
+  await page.locator("#btn-open-summary").click();
+  await expect(sheet).toHaveClass(/open/);
+  await expect(sheet.locator(".kpi").first()).toContainText("1.600,00");
+  await expect(rows).toHaveCount(0);
+});
